@@ -1,8 +1,11 @@
-import { SelectForm } from "../Forms/SelectForm";
 import { useTeclaFisica } from "@/hooks/useTeclaFisica";
 import "./Radio.css";
 
-export const Radio = ({ status, canResetPassword, form }) => {
+/**
+ * Emisora de sobremesa dibujada en CSS. El contenido (el formulario de
+ * acceso) se muestra dentro de su pantalla; las teclas son decorativas.
+ */
+export const Radio = ({ children }) => {
     const tecla = useTeclaFisica();
 
     return (
@@ -24,11 +27,9 @@ export const Radio = ({ status, canResetPassword, form }) => {
                 <div className="zonas centro">
                     <div className="pantalla">
                         <div className="screen">
-                            <SelectForm
-                                status={status}
-                                form={form}
-                                canResetPassword={canResetPassword}
-                            />
+                            <div className="screen-contenido">
+                                <div>{children}</div>
+                            </div>
                         </div>
                     </div>
 

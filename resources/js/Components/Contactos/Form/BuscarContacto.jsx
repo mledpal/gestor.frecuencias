@@ -16,9 +16,9 @@ export const BuscarContacto = ({
     isSmallScreen,
 }) => {
     const clasesDOM =
-        "mt-1 block w-full rounded-lg bg-[#121827] text-gray-200 text-center";
+        "mt-1 block w-full rounded-lg bg-campo text-campotexto text-center";
 
-    const clasesLabel = "text-center mb-2 text-black select-none";
+    const clasesLabel = "text-center mb-2 text-texto select-none";
 
     const { tipos_contacto } = selects;
 
@@ -90,7 +90,7 @@ export const BuscarContacto = ({
                 isSmallScreen ? "w-full max-w-full overflow-y-auto px-2" : "w-1/2"
             } flex flex-col items-center justify-between rounded-xl m-auto`}
         >
-            <header className="w-full flex items-center justify-center bg-linear-to-tl from-blue-900 bg-slate-800 rounded-tr-xl rounded-tl-xl p-5 font-bold text-xl shadow-[inset_2px_0_5px_rgba(255,255,255,.5),inset_-2px_0_5px_rgba(0,0,0,.5)]">
+            <header className="w-full flex items-center justify-center bg-chasis border-b border-escborde rounded-tr-xl rounded-tl-xl p-5 font-bold text-xl ">
                 Buscador de Frecuencias
             </header>
 
@@ -99,9 +99,9 @@ export const BuscarContacto = ({
                 onSubmit={submit}
                 className="h-full w-full flex flex-col justify-between "
             >
-                <main className="flex flex-col grow bg-linear-to-br from-slate-800  to-gray-800 shadow-[inset_2px_0px_5px_rgba(255,255,255,.5),inset_-2px_0px_5px_rgba(0,0,0,.5)] pb-5">
+                <main className="flex flex-col grow bg-panel  pb-5">
                     <div className="flex flex-col items-center justify-end">
-                        <div className="w-full flex flex-row items-center justify-end">
+                        <div className="w-full flex flex-row items-center justify-end gap-3 px-4 pt-3">
                             <InputLabel
                                 htmlFor="propio"
                                 value="Contactos propios"
@@ -118,7 +118,7 @@ export const BuscarContacto = ({
                                 className="mt-2"
                             />
                         </div>
-                        <div className="w-full flex flex-row items-center justify-end">
+                        <div className="w-full flex flex-row items-center justify-end gap-3 px-4 pt-3">
                             <InputLabel
                                 htmlFor="comprobado"
                                 value="Comprobado"
@@ -138,7 +138,7 @@ export const BuscarContacto = ({
                             />
                         </div>
                         {isAdmin ? (
-                            <div className="w-full flex flex-row items-center justify-end">
+                            <div className="w-full flex flex-row items-center justify-end gap-3 px-4 pt-3">
                                 <InputLabel htmlFor="privado" value="Privado" />
                                 <Checkbox
                                     id="privado"
@@ -222,7 +222,7 @@ export const BuscarContacto = ({
                                 id="tipo_id"
                                 name="tipo_id"
                                 value={data.tipo_id}
-                                className="block w-full rounded-lg bg-[#121827] text-white text-center items-center justify-center cursor-pointer "
+                                className="block w-full rounded-lg bg-campo text-campotexto text-center items-center justify-center cursor-pointer "
                                 onChange={(e) =>
                                     setData("tipo_id", e.target.value)
                                 }
@@ -232,7 +232,7 @@ export const BuscarContacto = ({
                                     ([id, tipo]) => (
                                         <option
                                             key={id} // Asegúrate de agregar una clave única para cada opción
-                                            className="mt-1 block w-full bg-[#121827] cursor-pointer"
+                                            className="mt-1 block w-full bg-campo cursor-pointer"
                                             value={id ?? -1}
                                         >
                                             {tipo}
@@ -351,7 +351,7 @@ export const BuscarContacto = ({
                     </div>
                 </main>
 
-                <footer className="p-5 flex items-center justify-around bg-linear-to-br from-blue-900 bg-slate-800 rounded-br-xl rounded-bl-xl font-bold text-xl shadow-[inset_2px_0_5px_rgba(255,255,255,.5),inset_-2px_0_5px_rgba(0,0,0,.5)] ">
+                <footer className="p-5 flex items-center justify-around bg-chasis border-t border-escborde rounded-br-xl rounded-bl-xl font-bold text-xl  ">
                     <BotonesFormulario
                         actionSubmit={submit}
                         actionReset={() => reset()}

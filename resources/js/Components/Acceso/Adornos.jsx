@@ -68,17 +68,6 @@ export const Mando = ({ tamano }) => {
     );
 };
 
-const TECLAS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "ENT"];
-
-/** Teclado numérico del frontal. Decorativo. */
-export const Teclado = () => (
-    <div className="acceso-teclado" aria-hidden="true">
-        {TECLAS.map((tecla) => (
-            <span key={tecla}>{tecla}</span>
-        ))}
-    </div>
-);
-
 const ALTURAS_TORRE = [400, 480, 560, 640, 720, 800];
 const semiancho = (y) => ((y - 330) * 70) / 570;
 

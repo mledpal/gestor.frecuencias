@@ -22,18 +22,11 @@ export const TEMAS = [
     },
 ];
 
-// Páginas con colores fijos oscuros, aún sin adaptar a los temas claros
-// (misma regla en resources/views/app.blade.php).
-const PAGINAS_SIN_ADAPTAR = ["Inicio"];
-
 /** Tema que debe mostrar una página de Inertia. */
-export const temaDePagina = ({ component, props }) => {
-    const existe = TEMAS.some(({ id }) => id === props?.tema);
-
-    return existe && !PAGINAS_SIN_ADAPTAR.includes(component)
+export const temaDePagina = ({ props }) =>
+    TEMAS.some(({ id }) => id === props?.tema)
         ? props.tema
         : TEMA_POR_DEFECTO;
-};
 
 export const aplicarTema = (tema) => {
     document.documentElement.dataset.tema = tema;

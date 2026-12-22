@@ -21,7 +21,7 @@ export const TiposContacto = ({ isSmallScreen }) => {
         <>
             <div className="min-h-screen w-full select-none ">
                 <header
-                    className={`h-[75px] sticky top-0 z-20 w-full flex  items-center justify-center bg-linear-to-br from-indigo-900 to-indigo-700`}
+                    className={`h-[75px] sticky top-0 z-20 w-full flex  items-center justify-center bg-chasis`}
                 >
                     <h2>Administración de Tipos de Contacto</h2>
                 </header>
@@ -29,7 +29,7 @@ export const TiposContacto = ({ isSmallScreen }) => {
                 <form
                     className={`sticky mt-0 ${
                         isSmallScreen ? "flex-col h-full " : "flex-row h-[80px]"
-                    } w-full bg-gray-700  flex  items-center justify-between px-5`}
+                    } w-full bg-panel  flex  items-center justify-between px-5`}
                 >
                     <input name="id" type="hidden" value={data.id} />
 
@@ -71,13 +71,11 @@ export const TiposContacto = ({ isSmallScreen }) => {
                             textSubmit="Color"
                             iconSubmit="fa-palette"
                             actionSubmit={() => handleOpenSetColor("xxl")}
-                            colorSubmit="bg-green-600"
                         />
                         <BotonesFormulario
                             textSubmit={`${data.id ? "Editar" : "Nuevo"}`}
                             actionSubmit={submit}
                             actionReset={() => reset()}
-                            colorReset={"bg-red-600"}
                         />
                     </div>
                 </form>

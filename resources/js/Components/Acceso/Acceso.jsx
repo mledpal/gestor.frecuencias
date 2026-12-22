@@ -1,16 +1,35 @@
 import { usePage } from "@inertiajs/react";
 import { SelectForm } from "../Forms/SelectForm";
 import { temaDePagina } from "@/Helpers/temas";
-import { Dial, Mando, Teclado, Torre } from "./Adornos";
+import { usePantallaPequena } from "@/hooks/usePantallaPequena";
+import { Radio } from "../Radio/Radio";
+import { Dial, Mando, Torre } from "./Adornos";
 import "./acceso.css";
 
 /**
  * Marco de las pantallas de acceso (entrar, registro, contraseñas...). El
- * formulario es siempre el mismo; cada tema solo cambia los adornos que lo
- * rodean, que se ocultan en pantallas pequeñas (ver acceso.css).
+ * formulario es siempre el mismo y cada tema cambia lo que lo rodea: la
+ * emisora en grafito, un dial en aluminio y una antena en acero. En pantallas
+ * pequeñas solo queda el formulario (ver acceso.css).
  */
 export const Acceso = ({ form, titulo, status }) => {
     const tema = temaDePagina(usePage());
+    const isSmallScreen = usePantallaPequena();
+
+    const contenido = (
+        <>
+            <h1>{titulo}</h1>
+            <SelectForm form={form} status={status} />
+        </>
+    );
+
+    if (tema === "grafito" && !isSmallScreen) {
+        return (
+            <main className="acceso acceso-grafito">
+                <Radio>{contenido}</Radio>
+            </main>
+        );
+    }
 
     return (
         <main className={`acceso acceso-${tema}`}>
@@ -18,23 +37,15 @@ export const Acceso = ({ form, titulo, status }) => {
 
             <div className="acceso-equipo">
                 {tema === "aluminio" && <Dial />}
-                {tema === "grafito" && (
-                    <div className="acceso-lateral">
-                        <Mando tamano={88} />
-                        <Mando tamano={88} />
-                    </div>
-                )}
 
                 <div className="acceso-pantalla">
                     <p className="acceso-marca">Radioescucha</p>
-                    <h1>{titulo}</h1>
-                    <SelectForm form={form} status={status} />
+                    {contenido}
                 </div>
 
-                {tema !== "acero" && (
+                {tema === "aluminio" && (
                     <div className="acceso-lateral">
-                        {tema === "grafito" && <Teclado />}
-                        <Mando tamano={tema === "grafito" ? 180 : 230} />
+                        <Mando tamano={230} />
                     </div>
                 )}
             </div>

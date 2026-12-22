@@ -69,10 +69,10 @@ export const GPSSearch = ({
     }, []);
 
     return (
-        <div className="relative container bg-slate-700 m-auto h-screen">
+        <div className="relative container bg-panel m-auto h-screen">
             <div
                 id="map"
-                className="bg-slate-800 w-full h-full rounded-xl border-[5px] border-slate-700"
+                className="bg-panel w-full h-full rounded-xl border-[5px] border-escborde"
             ></div>
             <div className="absolute bottom-2 left-2 z-10 w-full flex flex-row gap-4 justify-start items-center">
                 <BotonesFormulario

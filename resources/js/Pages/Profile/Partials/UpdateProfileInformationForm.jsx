@@ -46,19 +46,18 @@ export default function UpdateProfileInformation({
                 method="PATCH"
             >
                 <div>
-                    <InputLabel htmlFor="name" value="Nombre" />
+                    <InputLabel htmlFor="nombre" value="Nombre" />
 
                     <TextInput
-                        id="name"
+                        id="nombre"
                         className="mt-1 block w-full"
                         value={data.nombre}
-                        onChange={(e) => setData("name", e.target.value)}
+                        onChange={(e) => setData("nombre", e.target.value)}
                         required
-                        isFocused
-                        autoComplete="name"
+                        autoComplete="given-name"
                     />
 
-                    <InputError className="mt-2" message={errors.name} />
+                    <InputError className="mt-2" message={errors.nombre} />
                 </div>
 
                 <div>
@@ -68,10 +67,9 @@ export default function UpdateProfileInformation({
                         id="apellidos"
                         className="mt-1 block w-full"
                         value={data.apellidos}
-                        onChange={(e) => setData("name", e.target.value)}
+                        onChange={(e) => setData("apellidos", e.target.value)}
                         required
-                        isFocused
-                        autoComplete="apellidos"
+                        autoComplete="family-name"
                     />
 
                     <InputError className="mt-2" message={errors.apellidos} />

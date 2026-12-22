@@ -43,7 +43,11 @@ export const Dialogo = ({
         <FloatingPortal>
             <FloatingOverlay
                 lockScroll
-                style={{ zIndex: 9999, overflowX: "hidden" }}
+                style={{
+                    zIndex: 9999,
+                    overflowX: "hidden",
+                    background: "rgba(15, 18, 20, .55)",
+                }}
             >
                 <FloatingFocusManager context={context}>
                     <div

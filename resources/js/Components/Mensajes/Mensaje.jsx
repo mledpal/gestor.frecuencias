@@ -12,7 +12,7 @@ export const Mensaje = ({ datos }) => {
                     className="m-1 w-[50px] h-[50px] rounded-full"
                     src={datos.remitente.photo}
                 />
-                <span className="text-[.7rem] p-1 text-gray-400">
+                <span className="text-[.7rem] p-1 text-rotulo">
                     {datos.remitente.username}
                 </span>
             </div>
@@ -23,7 +23,7 @@ export const Mensaje = ({ datos }) => {
             </div>
 
             <div className="w-1/5 flex flex-col items-center justify-end h-full">
-                <span className="h-1/4 py-2 text-xs text-gray-500">
+                <span className="h-1/4 py-2 text-xs text-rotulo">
                     {fecha}
                 </span>
             </div>

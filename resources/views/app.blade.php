@@ -1,7 +1,5 @@
 @php
-    // Inicio aún no está adaptada a los temas claros: se mantiene en grafito
-    // (misma regla en resources/js/Helpers/temas.js).
-    $tema = $page['component'] === 'Inicio' ? 'grafito' : $page['props']['tema'] ?? 'grafito';
+    $tema = $page['props']['tema'] ?? 'grafito';
 @endphp
 <!DOCTYPE html>
 <html lang="es" data-tema="{{ $tema }}">

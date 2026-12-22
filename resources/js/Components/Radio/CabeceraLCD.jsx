@@ -2,6 +2,7 @@ import { useContext, useMemo } from "react";
 import { AppContext } from "@/Components/AppProvider";
 import { UserImage } from "@/Components/Images/UserImage";
 import { BurgerMenu } from "@/Components/Menu/BurgerMenu";
+import { DialFrecuencia } from "./DialFrecuencia";
 import { Repetidor } from "@/Components/Contactos/Icons/Repetidor";
 import { Privado } from "@/Components/Contactos/Icons/Privado";
 import { Gps } from "@/Components/Contactos/Icons/Gps";
@@ -69,7 +70,7 @@ export const CabeceraLCD = ({ userDB }) => {
     const escaneando = busqueda !== null && busqueda !== undefined;
 
     return (
-        <header className="px-3 relative flex flex-row items-center justify-between py-2 w-full h-[10%] min-h-[60px] bg-linear-to-b from-chasis to-chasisbajo border-b-2 border-escborde">
+        <header className="px-3 relative flex flex-row items-center justify-between py-2 w-full shrink-0 min-h-[64px] bg-linear-to-b from-chasis to-chasisbajo border-b border-escborde">
             <div
                 className="flex flex-row items-center gap-3 shrink-0 cursor-pointer hover:opacity-90 transition-opacity"
                 onClick={() => {
@@ -90,22 +91,37 @@ export const CabeceraLCD = ({ userDB }) => {
                 )}
             </div>
 
-            <div className="lcd flex-1 min-w-0 mx-3 max-w-3xl px-4 py-1 flex flex-col justify-center">
-                <div className="flex items-baseline justify-between gap-2">
-                    <span className="relative font-lcd font-bold text-2xl leading-none whitespace-nowrap">
-                        <span className="relative">
-                            {frecuencia ?? "---.---"}
-                        </span>
+            <div className="lcd flex-1 min-w-0 mx-3 px-4 py-2 flex flex-col justify-center">
+                <div className="flex items-center justify-between gap-4">
+                    <span
+                        className={`font-lcd font-semibold tabular-nums leading-none whitespace-nowrap ${
+                            isSmallScreen ? "text-2xl" : "text-5xl"
+                        }`}
+                    >
+                        {frecuencia ?? "---.---"}
+                        {!isSmallScreen && (
+                            <span className="ml-2 text-base font-normal">
+                                MHz
+                            </span>
+                        )}
                     </span>
-                    <div className="flex items-center gap-1 shrink-0">
-                        <Repetidor repetidor={contactoActivo?.repetidor_id} />
-                        <Privado privado={contactoActivo?.privado} />
-                        <Gps gps={contactoActivo?.localizacion?.gps ?? ""} />
-                        <FrecuenciaComprobada
-                            comprobada={contactoActivo?.comprobado}
+                    {!isSmallScreen && (
+                        <DialFrecuencia
+                            frecuencia={frecuencia}
+                            contactos={contactos}
                         />
-                        <Favorito favorito={contactoActivo?.favorito} />
-                    </div>
+                    )}
+                    {!isSmallScreen && (
+                        <div className="flex items-center gap-1 shrink-0">
+                            <Repetidor repetidor={contactoActivo?.repetidor_id} />
+                            <Privado privado={contactoActivo?.privado} />
+                            <Gps gps={contactoActivo?.localizacion?.gps ?? ""} />
+                            <FrecuenciaComprobada
+                                comprobada={contactoActivo?.comprobado}
+                            />
+                            <Favorito favorito={contactoActivo?.favorito} />
+                        </div>
+                    )}
                 </div>
 
                 {!isSmallScreen && (

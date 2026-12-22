@@ -27,11 +27,19 @@
         padding: 2px 5px;
         border: 1px solid currentColor;
         border-radius: 2px;
-        color: var(--esc-lcd-off);
+        color: var(--esc-rotulo);
         line-height: 1.4;
     }
 
     .glifo[data-encendido="true"] {
+        color: var(--esc-texto);
+    }
+
+    .lcd .glifo {
+        color: var(--esc-lcd-off);
+    }
+
+    .lcd .glifo[data-encendido="true"] {
         color: var(--esc-lcd-on);
     }
 
@@ -82,6 +90,11 @@
 
     .enlace:hover {
         color: var(--esc-texto);
+    }
+
+    /* Rebaja el color del tipo de contacto, que viene de la BD. */
+    .tinte-tipo {
+        filter: saturate(.55);
     }
 
     .esc-anim-parpadeo {

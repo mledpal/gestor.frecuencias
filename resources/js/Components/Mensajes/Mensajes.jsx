@@ -23,7 +23,7 @@ export const Mensajes = ({
             <div className="flex flex-col items-center justify-between  w-full h-full">
                 <header
                     name="mensajes"
-                    className="w-full flex flex-row items-center justify-between p-6 h-[75px] bg-slate-900"
+                    className="w-full flex flex-row items-center justify-between p-6 h-[75px] bg-chasis"
                 >
                     <div
                         name="botones_comentarios"
@@ -31,7 +31,7 @@ export const Mensajes = ({
                     >
                         <i
                             // onClick={submit}
-                            className={`fa-solid fa-magnifying-glass text-white ${clasesBotonesFormulario} `}
+                            className={`fa-solid fa-magnifying-glass text-texto ${clasesBotonesFormulario} `}
                             onClick={() =>
                                 handleOpenUserSearcher
                                     ? handleOpenUserSearcher("xxl")
@@ -39,7 +39,7 @@ export const Mensajes = ({
                             }
                         ></i>
                         {/* <i
-                        className={`fa-solid fa-person-walking-arrow-right text-white `}
+                        className={`fa-solid fa-person-walking-arrow-right text-texto `}
                     ></i> */}
                     </div>
                     <h2 className="w-full text-center font-bold text-lg desktop:text-xl">
@@ -52,7 +52,7 @@ export const Mensajes = ({
                     name="lista_mensajes"
                     className="w-full h-full mt-4 p-0 overflow-y-auto select-none"
                 >
-                    {mensajes
+                    {mensajes?.length
                         ? mensajes.map((c, index) => {
                               return (
                                   <div
@@ -70,7 +70,11 @@ export const Mensajes = ({
                                   </div>
                               );
                           })
-                        : "No hay mensajes"}
+                        : (
+                              <p className="p-6 text-center text-sm text-rotulo">
+                                  No hay mensajes
+                              </p>
+                          )}
                 </main>
             </div>
         </>

@@ -7,11 +7,11 @@ export const IconosListaContactos = () => {
     return (
         <div className="w-full items-center justify-normal">
             <article className="w-3/4 m-auto mb-4">
-                <header className="text-center bg-gray-900 rounded-tr-lg rounded-tl-lg">
+                <header className="text-center bg-chasis rounded-tr-lg rounded-tl-lg">
                     <h2 className="font-bold text-xl p-2">Iconos superiores</h2>
                 </header>
                 <main>
-                    <ol className="text-gray-200 bg-gray-700 p-4 rounded-bl-lg rounded-br-lg">
+                    <ol className="text-texto bg-panel p-4 rounded-bl-lg rounded-br-lg">
                         <li className="flex flex-row items-center justify-start gap-4 w-full m-auto mb-2">
                             <i className="fa-solid fa-circle-plus scale-150"></i>
                             <p>
@@ -24,7 +24,7 @@ export const IconosListaContactos = () => {
                             <p>Abre la ventana de diálogo del buscador</p>
                         </li>
                         <li className="flex flex-row items-center justify-start gap-4 w-full m-auto mb-2">
-                            <i className="fa-solid fa-magnifying-glass text-red-500 scale-150"></i>
+                            <i className="fa-solid fa-magnifying-glass text-error scale-150"></i>
                             <p>Indica que hay una búsqueda activa</p>
                         </li>
                         <li className="flex flex-row items-center justify-start gap-4 w-full m-auto mb-2">
@@ -43,13 +43,13 @@ export const IconosListaContactos = () => {
             </article>
 
             <article className="w-3/4 m-auto">
-                <header className="text-center bg-gray-900 rounded-tr-lg rounded-tl-lg">
+                <header className="text-center bg-chasis rounded-tr-lg rounded-tl-lg">
                     <h2 className="font-bold text-xl p-2">
                         Glifos en los contactos
                     </h2>
                 </header>
                 <main>
-                    <ol className="text-gray-200 bg-gray-700 p-4 rounded-bl-lg rounded-br-lg">
+                    <ol className="text-texto bg-panel p-4 rounded-bl-lg rounded-br-lg">
                         <li className="flex flex-row items-center justify-start gap-4 w-full m-auto mb-2">
                             <span className="glifo" data-encendido="true">
                                 OK

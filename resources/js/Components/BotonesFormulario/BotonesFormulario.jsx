@@ -4,44 +4,32 @@
 
 
 import { Boton } from "../Boton/Boton";
-import { AppContext } from "../AppProvider";
-import { useContext } from "react";
-
 
 export const BotonesFormulario = ({
     actionApply,
-    colorApply,
     textApply,
     iconApply,
     actionSubmit,
     textSubmit,
-    colorSubmit,
     iconSubmit,
     actionReset,
     textReset,
-    colorReset,
+    resetPeligroso,
     iconReset,
     actionExit,
     iconExit,
     textExit,
-    colorExit,
     classBtn,
     classText,
 }) => {
-    const { isSmallScreen } = useContext(AppContext);
-
-    const classButtons = ` ${
-        isSmallScreen ? "scale-75" : "scale-100"
-    } w-[100px] h-[40px] py-3 px-0 text-white duration-200 ease-in-out hover:bg-yellow-400 hover:text-black hover:drop-shadow-[0px_0px_10px_rgba(255,255,255,.5)] ${classBtn}`;
+    const classButtons = `min-w-[92px] h-[40px] px-3 ${classBtn ?? ""}`;
 
     return (
         <>
             {actionSubmit ? (
                 <Boton
                     onClick={actionSubmit}
-                    className={`${classButtons} ${
-                        colorSubmit ?? "bg-blue-700"
-                    }`}
+                    className={`${classButtons} accion`}
                 >
                     <span className={`${classText ?? ""}`}>
                         {textSubmit ? textSubmit : "Enviar"}
@@ -59,8 +47,8 @@ export const BotonesFormulario = ({
             {actionReset ? (
                 <Boton
                     onClick={actionReset}
-                    className={`${classButtons} ${
-                        colorReset ?? "bg-green-700"
+                    className={`${classButtons} tecla border border-escborde ${
+                        resetPeligroso ? "text-error" : "text-texto"
                     }`}
                 >
                     <span className={`${classText ?? ""}`}>
@@ -79,7 +67,7 @@ export const BotonesFormulario = ({
             {actionExit ? (
                 <Boton
                     onClick={actionExit}
-                    className={`${classButtons} ${colorExit ?? "bg-red-700"}`}
+                    className={`${classButtons} tecla border border-escborde text-texto`}
                 >
                     <span className={`${classText ?? ""}`}>
                         {textExit ? textExit : "Cerrar"}
@@ -97,9 +85,7 @@ export const BotonesFormulario = ({
             {actionApply ? (
                 <Boton
                     onClick={actionApply}
-                    className={`${classButtons} ${
-                        colorApply ?? "bg-indigo-600"
-                    }`}
+                    className={`${classButtons} accion`}
                 >
                     <span className={`${classText ?? ""}`}>
                         {textApply ? textApply : "Aplicar"}

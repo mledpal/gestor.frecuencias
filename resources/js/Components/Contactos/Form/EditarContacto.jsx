@@ -1,3 +1,4 @@
+import { frecuenciaRepetidor } from "@/Helpers/frecuenciaRepetidor";
 import React, { useContext } from "react";
 import { useState } from "react";
 import { Dialogo } from "@/Components/Dialogo/Dialogo";
@@ -75,24 +76,24 @@ export const EditarContacto = ({
 
     // Variables para setear los estilos de algunas zonas
 
-    const claseContacto = `flex flex-col justify-start items-center w-full mx-auto min-h-screen bg-sky-900`;
+    const claseContacto = `flex flex-col justify-start items-center w-full mx-auto min-h-screen bg-panel`;
 
     const classZona = `${
         isSmallScreen ? "w-full px-2" : "w-4/5"
-    } flex flex-col items-center m-4 rounded-2xl border-2 border-blue-950 shadow-lg`;
+    } flex flex-col items-center m-4 rounded-2xl border-2 border-escborde shadow-lg`;
     const clasesDOM =
-        "mt-1 block w-full rounded-lg bg-[#121827] text-gray-200 text-center";
+        "mt-1 block w-full rounded-lg bg-campo text-campotexto text-center";
     const clasesLegend =
-        "w-full bg-blue-950 text-sm desktop:text-xl font-bold p-2 select-none cursor-pointer flex flex-row items-center justify-center gap-10 p-5 rounded-t-xl ";
+        "w-full bg-chasis text-sm desktop:text-xl font-bold p-2 select-none cursor-pointer flex flex-row items-center justify-center gap-10 p-5 rounded-t-xl ";
     const clasesFieldSet =
         "p-4 w-full flex flex-col items-center justify-start mb-2 max-desktop:text-[.8rem]";
     const clasesDivContainer = `flex w-full place-content-center gap-2 m-2 items-center ${
         isSmallScreen ? "flex-col" : "flex-row"
     } `;
     const clasesLabel =
-        "text-center mb-1 text-white select-none max-desktop:text-[.8rem] ";
+        "text-center mb-1 text-texto select-none max-desktop:text-[.8rem] ";
     const clasesAgregar =
-        "rounded-full transition shadow-[inset_0_0_5px_rgba(0,0,0,.5)] hover:bg-lime-500 hover:shadow-[0_0_5px_rgba(255,255,255,.5)] ease-in transition:ease-out duration-100 m-2 fa-solid fa-plus cursor-pointer select-none p-3";
+        "rounded-full transition  hover:bg-chasis  ease-in transition:ease-out duration-100 m-2 fa-solid fa-plus cursor-pointer select-none p-3";
 
     return (
         <>
@@ -104,18 +105,22 @@ export const EditarContacto = ({
             >
                 <input type="hidden" id="id" value={data.id} />
                 <div
-                    className={`w-full gap-2 flex-col sticky top-0 h-[125px]  bg-linear-to-b from-${datos.tipo.color} to-slate-900 to-75%  z-10 flex items-center justify-center mt-0 p-5 relative`}
+                    className={`w-full gap-2 flex-col sticky top-0 h-[125px]  bg-chasis border-b border-escborde z-10 flex items-center justify-center mt-0 p-5`}
                 >
+                    <span
+                        className={`tinte-tipo absolute inset-x-0 top-0 h-1 bg-${datos.tipo.color}`}
+                        aria-hidden="true"
+                    />
                     <div
                         className={` w-full flex flex-row gap-2 items-center justify-center text-center`}
                     >
                         <h2 className="font-bold text-lg desktop:text-xl">
                             {datos.nombre}
                         </h2>
-                        <span className="text-xs text-gray-300">
+                        <span className="text-xs text-rotulo">
                             {datos.frecuencia.frecuencia} Mhz
                         </span>
-                        <span className="italic text-xs text-gray-300">
+                        <span className="italic text-xs text-rotulo">
                             {datos.tipo.nombre}
                         </span>
                     </div>
@@ -130,7 +135,7 @@ export const EditarContacto = ({
                                 textSubmit={"Guardar"}
                                 actionReset={() => handleDelete(datos.id)}
                                 textReset={"Eliminar"}
-                                colorReset={"bg-red-700"}
+                                resetPeligroso
                                 classText={` ${
                                     isSmallScreen ? "text-[.7rem]" : ""
                                 }`}
@@ -139,7 +144,6 @@ export const EditarContacto = ({
                         <BotonesFormulario
                             actionExit={() => setDatos(null)}
                             textExit={"Salir"}
-                            colorExit={"bg-green-700"}
                             classText={` ${
                                 isSmallScreen ? "text-[.7rem]" : ""
                             }`}
@@ -161,7 +165,7 @@ export const EditarContacto = ({
                     >
                         {datos.localizacion?.gps && (
                             <i
-                                className="fa-solid fa-location-dot scale-150 cursor-pointer hover:scale-[175%] black duration-150 select-none"
+                                className="fa-solid fa-location-dot scale-150 cursor-pointer hover:scale-[175%] duration-150 select-none"
                                 onClick={handleOpen}
                             ></i>
                         )}
@@ -172,7 +176,7 @@ export const EditarContacto = ({
                     <div
                         className={`${
                             isSmallScreen ? "w-full" : "w-4/5"
-                        } bg-black flex flex-row items-center justify-center p-4 gap-5`}
+                        } bg-chasis flex flex-row items-center justify-center p-4 gap-5`}
                     >
                         <img
                             className="w-[30px] h-[30px] rounded-full"
@@ -261,7 +265,7 @@ export const EditarContacto = ({
                                     id="tipo_id"
                                     name="tipo_id"
                                     value={data.tipo_id}
-                                    className="mt-1 block w-full rounded-lg bg-[#121827] text-white text-center items-center justify-center cursor-pointer"
+                                    className="mt-1 block w-full rounded-lg bg-campo text-campotexto text-center items-center justify-center cursor-pointer"
                                     onChange={(e) =>
                                         setData("tipo_id", e.target.value)
                                     }
@@ -272,7 +276,7 @@ export const EditarContacto = ({
                                         ([id, tipo]) => (
                                             <option
                                                 key={id} // Asegúrate de agregar una clave única para cada opción
-                                                className="mt-1 block w-full bg-[#121827] cursor-pointer"
+                                                className="mt-1 block w-full bg-campo cursor-pointer"
                                                 value={id ?? -1}
                                             >
                                                 {tipo}
@@ -422,7 +426,7 @@ export const EditarContacto = ({
                                     id="banda_id"
                                     name="banda_id"
                                     value={data.banda_id ?? -1}
-                                    className="mt-1 block w-full rounded-lg bg-[#121827] text-white text-center items-center justify-center cursor-pointer"
+                                    className="mt-1 block w-full rounded-lg bg-campo text-campotexto text-center items-center justify-center cursor-pointer"
                                     onChange={(e) =>
                                         setData("banda_id", e.target.value)
                                     }
@@ -432,7 +436,7 @@ export const EditarContacto = ({
                                         ([id, banda]) => (
                                             <option
                                                 key={id} // Asegúrate de agregar una clave única para cada opción
-                                                className="mt-1 block w-full bg-[#121827] cursor-pointer"
+                                                className="mt-1 block w-full bg-campo cursor-pointer"
                                                 value={id ?? -1}
                                             >
                                                 {banda}
@@ -457,7 +461,7 @@ export const EditarContacto = ({
                                     id="modo_id"
                                     name="modo_id"
                                     value={data.modo_id ?? -1}
-                                    className="mt-1 block w-full rounded-lg bg-[#121827] text-white text-center items-center justify-center cursor-pointer"
+                                    className="mt-1 block w-full rounded-lg bg-campo text-campotexto text-center items-center justify-center cursor-pointer"
                                     onChange={(e) =>
                                         setData("modo_id", e.target.value)
                                     }
@@ -467,7 +471,7 @@ export const EditarContacto = ({
                                     {Object.entries(modos).map(([id, modo]) => (
                                         <option
                                             key={id} // Asegúrate de agregar una clave única para cada opción
-                                            className="mt-1 block w-full bg-[#121827] cursor-pointer"
+                                            className="mt-1 block w-full bg-campo cursor-pointer"
                                             value={id ?? -1}
                                         >
                                             {modo}
@@ -630,7 +634,6 @@ export const EditarContacto = ({
                                                     handleOpenGPSSearcher("xxl")
                                                 }
                                                 textSubmit={"Buscar"}
-                                                colorSubmit={"bg-green-600"}
                                                 iconSubmit="fa-location-dot"
                                             />
                                         </div>
@@ -662,12 +665,7 @@ export const EditarContacto = ({
                                       switch (datos.repetidor.direccion) {
                                           case "+":
                                           case "-":
-                                              return eval(
-                                                  datos.frecuencia.frecuencia +
-                                                      datos.repetidor
-                                                          ?.direccion +
-                                                      datos.repetidor?.offset
-                                              ).toFixed(4);
+                                              return frecuenciaRepetidor(datos);
                                           default:
                                               return datos.frecuencia
                                                   .frecuencia;
@@ -696,7 +694,7 @@ export const EditarContacto = ({
                                             id="direccion"
                                             name="direccion"
                                             value={data.direccion ?? "="}
-                                            className="block w-full rounded-lg bg-[#121827] text-white text-center items-center justify-center cursor-pointer"
+                                            className="block w-full rounded-lg bg-campo text-campotexto text-center items-center justify-center cursor-pointer"
                                             onChange={(e) =>
                                                 setData(
                                                     "direccion",
@@ -710,7 +708,7 @@ export const EditarContacto = ({
                                                 ([id, nombre]) => (
                                                     <option
                                                         key={id} // Asegúrate de agregar una clave única para cada opción
-                                                        className="mt-1 block w-full bg-[#121827] cursor-pointer"
+                                                        className="mt-1 block w-full bg-campo cursor-pointer"
                                                         value={id}
                                                     >
                                                         {nombre}
@@ -781,7 +779,7 @@ export const EditarContacto = ({
                                             id="codificacion_id"
                                             name="codificacion_id"
                                             value={data.codificacion_id ?? -1}
-                                            className="ml-4 block w-full rounded-lg bg-[#121827] text-white text-center items-center justify-center cursor-pointer"
+                                            className="ml-4 block w-full rounded-lg bg-campo text-campotexto text-center items-center justify-center cursor-pointer"
                                             onChange={(e) =>
                                                 setData(
                                                     "codificacion_id",
@@ -795,7 +793,7 @@ export const EditarContacto = ({
                                                 ([id, nombre]) => (
                                                     <option
                                                         key={id} // Asegúrate de agregar una clave única para cada opción
-                                                        className="mt-1 block w-full bg-[#121827] cursor-pointer"
+                                                        className="mt-1 block w-full bg-campo cursor-pointer"
                                                         value={id ?? -1}
                                                     >
                                                         {nombre}
@@ -820,7 +818,7 @@ export const EditarContacto = ({
                                             id="ctcss_id"
                                             name="ctcss_id"
                                             value={data.ctcss_id ?? -1}
-                                            className="ml-4 block w-full rounded-lg bg-[#121827] text-white text-center items-center justify-center cursor-pointer"
+                                            className="ml-4 block w-full rounded-lg bg-campo text-campotexto text-center items-center justify-center cursor-pointer"
                                             onChange={(e) =>
                                                 setData(
                                                     "ctcss_id",
@@ -834,7 +832,7 @@ export const EditarContacto = ({
                                                 ([id, codigo]) => (
                                                     <option
                                                         key={id} // Asegúrate de agregar una clave única para cada opción
-                                                        className="mt-1 block w-full bg-[#121827] cursor-pointer"
+                                                        className="mt-1 block w-full bg-campo cursor-pointer"
                                                         value={id}
                                                     >
                                                         {codigo}
@@ -859,7 +857,7 @@ export const EditarContacto = ({
                                             id="dcs_id"
                                             name="dcs_id"
                                             value={data.dcs_id ?? -1}
-                                            className="ml-4 block w-full rounded-lg bg-[#121827] text-white text-center items-center justify-center cursor-pointer"
+                                            className="ml-4 block w-full rounded-lg bg-campo text-campotexto text-center items-center justify-center cursor-pointer"
                                             onChange={(e) =>
                                                 setData(
                                                     "dcs_id",
@@ -873,7 +871,7 @@ export const EditarContacto = ({
                                                 ([id, codigo]) => (
                                                     <option
                                                         key={id} // Asegúrate de agregar una clave única para cada opción
-                                                        className="mt-1 block w-full bg-[#121827] cursor-pointer"
+                                                        className="mt-1 block w-full bg-campo cursor-pointer"
                                                         value={id}
                                                     >
                                                         {codigo}

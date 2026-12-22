@@ -6,6 +6,9 @@ import { useState } from "react";
 import { AppContext } from "@/Components/AppProvider";
 import { CuadroFiltros } from "@/Components/Contactos/CuadroFiltros";
 import { EditarContacto } from "@/Components/Contactos/Form/EditarContacto";
+import { BotonIcono } from "@/Components/BotonIcono/BotonIcono";
+import { TablaContactos } from "@/Components/Contactos/TablaContactos";
+import { useVistaTabla } from "@/hooks/useVistaTabla";
 import { ListaContactos } from "@/Components/Contactos/ListaContactos";
 import { NoContactos } from "@/Components/Contactos/NoContactos";
 import { useFilters } from "@/hooks/useFilters";
@@ -39,6 +42,11 @@ export const MainPage = ({ selects, isAdmin, busqueda, userDB }) => {
         verSeleccion,
     } = useFilters(busqueda);
 
+    // En tabla se ocupa también el hueco del detalle; al abrir un contacto
+    // vuelve la lista estrecha con su ficha al lado.
+    const [enTabla, setEnTabla] = useVistaTabla();
+    const verTabla = enTabla && !datos;
+
     const { datosNuevos, handleOpen, open } = useContactoCreate();
 
     const [size, setSize] = useState(null);
@@ -64,55 +72,67 @@ export const MainPage = ({ selects, isAdmin, busqueda, userDB }) => {
     return (
         <>
             <div className="flex flex-row h-full w-full items-center justify-start">
-                <div
+                <section
                     id="contactos"
-                    className="h-full py-2 bg-panel border-r border-escborde w-2/12 flex flex-col items-center justify-center overflow-y-scroll overflow-x-hidden grow-0 "
+                    aria-label="Contactos"
+                    className={`h-full bg-panel border-r border-escborde flex flex-col overflow-y-auto overflow-x-hidden ${
+                        verTabla ? "flex-1 min-w-0" : "w-[320px] shrink-0"
+                    }`}
                 >
                     <div
                         name="botones_contactos"
-                        className="sticky top-0 mt-0 mb-10 p-1 w-full flex flex-row justify-around items-center select-none bg-transparent z-10 backdrop-blur-lg"
+                        className="sticky top-0 z-10 w-full shrink-0 bg-chasis border-b border-escborde"
                     >
-                        <i
-                            onClick={() => handleOpen("lg")}
-                            className="fa-solid fa-circle-plus cursor-pointer hover:scale-150 transition-transform ease-in-out"
-                        ></i>
-                        <i
-                            className={`fa-solid fa-magnifying-glass cursor-pointer transition-transform ease-in-out hover:scale-150 ${
-                                busqueda ? "text-red-500" : ""
-                            }`}
-                            onClick={() => handleOpenBuscador("xxl")}
-                        ></i>
-                        {busqueda ? (
-                            <i
-                                className="fa-solid fa-broom cursor-pointer hover:scale-150 duration-150 select-none"
-                                onClick={() => busquedaReset()}
-                            ></i>
-                        ) : (
-                            ""
-                        )}
-
-                        <span>
-                            <i
-                                className={`fa-solid fa-filter cursor-pointer transition-transform ease-in-out hover:scale-150 $hover:text-red-500 ${
-                                    visible ? "text-red-500 scale-150" : ""
-                                } relative`}
-                                onClick={handleFilterVisible}
-                            ></i>
-                            {visible ? (
-                                <CuadroFiltros
-                                    handleCheck={handleCheck}
-                                    filtros={filtros}
-                                    listaFiltros={listaFiltros}
-                                    handlerCheckUncheck={handlerCheckUncheck}
+                        <div className="p-2 flex flex-row items-center gap-1">
+                            <BotonIcono
+                                icono="fa-plus"
+                                titulo="Añadir contacto"
+                                onClick={() => handleOpen("lg")}
+                            />
+                            <BotonIcono
+                                icono="fa-magnifying-glass"
+                                titulo="Buscar contacto"
+                                activo={!!busqueda}
+                                onClick={() => handleOpenBuscador("xxl")}
+                            />
+                            {busqueda && (
+                                <BotonIcono
+                                    icono="fa-broom"
+                                    titulo="Borrar la búsqueda"
+                                    onClick={() => busquedaReset()}
                                 />
-                            ) : (
-                                ""
                             )}
-                        </span>
-                        <i
-                            className="fa-solid fa-circle-question cursor-pointer hover:scale-150 transition-transform ease-in-out"
-                            onClick={() => handleOpenHelp("xxl")}
-                        ></i>
+                            <BotonIcono
+                                icono="fa-filter"
+                                titulo="Filtros"
+                                activo={visible}
+                                onClick={handleFilterVisible}
+                            />
+                            <BotonIcono
+                                icono="fa-circle-question"
+                                titulo="Ayuda"
+                                onClick={() => handleOpenHelp("xxl")}
+                            />
+                            <span className="grow" />
+                            <BotonIcono
+                                icono={enTabla ? "fa-list" : "fa-table"}
+                                titulo={
+                                    enTabla ? "Ver como lista" : "Ver como tabla"
+                                }
+                                onClick={() => {
+                                    setEnTabla(!enTabla);
+                                    if (!enTabla) setDatos(null);
+                                }}
+                            />
+                        </div>
+                        {visible && (
+                            <CuadroFiltros
+                                handleCheck={handleCheck}
+                                filtros={filtros}
+                                listaFiltros={listaFiltros}
+                                handlerCheckUncheck={handlerCheckUncheck}
+                            />
+                        )}
                     </div>
 
                     {isLoading ? (
@@ -129,17 +149,26 @@ export const MainPage = ({ selects, isAdmin, busqueda, userDB }) => {
                                 wrapperClass=""
                             />
                         </div>
+                    ) : verTabla ? (
+                        <TablaContactos
+                            contactos={contactosFiltrados}
+                            setDatos={setDatos}
+                        />
                     ) : (
                         <ListaContactos
                             contactos={contactosFiltrados}
                             setDatos={setDatos}
                         />
                     )}
-                </div>
+                </section>
 
                 <div
                     id="detalle"
-                    className="mx-4 h-full overflow-y-auto w-7/12"
+                    className={
+                        verTabla
+                            ? "hidden"
+                            : "h-full overflow-y-auto flex-1 min-w-0"
+                    }
                 >
                     {datos ? (
                         <EditarContacto
@@ -162,7 +191,7 @@ export const MainPage = ({ selects, isAdmin, busqueda, userDB }) => {
                 </div>
                 <div
                     id="mensajes"
-                    className="h-full grow w-3/12 flex flex-col items-center justify-start mx-2"
+                    className="h-full w-3/12 shrink-0 bg-panel border-l border-escborde flex flex-col items-center justify-start"
                 >
                     {datos ? (
                         <Comentarios datos={datos} isAdmin={isAdmin} />

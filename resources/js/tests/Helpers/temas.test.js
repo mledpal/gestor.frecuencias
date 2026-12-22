@@ -7,10 +7,10 @@ describe("temaDePagina", () => {
         ).toBe("acero");
     });
 
-    test("mantiene grafito en las páginas sin adaptar", () => {
+    test("la pantalla principal también usa el tema del usuario", () => {
         expect(
             temaDePagina({ component: "Inicio", props: { tema: "acero" } })
-        ).toBe("grafito");
+        ).toBe("acero");
     });
 
     test("ignora valores desconocidos o ausentes", () => {

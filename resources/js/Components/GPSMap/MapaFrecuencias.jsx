@@ -77,7 +77,7 @@ export const MapaFrecuencias = ({ frecuencias = [] }) => {
     return (
         <div
             ref={mapRef}
-            className="bg-slate-800 w-full h-full rounded-xl border-[5px] border-slate-700"
+            className="bg-panel w-full h-full rounded-xl border-[5px] border-escborde"
         ></div>
     );
 };

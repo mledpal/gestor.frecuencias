@@ -36,7 +36,7 @@ export const BurgerMenu = () => {
             <button
                 type="button"
                 className={`tecla w-10 h-10 rounded-md flex items-center justify-center text-rotulo duration-150 ease-linear ${
-                    visible ? "text-lcd" : ""
+                    visible ? "text-enlace" : ""
                 }`}
                 onClick={() => setVisible((prev) => !prev)}
                 {...tecla}
@@ -45,7 +45,7 @@ export const BurgerMenu = () => {
             </button>
 
             {visible && (
-                <ul className="mt-1 right-0 absolute w-[250px] rounded-lg p-5 z-50 text-sm bg-blue-800 flex flex-col drop-shadow-lg">
+                <ul className="mt-1 right-0 absolute w-[250px] rounded-lg p-5 z-50 text-sm bg-panel border border-escborde flex flex-col drop-shadow-lg">
                     <CommonMenu setVista={setVista} setVisible={setVisible} />
                     <hr className="my-2" />
                     <UserMenu setVista={setVista} setVisible={setVisible} />

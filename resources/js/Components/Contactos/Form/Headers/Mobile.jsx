@@ -1,19 +1,20 @@
 export const Mobile = ({ setVista }) => {
-    const clases = `h-full w-1/2 p-2 text-sm bg-linear-to-br from-indigo-900 to-indigo-700 flex flex-col items-center justify-around shadow-[inset_2px_2px_10px_rgba(0,0,0,.5)] rounded-xl`;
+    const clases =
+        "tecla flex-1 min-h-[56px] p-2 border border-escborde rounded-md text-texto flex flex-col items-center justify-center gap-1";
     return (
-        <header className="w-full h-[100px] bg-indigo-600 p-2 flex flex-row gap-1 select-none">
-            <div className={clases} onClick={() => setVista("crear_contacto")}>
-                <i className="fa-solid fa-plus scale-150"></i>
+        <header className="sticky top-0 z-10 w-full bg-chasis border-b border-escborde p-2 flex flex-row gap-2 select-none">
+            <button type="button" className={clases} onClick={() => setVista("crear_contacto")}>
+                <i className="fa-solid fa-plus"></i>
                 <span className="text-center text-xs">Crear contacto</span>
-            </div>
-            <div className={clases} onClick={() => setVista("buscar_contacto")}>
-                <i className="fa-solid fa-magnifying-glass scale-150"></i>
+            </button>
+            <button type="button" className={clases} onClick={() => setVista("buscar_contacto")}>
+                <i className="fa-solid fa-magnifying-glass"></i>
                 <span className="text-center text-xs">Buscar contacto</span>
-            </div>
-            <div className={clases} onClick={() => setVista("filtros")}>
-                <i className="fa-solid fa-filter scale-150"></i>
+            </button>
+            <button type="button" className={clases} onClick={() => setVista("filtros")}>
+                <i className="fa-solid fa-filter"></i>
                 <span className="text-center text-xs">Editar Filtros</span>
-            </div>
+            </button>
         </header>
     );
 };

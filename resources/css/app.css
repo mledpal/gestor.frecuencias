@@ -75,7 +75,7 @@
     --drop-shadow-led: 0 0 6px currentColor;
 }
 
-/* Compatibilidad con los valores por defecto de Tailwind 3: borde gris claro
+/* Compatibilidad con los valores por defecto de Tailwind 3: borde del tema
    en vez de currentcolor, cursor de mano en los botones y aspecto nativo del
    botón de los campos de archivo. */
 @layer base {
@@ -83,7 +83,7 @@
     ::after,
     ::before,
     ::backdrop {
-        border-color: var(--color-gray-200, currentcolor);
+        border-color: var(--esc-borde);
     }
 
     button:not(:disabled),
