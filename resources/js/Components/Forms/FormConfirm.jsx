@@ -4,10 +4,8 @@ import TextInput from "../TextInput";
 import PrimaryButton from "../PrimaryButton";
 import InputError from "../InputError";
 import { useForm } from "@inertiajs/react";
-import { usePantallaPequena } from "@/hooks/usePantallaPequena";
 
 export const FormConfirm = () => {
-    const isSmallScreen = usePantallaPequena();
 
     const { data, setData, post, processing, errors, reset } = useForm({
         password: "",
@@ -27,11 +25,11 @@ export const FormConfirm = () => {
 
     return (
         <form onSubmit={submit}>
-            <p className="text-xs text-rotulo mb-2 text-center">
+            <p className="text-rotulo">
                 Zona segura. Confirma tu contraseña para continuar.
             </p>
 
-            <div className={isSmallScreen ? "w-full" : "w-[50%]"}>
+            <div>
                 <InputLabel htmlFor="password" value="Contraseña" />
 
                 <TextInput
@@ -39,7 +37,6 @@ export const FormConfirm = () => {
                     type="password"
                     name="password"
                     value={data.password}
-                    placeholder="Contraseña"
                     className="mt-1 block w-full"
                     isFocused={true}
                     onChange={(e) => setData("password", e.target.value)}
@@ -48,9 +45,7 @@ export const FormConfirm = () => {
                 <InputError message={errors.password} className="mt-2" />
             </div>
 
-            <div className="flex items-center justify-end mt-4 p-2">
-                <PrimaryButton disabled={processing}>Confirmar</PrimaryButton>
-            </div>
+            <PrimaryButton disabled={processing}>Confirmar</PrimaryButton>
         </form>
     );
 };

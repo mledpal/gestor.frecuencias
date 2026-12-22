@@ -1,0 +1,291 @@
+/* Pantallas de acceso. Colores siempre desde los tokens de temas.css. */
+.acceso {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+    box-sizing: border-box;
+}
+
+.acceso-equipo {
+    width: 100%;
+    max-width: 1120px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: center;
+    gap: 32px;
+    padding: 32px;
+    box-sizing: border-box;
+    border: 1px solid var(--esc-borde);
+    border-radius: 16px;
+}
+
+.acceso-pantalla {
+    flex: 1 1 420px;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.acceso-pantalla > * {
+    max-width: 440px;
+    margin-inline: auto;
+}
+
+.acceso-marca {
+    color: var(--esc-rotulo);
+    font-size: 16px;
+}
+
+.acceso-pantalla h1 {
+    margin-bottom: 20px;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.acceso-lateral {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+}
+
+/* --- Campos y enlaces de los formularios --- */
+.acceso form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.acceso form input:not([type="checkbox"], [type="hidden"]) {
+    height: 48px;
+    font-size: 17px;
+}
+
+.acceso-pareja {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+}
+
+.acceso-recordar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+}
+
+.acceso form .accion {
+    width: 100%;
+    height: 50px;
+    justify-content: center;
+    font-size: 16px;
+}
+
+.acceso-enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+/* --- Grafito: frontal de radio oscuro --- */
+.acceso-grafito {
+    background: radial-gradient(ellipse at 50% 40%, #30353a, var(--esc-chasis-bajo) 70%);
+}
+
+.acceso-grafito .acceso-equipo {
+    background: linear-gradient(#34393f, #24282c);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 30px 60px rgba(0, 0, 0, .45);
+}
+
+.acceso-grafito .acceso-pantalla {
+    padding: 32px;
+    border: 1px solid var(--esc-borde);
+    border-radius: 8px;
+    background: var(--esc-lcd-fondo);
+    color: var(--esc-lcd-on);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, .7);
+}
+
+.acceso-teclado {
+    width: 220px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.acceso-teclado span {
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--esc-borde);
+    border-radius: 7px;
+    background: linear-gradient(var(--esc-tecla-alta), var(--esc-tecla-baja));
+    color: var(--esc-rotulo);
+    box-shadow: var(--esc-tecla);
+    font-size: 15px;
+}
+
+/* --- Aluminio: receptor clásico con dial --- */
+.acceso-aluminio {
+    background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .07) 0 1px, rgba(60, 70, 80, .012) 1px 3px), #d3d7da;
+}
+
+.acceso-aluminio .acceso-equipo {
+    max-width: 1000px;
+    gap: 32px 40px;
+    background: linear-gradient(#e9ebed, #d8dbde);
+    box-shadow: inset 0 1px 0 #fff, 0 18px 40px rgba(40, 50, 60, .22);
+}
+
+.acceso-aluminio .acceso-pantalla > * {
+    max-width: 520px;
+    margin-inline: 0;
+}
+
+.acceso-aluminio .acceso-lateral {
+    margin-inline: auto;
+}
+
+.acceso-dial {
+    flex: 1 0 100%;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    border: 1px solid #7f888f;
+    border-radius: 6px;
+    background: var(--esc-lcd-fondo);
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, .55), 0 1px 0 #f4f5f6;
+}
+
+.acceso-dial svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.acceso-dial path {
+    stroke: var(--esc-lcd-on);
+}
+
+.acceso-dial text {
+    fill: var(--esc-lcd-on);
+    font-family: var(--esc-fuente-num);
+    font-size: 15px;
+}
+
+.acceso-dial .acceso-aguja {
+    stroke: #e39a68;
+    stroke-width: 2.5;
+}
+
+/* --- Mandos --- */
+.acceso-mando {
+    --luz: #5d646c;
+    --sombra: #2c3035;
+    --medio: #454b52;
+    --base: #131517;
+}
+
+.acceso-aluminio .acceso-mando {
+    --luz: #fafbfb;
+    --sombra: #b4bbc1;
+    --medio: #e1e4e7;
+    --base: #a3abb2;
+}
+
+.mando-luz { stop-color: var(--luz); }
+.mando-sombra { stop-color: var(--sombra); }
+.mando-medio { stop-color: var(--medio); }
+.mando-base { fill: var(--base); }
+
+.mando-aro {
+    fill: none;
+    stroke: var(--esc-rotulo);
+    stroke-opacity: .5;
+    stroke-width: .8;
+}
+
+.mando-marca {
+    stroke: var(--esc-led-msg);
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+/* --- Acero: antena y formulario a dos mitades --- */
+.acceso-acero {
+    align-items: stretch;
+    padding: 0;
+    background: var(--esc-chasis-alto);
+}
+
+.acceso-acero .acceso-equipo {
+    flex: 1 1 50%;
+    align-items: center;
+    border: 0;
+}
+
+.acceso-acero .acceso-pantalla > * {
+    max-width: 400px;
+}
+
+.acceso-torre {
+    position: relative;
+    flex: 1 1 50%;
+    overflow: hidden;
+    background: linear-gradient(115deg, #35424c, #4d5c68 45%, #3c4954 75%, #46545f);
+}
+
+.acceso-torre svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: #e4e9ed;
+}
+
+.torre-onda {
+    stroke: #c9d3db;
+    stroke-width: 1.5;
+}
+
+.torre-luz {
+    fill: #d08a5e;
+    stroke: none;
+}
+
+/* Mismo corte que usePantallaPequena(): en móvil solo queda el formulario. */
+@media (max-width: 1000px) {
+    .acceso {
+        padding: 16px;
+    }
+
+    .acceso-dial,
+    .acceso-lateral,
+    .acceso-torre {
+        display: none;
+    }
+
+    .acceso-equipo {
+        max-width: 540px;
+        gap: 20px;
+        padding: 20px;
+    }
+
+    .acceso-grafito .acceso-equipo {
+        padding: 12px;
+    }
+
+    .acceso-grafito .acceso-pantalla {
+        padding: 24px 20px;
+    }
+
+    .acceso-pantalla {
+        flex-basis: 100%;
+    }
+}

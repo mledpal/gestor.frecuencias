@@ -1,13 +1,8 @@
 import { Head } from "@inertiajs/react";
 import GuestLayout from "@/Layouts/GuestLayout";
-import { Radio } from "@/Components/Radio/Radio";
+import { Acceso } from "@/Components/Acceso/Acceso";
 
-import { Walkie } from "@/Components/Walkie/Walkie";
-import { usePantallaPequena } from "@/hooks/usePantallaPequena";
-
-export default function ({ status, canResetPassword }) {
-    const isSmallScreen = usePantallaPequena();
-
+export default function ForgotPassword({ status }) {
     return (
         <GuestLayout>
             <Head>
@@ -17,19 +12,7 @@ export default function ({ status, canResetPassword }) {
                     content="Recupera el acceso a tu cuenta de Gestor de Frecuencias."
                 />
             </Head>
-            {isSmallScreen ? (
-                <Walkie
-                    status={status}
-                    canResetPassword={canResetPassword}
-                    form="forgot"
-                />
-            ) : (
-                <Radio
-                    status={status}
-                    canResetPassword={canResetPassword}
-                    form="forgot"
-                />
-            )}
+            <Acceso form="forgot" titulo="Recuperar contraseña" status={status} />
         </GuestLayout>
     );
 }

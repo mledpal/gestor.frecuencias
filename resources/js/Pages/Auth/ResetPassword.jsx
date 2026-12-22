@@ -1,38 +1,12 @@
-import { useEffect } from "react";
+import { Head } from "@inertiajs/react";
 import GuestLayout from "@/Layouts/GuestLayout";
-import { Head, useForm } from "@inertiajs/react";
-import { Radio } from "@/Components/Radio/Radio";
+import { Acceso } from "@/Components/Acceso/Acceso";
 
-import { Walkie } from "@/Components/Walkie/Walkie";
-
-import { usePantallaPequena } from "@/hooks/usePantallaPequena";
-
-export default function ResetPassword({ token, email }) {
-    const isSmallScreen = usePantallaPequena();
-
-    const { data, setData, post, processing, errors, reset } = useForm({
-        token: token,
-        email: email,
-        password: "",
-        password_confirmation: "",
-    });
-
-    useEffect(() => {
-        return () => {
-            reset("password", "password_confirmation");
-        };
-    }, []);
-
-    const submit = (e) => {
-        e.preventDefault();
-
-        post(route("password.store"));
-    };
-
+export default function ResetPassword() {
     return (
         <GuestLayout>
             <Head title="Reiniciar Contraseña" />
-            {isSmallScreen ? <Walkie form="reset" /> : <Radio form="reset" />}
+            <Acceso form="reset" titulo="Nueva contraseña" />
         </GuestLayout>
     );
 }

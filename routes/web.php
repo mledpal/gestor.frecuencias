@@ -29,6 +29,7 @@ Route::middleware('auth')->group(function () {
     Route::controller(ProfileController::class)->group(function () {
         Route::get('/profile', 'edit')->name('profile.edit');
         Route::patch('/profile', 'update')->name('profile.update');
+        Route::patch('/profile/tema', 'tema')->name('profile.tema');
         Route::post('/profile/upload', 'upload')->name('profile.upload');
         Route::delete('/profile', 'destroy')->name('profile.destroy');
     });

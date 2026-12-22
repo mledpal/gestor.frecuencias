@@ -72,6 +72,8 @@ npx jest resources/js/tests/Helpers/getContactos.test.js
 ### Frontend (React 19 + Inertia 3 + Tailwind 4)
 
 - **Tailwind 4 se configura en CSS**: tema, plugins y safelist (`@source inline`) están en [app.css](resources/css/app.css); no hay `tailwind.config.js` ni PostCSS. No mezcles clases contradictorias en un elemento (`flex-row flex-col`): el orden de salida no es el de la v3.
+- **Temas por usuario** (grafito, aluminio, acero): `users.tema` + enum [Tema](app/Enums/Tema.php); el servidor escribe `data-tema` en `<html>` y una cookie lo recuerda en el acceso. Los colores están en [temas.css](resources/css/temas.css): en componentes usa siempre los tokens (`bg-panel`, `text-texto`, `text-rotulo`, `bg-campo`, `border-escborde`, `text-enlace`, `.accion`, `.tecla`), nunca colores fijos ni `dark:`. `Inicio` sigue forzada a grafito hasta adaptar sus colores fijos (`PAGINAS_SIN_ADAPTAR` en [temas.js](resources/js/Helpers/temas.js) y la misma regla en `app.blade.php`).
+- Las pantallas de acceso usan [Acceso](resources/js/Components/Acceso/Acceso.jsx); `Radio.jsx` y `Walkie.jsx` ya no se usan.
 - Los modales a pantalla completa usan [Dialogo](resources/js/Components/Dialogo/Dialogo.jsx) (`@floating-ui/react`) y los botones de formulario [Boton](resources/js/Components/Boton/Boton.jsx); sustituyen a `@material-tailwind/react`, incompatible con React 19.
 
 - Alias `@/` → `resources/js/` (definido por triplicado en `jsconfig.json`, `babel.config.cjs` y resuelto por Vite).

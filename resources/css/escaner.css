@@ -1,7 +1,7 @@
 /**
  * Piezas reutilizables del tema "escáner" (display LCD, teclas físicas,
  * LEDs de estado, glifos de indicador) y sus animaciones. Se apoyan en los
- * tokens --esc-* definidos en app.css. Antes de este archivo el proyecto no
+ * tokens --esc-* definidos en temas.css. Antes de este archivo el proyecto no
  * tenía ningún @layer components ni @keyframes: todo el relieve vivía
  * duplicado dentro de Radio.css/walkie.css.
  */
@@ -14,21 +14,6 @@
         box-shadow: var(--esc-hundido), var(--esc-lcd-glow);
         border-radius: 6px;
         overflow: hidden;
-    }
-
-    /* Rejilla de matriz de puntos: lo que más vende un LCD real. */
-    .lcd::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background-image: repeating-linear-gradient(
-            0deg,
-            transparent 0px,
-            transparent 1px,
-            rgba(0, 0, 0, .35) 1px,
-            rgba(0, 0, 0, .35) 2px
-        );
     }
 
     .glifo {
@@ -48,32 +33,55 @@
 
     .glifo[data-encendido="true"] {
         color: var(--esc-lcd-on);
-        text-shadow: 0 0 4px currentColor;
     }
 
     .led {
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background: #222;
-        box-shadow: inset 0 0 2px #000;
+        background: var(--esc-lcd-off);
         flex-shrink: 0;
     }
 
     .led[data-encendido="true"] {
         background: var(--color-led, currentColor);
-        box-shadow: 0 0 6px var(--color-led, currentColor);
     }
 
     .tecla {
         box-shadow: var(--esc-tecla);
-        background: linear-gradient(180deg, var(--esc-panel), var(--esc-chasis-bajo));
+        background: linear-gradient(180deg, var(--esc-tecla-alta), var(--esc-tecla-baja));
         cursor: pointer;
     }
 
     .tecla.clicked {
         box-shadow: var(--esc-tecla-pulsada);
         transform: scale(.96);
+    }
+
+    /* Botón principal de cada formulario. */
+    .accion {
+        border: 1px solid var(--esc-accion-borde);
+        background: linear-gradient(180deg, var(--esc-accion-alta), var(--esc-accion-baja));
+        color: var(--esc-accion-texto);
+        cursor: pointer;
+    }
+
+    .accion:hover {
+        filter: brightness(1.08);
+    }
+
+    .accion.clicked {
+        box-shadow: var(--esc-tecla-pulsada);
+    }
+
+    .enlace {
+        color: var(--esc-enlace);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .enlace:hover {
+        color: var(--esc-texto);
     }
 
     .esc-anim-parpadeo {
@@ -116,7 +124,6 @@
    de animación que causa problemas de accesibilidad: se desactivan por
    completo si el usuario las tiene deshabilitadas a nivel de sistema. */
 @media (prefers-reduced-motion: reduce) {
-    .lcd::after,
     [class*="esc-anim-"] {
         animation: none !important;
     }

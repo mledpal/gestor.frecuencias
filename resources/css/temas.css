@@ -1,0 +1,121 @@
+/**
+ * Temas visuales. Cada usuario elige el suyo en "Mi cuenta"; el servidor
+ * escribe data-tema en <html>. Los nombres coinciden con App\Enums\Tema.
+ *
+ * Los componentes solo deben usar estos tokens (o las utilidades de Tailwind
+ * que los envuelven en app.css), nunca colores fijos: así cada pantalla se
+ * escribe una vez y funciona en los tres temas.
+ */
+
+:root,
+[data-tema="grafito"] {
+    color-scheme: dark;
+
+    --esc-fuente: "Saira", ui-sans-serif, system-ui, sans-serif;
+    --esc-fuente-num: "Saira Semi Condensed", "Saira", ui-sans-serif, system-ui, sans-serif;
+
+    --esc-chasis-alto: #212529;
+    --esc-chasis-bajo: #17191c;
+    --esc-panel: #25292d;
+    --esc-borde: #41474e;
+    --esc-texto: #e6e9ec;
+    --esc-rotulo: #aeb6be;
+    --esc-enlace: #d8c8a2;
+
+    --esc-campo: #181b1e;
+    --esc-campo-texto: #e6e9ec;
+    --esc-tecla-alta: #3a3f45;
+    --esc-tecla-baja: #2a2e33;
+    --esc-accion-alta: #dccfae;
+    --esc-accion-baja: #bbaa80;
+    --esc-accion-borde: #8d8162;
+    --esc-accion-texto: #211e16;
+
+    --esc-lcd-fondo: #101518;
+    --esc-lcd-on: #cfe0e3;
+    --esc-lcd-off: #56646a;
+    --esc-lcd-glow: 0 0 0 transparent;
+
+    --esc-led-rx: #86b892;
+    --esc-led-tx: #d0806f;
+    --esc-led-msg: #d8c8a2;
+    --esc-error: #f0a596;
+
+    --esc-tecla: inset 0 1px 0 rgba(255, 255, 255, .12), 0 2px 3px rgba(0, 0, 0, .35);
+    --esc-tecla-pulsada: inset 0 2px 4px rgba(0, 0, 0, .5);
+    --esc-hundido: inset 0 1px 4px rgba(0, 0, 0, .45);
+}
+
+[data-tema="aluminio"] {
+    color-scheme: light;
+
+    --esc-fuente: "Barlow", ui-sans-serif, system-ui, sans-serif;
+    --esc-fuente-num: "Barlow Semi Condensed", "Barlow", ui-sans-serif, system-ui, sans-serif;
+
+    --esc-chasis-alto: #d9dcdf;
+    --esc-chasis-bajo: #cfd3d7;
+    --esc-panel: #e7e9eb;
+    --esc-borde: #a5adb4;
+    --esc-texto: #20262c;
+    --esc-rotulo: #48525b;
+    --esc-enlace: #1d5a6b;
+
+    --esc-campo: #f3f4f5;
+    --esc-campo-texto: #20262c;
+    --esc-tecla-alta: #eceef0;
+    --esc-tecla-baja: #d3d7da;
+    --esc-accion-alta: #1d5a6b;
+    --esc-accion-baja: #1d5a6b;
+    --esc-accion-borde: #123f4c;
+    --esc-accion-texto: #ffffff;
+
+    --esc-lcd-fondo: #212c32;
+    --esc-lcd-on: #cfdade;
+    --esc-lcd-off: #7d8f97;
+
+    --esc-led-rx: #3c7a4e;
+    --esc-led-tx: #a8432f;
+    --esc-led-msg: #a4582a;
+    --esc-error: #9b2c1c;
+
+    --esc-tecla: inset 0 1px 0 #fff, 0 1px 2px rgba(32, 38, 44, .18);
+    --esc-tecla-pulsada: inset 0 2px 4px rgba(32, 38, 44, .3);
+    --esc-hundido: inset 0 1px 3px rgba(32, 38, 44, .16);
+}
+
+[data-tema="acero"] {
+    color-scheme: light;
+
+    --esc-fuente: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    --esc-fuente-num: "IBM Plex Mono", ui-monospace, monospace;
+
+    --esc-chasis-alto: #e9ecef;
+    --esc-chasis-bajo: #e9ecef;
+    --esc-panel: #ffffff;
+    --esc-borde: #b7c0c8;
+    --esc-texto: #1f2930;
+    --esc-rotulo: #4a5661;
+    --esc-enlace: #8a4b26;
+
+    --esc-campo: #ffffff;
+    --esc-campo-texto: #1f2930;
+    --esc-tecla-alta: #ffffff;
+    --esc-tecla-baja: #ffffff;
+    --esc-accion-alta: #8a4b26;
+    --esc-accion-baja: #8a4b26;
+    --esc-accion-borde: #8a4b26;
+    --esc-accion-texto: #ffffff;
+
+    --esc-lcd-fondo: #3b4853;
+    --esc-lcd-on: #eef1f4;
+    --esc-lcd-off: #93a0ab;
+
+    --esc-led-rx: #3c7a4e;
+    --esc-led-tx: #a8432f;
+    --esc-led-msg: #a35a30;
+    --esc-error: #9b2c1c;
+
+    --esc-tecla: 0 0 0 transparent;
+    --esc-tecla-pulsada: inset 0 1px 3px rgba(31, 41, 48, .25);
+    --esc-hundido: 0 0 0 transparent;
+}

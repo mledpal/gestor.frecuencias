@@ -53,11 +53,11 @@ export default function UpdateLocalizacionForm({ className = "" }) {
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-medium text-gray-900 dark:text-gray-100">
+                <h2 className="text-lg font-medium text-texto">
                     Localización
                 </h2>
 
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                <p className="mt-1 text-sm text-rotulo">
                     Si usa coordenadas GPS, asegúrese de usar el mismo formato
                     que existe en Google Maps
                 </p>
@@ -73,7 +73,7 @@ export default function UpdateLocalizacionForm({ className = "" }) {
                         value={data.localidad}
                         onChange={(e) => setData("localidad", e.target.value)}
                         type="text"
-                        className="mt-1 block w-full text-white bg-slate-800 dark:text-gray-300 dark:bg-black"
+                        className="mt-1 block w-full"
                     />
 
                     <InputError message={errors.localidad} className="mt-2" />
@@ -88,7 +88,7 @@ export default function UpdateLocalizacionForm({ className = "" }) {
                         value={data.provincia}
                         onChange={(e) => setData("provincia", e.target.value)}
                         type="text"
-                        className="mt-1 block w-full text-white bg-slate-800 dark:text-gray-300 dark:bg-black"
+                        className="mt-1 block w-full"
                     />
 
                     <InputError message={errors.provincia} className="mt-2" />
@@ -103,7 +103,7 @@ export default function UpdateLocalizacionForm({ className = "" }) {
                         value={data.pais}
                         onChange={(e) => setData("pais", e.target.value)}
                         type="text"
-                        className="mt-1 block w-full text-white bg-slate-800 dark:text-gray-300 dark:bg-black"
+                        className="mt-1 block w-full"
                     />
 
                     <InputError message={errors.pais} className="mt-2" />
@@ -118,7 +118,7 @@ export default function UpdateLocalizacionForm({ className = "" }) {
                         value={data.gps}
                         onChange={(e) => setData("gps", e.target.value)}
                         type="text"
-                        className="mt-1 block w-full text-white bg-slate-800 dark:text-gray-300 dark:bg-black"
+                        className="mt-1 block w-full"
                     />
 
                     <InputError message={errors.gps} className="mt-2" />
@@ -134,7 +134,7 @@ export default function UpdateLocalizacionForm({ className = "" }) {
                         leave="transition ease-in-out"
                         leaveTo="opacity-0"
                     >
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                        <p className="text-sm text-rotulo">
                             Guardado.
                         </p>
                     </Transition>

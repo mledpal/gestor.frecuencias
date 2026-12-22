@@ -1,21 +1,12 @@
-import GuestLayout from "@/Layouts/GuestLayout";
-
 import { Head } from "@inertiajs/react";
-import { Radio } from "@/Components/Radio/Radio";
-import { Walkie } from "@/Components/Walkie/Walkie";
-import { usePantallaPequena } from "@/hooks/usePantallaPequena";
+import GuestLayout from "@/Layouts/GuestLayout";
+import { Acceso } from "@/Components/Acceso/Acceso";
 
 export default function VerifyEmail({ status }) {
-    const isSmallScreen = usePantallaPequena();
-
     return (
         <GuestLayout>
             <Head title="Verificar email" />
-            {isSmallScreen ? (
-                <Walkie form="verify" status={status} />
-            ) : (
-                <Radio form="verify" status={status} />
-            )}
+            <Acceso form="verify" titulo="Verificar correo" status={status} />
         </GuestLayout>
     );
 }

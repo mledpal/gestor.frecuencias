@@ -93,12 +93,6 @@ export const CabeceraLCD = ({ userDB }) => {
             <div className="lcd flex-1 min-w-0 mx-3 max-w-3xl px-4 py-1 flex flex-col justify-center">
                 <div className="flex items-baseline justify-between gap-2">
                     <span className="relative font-lcd font-bold text-2xl leading-none whitespace-nowrap">
-                        <span
-                            className="absolute inset-0 text-lcdoff select-none"
-                            aria-hidden="true"
-                        >
-                            888.888
-                        </span>
                         <span className="relative">
                             {frecuencia ?? "---.---"}
                         </span>

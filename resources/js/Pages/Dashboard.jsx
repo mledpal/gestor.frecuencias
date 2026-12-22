@@ -6,7 +6,7 @@ export default function Dashboard({ auth }) {
         <AuthenticatedLayout
             user={auth.user}
             header={
-                <h2 className="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight bg-colorbg">
+                <h2 className="font-semibold text-xl text-texto leading-tight bg-colorbg">
                     Panel de Usuario
                 </h2>
             }
@@ -15,8 +15,8 @@ export default function Dashboard({ auth }) {
 
             <div className="py-12">
                 <div className="max-w-7xl mx-auto sm:px-6 max-desktop:px-8">
-                    <div className="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
-                        <div className="p-6 text-gray-900 dark:text-gray-100">
+                    <div className="bg-panel overflow-hidden shadow-xs sm:rounded-lg">
+                        <div className="p-6 text-texto">
                             ¡Estás logueado {auth.user.username}!
                         </div>
                     </div>

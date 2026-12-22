@@ -1,13 +1,8 @@
 import { Head } from "@inertiajs/react";
 import GuestLayout from "@/Layouts/GuestLayout";
+import { Acceso } from "@/Components/Acceso/Acceso";
 
-import { Radio } from "@/Components/Radio/Radio";
-import { Walkie } from "@/Components/Walkie/Walkie";
-import { usePantallaPequena } from "@/hooks/usePantallaPequena";
-
-export default function ({ status, canResetPassword }) {
-    const isSmallScreen = usePantallaPequena();
-
+export default function Login({ status }) {
     return (
         <GuestLayout>
             <Head>
@@ -17,19 +12,7 @@ export default function ({ status, canResetPassword }) {
                     content="Accede a tu cuenta en Gestor de Frecuencias para consultar tus contactos de radioaficionado, repetidores y frecuencias compartidas."
                 />
             </Head>
-            {isSmallScreen ? (
-                <Walkie
-                    status={status}
-                    canResetPassword={canResetPassword}
-                    form="login"
-                />
-            ) : (
-                <Radio
-                    status={status}
-                    canResetPassword={canResetPassword}
-                    form="login"
-                />
-            )}
+            <Acceso form="login" titulo="Entrar" status={status} />
         </GuestLayout>
     );
 }
