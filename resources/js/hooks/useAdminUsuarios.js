@@ -1,3 +1,4 @@
+import { comoPost } from "@/Helpers/metodoHttp";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 
@@ -94,7 +95,7 @@ export const useAdminUsuarios = () => {
             .then((result) => {
                 if (result.isConfirmed) {
                     setData({ id: id });
-                    fetch(`user/${id}/delete`, {
+                    fetch(`user/${id}/delete`, comoPost({
                         headers: {
                             "Content-Type": "application/json",
                             Accept: "application/json",
@@ -104,7 +105,7 @@ export const useAdminUsuarios = () => {
                                     .content,
                         },
                         method: "DELETE",
-                    })
+                    }))
                         .then((res) => res.json())
                         .then((res) => {
                             mensajeOK("Usuario eliminado correctamente");

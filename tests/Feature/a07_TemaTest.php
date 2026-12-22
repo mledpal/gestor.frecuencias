@@ -19,6 +19,16 @@ class a07_TemaTest extends FixtureTestCase
         $this->get('/profile')->assertSee('data-tema="acero"', false);
     }
 
+    /** Producción bloquea PATCH: el frontend envía POST con el método en una cabecera. */
+    public function test_se_guarda_enviando_post_con_el_metodo_en_la_cabecera(): void
+    {
+        $this->actingAs($this->usuario)
+            ->post('/profile/tema', ['tema' => 'acero'], ['X-HTTP-Method-Override' => 'PATCH'])
+            ->assertRedirect('/profile');
+
+        $this->assertSame('acero', $this->usuario->fresh()->tema);
+    }
+
     public function test_se_rechaza_un_tema_desconocido(): void
     {
         $this->actingAs($this->usuario)

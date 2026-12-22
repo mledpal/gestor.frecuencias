@@ -1,7 +1,9 @@
+import { comoPost } from "@/Helpers/metodoHttp";
+
 export async function borrarConversacion(id) {
     const url = `mensajes/${id}/delete`;
 
-    fetch(url, {
+    fetch(url, comoPost({
         method: "DELETE",
         headers: {
             "Content-Type": "application/json",
@@ -9,5 +11,5 @@ export async function borrarConversacion(id) {
                 .querySelector('meta[id="meta_token"]')
                 .getAttribute("content"),
         },
-    });
+    }));
 }

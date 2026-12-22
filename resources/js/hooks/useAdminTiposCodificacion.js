@@ -1,3 +1,4 @@
+import { comoPost } from "@/Helpers/metodoHttp";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
 import { useForm } from "@inertiajs/react";
@@ -93,7 +94,7 @@ export const useAdminTiposCodificacion = () => {
             .then((result) => {
                 /* Read more about isConfirmed, isDenied below */
                 if (result.isConfirmed) {
-                    fetch(`tipo_codificacion/${id}/eliminar`, {
+                    fetch(`tipo_codificacion/${id}/eliminar`, comoPost({
                         method: "DELETE",
                         headers: {
                             "Content-Type": "application/json",
@@ -101,7 +102,7 @@ export const useAdminTiposCodificacion = () => {
                                 document.head.querySelector("#meta_token")
                                     .content,
                         },
-                    })
+                    }))
                         .then((res) => res.json())
                         .then((res) => {
                             getTipos();
