@@ -12,6 +12,9 @@
 @import "@fortawesome/fontawesome-free/css/solid.css" layer(base);
 @import "@fortawesome/fontawesome-free/css/regular.css" layer(base);
 
+/* Colores y tipografías de los temas (grafito, aluminio, acero). */
+@import "./temas.css";
+
 /* Piezas reutilizables del tema escáner (LCD, teclas, LEDs, glifos) y sus
    animaciones. */
 @import "./escaner.css";
@@ -28,12 +31,10 @@
 @theme {
     --breakpoint-desktop: 1280px;
 
-    --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif,
-        "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --font-sans: var(--esc-fuente);
     --font-ethno: "Ethnocentric", ui-sans-serif, system-ui, sans-serif,
         "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-    --font-lcd: "ds-digit", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-        "Liberation Mono", "Courier New", monospace;
+    --font-lcd: var(--esc-fuente-num);
 
     --color-colorbg: var(--color-bg);
     --color-colortxt: var(--color-text);
@@ -48,12 +49,17 @@
     --color-colorpri300: var(--color-primary-300);
     --color-coloracc200: var(--color-accent-200);
 
-    /* Tema escáner (chasis + LCD ámbar). */
+    /* Tokens de los temas (ver temas.css). */
     --color-chasis: var(--esc-chasis-alto);
     --color-chasisbajo: var(--esc-chasis-bajo);
     --color-panel: var(--esc-panel);
     --color-escborde: var(--esc-borde);
+    --color-texto: var(--esc-texto);
     --color-rotulo: var(--esc-rotulo);
+    --color-enlace: var(--esc-enlace);
+    --color-campo: var(--esc-campo);
+    --color-campotexto: var(--esc-campo-texto);
+    --color-error: var(--esc-error);
     --color-lcd: var(--esc-lcd-on);
     --color-lcdoff: var(--esc-lcd-off);
     --color-lcdbg: var(--esc-lcd-fondo);
@@ -65,13 +71,11 @@
     --shadow-pulsada: var(--esc-tecla-pulsada);
     --shadow-hundido: var(--esc-hundido);
 
-    --background-image-login: url('/img/fondo_login.webp');
-
     --drop-shadow-circle: 0px 0px 5px rgba(255, 255, 0, 0.95);
     --drop-shadow-led: 0 0 6px currentColor;
 }
 
-/* Compatibilidad con los valores por defecto de Tailwind 3: borde gris claro
+/* Compatibilidad con los valores por defecto de Tailwind 3: borde del tema
    en vez de currentcolor, cursor de mano en los botones y aspecto nativo del
    botón de los campos de archivo. */
 @layer base {
@@ -79,7 +83,7 @@
     ::after,
     ::before,
     ::backdrop {
-        border-color: var(--color-gray-200, currentcolor);
+        border-color: var(--esc-borde);
     }
 
     button:not(:disabled),
@@ -90,29 +94,6 @@
     ::file-selector-button {
         all: revert;
     }
-}
-
-/* Tipografía "display" de escáner (7 segmentos). Un único @font-face por
-   variante con ruta absoluta: antes estaba duplicado en Radio.css y
-   walkie.css con una ruta relativa de 4 niveles frágil ante cualquier
-   reorganización de carpetas. */
-@font-face {
-    font-family: "ds-digit";
-    src: url("/assets/fonts/DS-DIGI.TTF");
-    font-weight: 400;
-    font-display: swap;
-}
-@font-face {
-    font-family: "ds-digit";
-    src: url("/assets/fonts/DS-DIGIB.TTF");
-    font-weight: 700;
-    font-display: swap;
-}
-@font-face {
-    font-family: "ds-digit";
-    src: url("/assets/fonts/DS-DIGIT.TTF");
-    font-weight: 200;
-    font-display: swap;
 }
 
 /* El tema declara font-ethno pero no existía ningún @font-face:
@@ -128,44 +109,23 @@
 :root {
     --altura: 150px;
     --mid-altura: calc(var(--altura)/2);
-    --color-bg: #4f89f5;
-    --color-primary : #F54F89;
-    --color-accent: #89F54F;
-    --color-text: #FFFFFF;
-    --color-bg-200: #4280eb;
-    --color-bg-300: #005dc2;
-    --color-bg-500: #29009b;
-    --color-bg-700: #180058;
-    --color-bg-900: #0e0033;
-    --color-primary-300: #ffedff;
-    --color-accent-200: #009000;
-    --color-text-200: #e0e0e0;
+    /* Nombres heredados, pendientes de sustituir por los tokens de temas.css
+       en las pantallas interiores. */
+    --color-bg: var(--esc-chasis-alto);
+    --color-primary: var(--esc-enlace);
+    --color-accent: var(--esc-led-rx);
+    --color-text: var(--esc-texto);
+    --color-bg-200: var(--esc-panel);
+    --color-bg-300: var(--esc-tecla-alta);
+    --color-bg-500: var(--esc-panel);
+    --color-bg-700: var(--esc-chasis-bajo);
+    --color-bg-900: var(--esc-chasis-bajo);
+    --color-primary-300: var(--esc-texto);
+    --color-accent-200: var(--esc-led-rx);
+    --color-text-200: var(--esc-rotulo);
 
     /* Font Awesome 7 da un ancho fijo a los iconos; se mantiene el automático. */
     --fa-width: auto;
-
-    /* Tema escáner: chasis antracita + display ámbar. Capa de tokens nueva
-       que convive con los --color-* de arriba mientras se va aplicando al
-       resto de la interfaz (cabecera, lista de contactos, controles). */
-    --esc-chasis-alto: #14161a;
-    --esc-chasis-bajo: #0a0b0d;
-    --esc-panel: #1b1f24;
-    --esc-borde: #2a2f36;
-    --esc-rotulo: #7f8db5;
-    --esc-radio: 25px;
-
-    --esc-lcd-fondo: #1a1405;
-    --esc-lcd-on: #ffb000;
-    --esc-lcd-off: #3a2c08;
-    --esc-lcd-glow: 0 0 12px rgba(255, 176, 0, .35);
-
-    --esc-led-rx: #39ff14;
-    --esc-led-tx: #ff3131;
-    --esc-led-msg: #ffb000;
-
-    --esc-tecla: inset -2px 2px 5px rgba(238, 238, 238, .33), inset 2px -2px 6px rgba(0, 0, 0, .8);
-    --esc-tecla-pulsada: inset 2px -2px 6px rgba(238, 238, 238, .15), inset -2px 2px 8px rgba(0, 0, 0, .9);
-    --esc-hundido: inset 0 0 15px #000;
 
     margin: 0;
     padding: 0;
@@ -173,18 +133,20 @@
     box-sizing: border-box;
     color: var(--color-text);
     background: var(--color-bg);
-    font-family: "system-ui";
+    font-family: var(--esc-fuente);
     max-width: 100vw;
     width: 100%;
     min-height: 100vh;
 
-    scrollbar-color: var(--color-bg-900) var(--color-bg) ;
+    scrollbar-color: var(--esc-borde) transparent;
     scrollbar-width: thin;
 
 }
 
 
 body {
+    background-color: var(--esc-chasis-bajo);
+    color: var(--esc-texto);
     max-width: 100vw;
     width: 100%;
     min-height: 100vh;
@@ -203,22 +165,4 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 input[type="password"]::-ms-reveal {
     border-radius: 50%;
     padding:5px;
-}
-
-/* Un escáner no tiene "modo claro": el chasis se mantiene antracita en
-   ambos esquemas. Antes ambas queries ponían el mismo azul y no hacían
-   nada; se dejan explícitas para no perder el gancho si en el futuro se
-   quiere diferenciar. */
-@media (prefers-color-scheme: light) {
-    body {
-        background-color: var(--esc-chasis-alto);
-        color: var(--color-text);
-    }
-}
-
-@media (prefers-color-scheme: dark) {
-    body {
-        background-color: var(--esc-chasis-bajo);
-        color: var(--color-text);
-    }
 }

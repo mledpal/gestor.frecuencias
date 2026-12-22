@@ -39,11 +39,11 @@ export const Users = ({ isSmallScreen, userDB }) => {
     return (
         <div className="flex flex-col w-full max-w-full h-full items-center justify-stretch overflow-y-scroll">
             <header
-                className={`h-[75px] p-6 sticky top-0 z-20 w-full flex items-center justify-center bg-linear-to-br from-indigo-900 to-indigo-700`}
+                className={`h-[75px] p-6 sticky top-0 z-20 w-full flex items-center justify-center bg-chasis`}
             >
                 <h2>Administración de usuarios</h2>
             </header>
-            <main className="w-full flex bg-linear-to-br from-indigo-950 to-indigo-800 items-center justify-center">
+            <main className="w-full flex bg-chasis items-center justify-center">
                 <div
                     className={`${
                         isSmallScreen ? "w-full" : "w-3/4"
@@ -52,10 +52,10 @@ export const Users = ({ isSmallScreen, userDB }) => {
                     <div className="flex flex-row items-center justify-center gap-4 px-4">
                         <button
                             onClick={() => setVista("administradores")}
-                            className={`flex items-center gap-2 px-5 py-2 rounded-full font-bold duration-200 ${
+                            className={`flex items-center gap-2 px-5 py-2 rounded-md font-bold duration-200 ${
                                 vista === "administradores"
-                                    ? "bg-yellow-500 text-black shadow-[0_0_15px_rgba(255,255,0,.5)]"
-                                    : "bg-gray-700 text-gray-300 hover:bg-gray-600"
+                                    ? "accion"
+                                    : "tecla text-texto"
                             }`}
                         >
                             <i className="fa-solid fa-shield-halved"></i>
@@ -63,10 +63,10 @@ export const Users = ({ isSmallScreen, userDB }) => {
                         </button>
                         <button
                             onClick={() => setVista("usuarios")}
-                            className={`flex items-center gap-2 px-5 py-2 rounded-full font-bold duration-200 ${
+                            className={`flex items-center gap-2 px-5 py-2 rounded-md font-bold duration-200 ${
                                 vista === "usuarios"
-                                    ? "bg-indigo-500 text-white shadow-[0_0_15px_rgba(99,102,241,.5)]"
-                                    : "bg-gray-700 text-gray-300 hover:bg-gray-600"
+                                    ? "accion"
+                                    : "tecla text-texto"
                             }`}
                         >
                             <i className="fa-solid fa-users"></i>
@@ -89,7 +89,7 @@ export const Users = ({ isSmallScreen, userDB }) => {
                                 ))}
                             </div>
                         ) : (
-                            <p className="p-4 text-center text-sm font-thin text-gray-400 italic">
+                            <p className="p-4 text-center text-sm font-thin text-rotulo italic">
                                 No hay {vista}
                             </p>
                         )
@@ -116,13 +116,13 @@ export const Users = ({ isSmallScreen, userDB }) => {
                 maxWidth="full"
                 onClose={cerrarMapa}
             >
-                <div className="flex flex-col bg-gray-800 text-white w-[95vw] h-[90vh]">
-                    <div className="flex items-center justify-between px-5 py-3 border-b border-gray-700">
+                <div className="flex flex-col bg-panel text-texto w-[95vw] h-[90vh]">
+                    <div className="flex items-center justify-between px-5 py-3 border-b border-escborde">
                         <h3 className="font-bold text-lg">
                             Frecuencias de {usuarioMapa?.username}
                         </h3>
                         <i
-                            className="fa-solid fa-xmark text-gray-400 hover:text-white cursor-pointer text-xl"
+                            className="fa-solid fa-xmark text-rotulo hover:text-texto cursor-pointer text-xl"
                             onClick={cerrarMapa}
                             title="Cerrar"
                         ></i>
@@ -144,7 +144,7 @@ export const Users = ({ isSmallScreen, userDB }) => {
                             <MapaFrecuencias frecuencias={frecuenciasMapa} />
                         ) : (
                             <div className="h-full w-full grid place-items-center">
-                                <p className="text-sm font-thin text-gray-400 italic">
+                                <p className="text-sm font-thin text-rotulo italic">
                                     No hay frecuencias con ubicación
                                 </p>
                             </div>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Tema;
 use App\Http\Requests\ProfileImageRequest;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\User;
@@ -9,7 +10,9 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Throwable;
@@ -43,6 +46,22 @@ class ProfileController extends Controller
         }
 
         $request->user()->save();
+
+        return Redirect::route('profile.edit');
+    }
+
+    /**
+     * Guarda el tema visual elegido por el usuario
+     */
+    public function tema(Request $request): RedirectResponse
+    {
+        $datos = $request->validate([
+            'tema' => ['required', Rule::enum(Tema::class)],
+        ]);
+
+        $request->user()->forceFill($datos)->save();
+
+        Cookie::queue(Tema::COOKIE, $datos['tema'], Tema::MINUTOS_COOKIE);
 
         return Redirect::route('profile.edit');
     }

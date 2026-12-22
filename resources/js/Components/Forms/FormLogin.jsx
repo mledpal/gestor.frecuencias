@@ -1,4 +1,4 @@
-import { useContext, useEffect } from "react";
+import { useEffect } from "react";
 import InputLabel from "../InputLabel";
 import TextInput from "../TextInput";
 import Checkbox from "../Checkbox";
@@ -6,10 +6,8 @@ import PrimaryButton from "../PrimaryButton";
 import { Link, useForm } from "@inertiajs/react";
 import InputError from "../InputError";
 
-import { usePantallaPequena } from "@/hooks/usePantallaPequena";
 
-export const FormLogin = ({ canResetPassword }) => {
-    const isSmallScreen = usePantallaPequena();
+export const FormLogin = ({ status }) => {
 
     const { data, setData, post, processing, errors, reset } = useForm({
         email: "",
@@ -31,8 +29,10 @@ export const FormLogin = ({ canResetPassword }) => {
 
     return (
         <form onSubmit={submit}>
-            <div className={isSmallScreen ? "w-full" : "w-[50%]"}>
-                <InputLabel htmlFor="email" value="Email" />
+            {status && <p className="text-texto">{status}</p>}
+
+            <div>
+                <InputLabel htmlFor="email" value="Correo electrónico" />
 
                 <TextInput
                     id="email"
@@ -41,14 +41,13 @@ export const FormLogin = ({ canResetPassword }) => {
                     value={data.email}
                     className="mt-1 block w-full"
                     autoComplete="email"
-                    placeholder="email"
                     onChange={(e) => setData("email", e.target.value)}
                 />
 
                 <InputError message={errors.email} className="mt-2" />
             </div>
 
-            <div className={isSmallScreen ? "w-full" : "w-[50%]"}>
+            <div>
                 <InputLabel htmlFor="password" value="Contraseña" />
 
                 <TextInput
@@ -56,7 +55,6 @@ export const FormLogin = ({ canResetPassword }) => {
                     type="password"
                     name="password"
                     value={data.password}
-                    placeholder="Contraseña"
                     className="mt-1 block w-full"
                     autoComplete="current-password"
                     onChange={(e) => setData("password", e.target.value)}
@@ -65,37 +63,37 @@ export const FormLogin = ({ canResetPassword }) => {
                 <InputError message={errors.password} className="mt-2" />
             </div>
 
-            <div className="block mt-4">
-                <label className="flex items-center">
+            <div>
+                <label className="acceso-recordar">
                     <Checkbox
                         name="remember"
                         checked={data.remember}
                         onChange={(e) => setData("remember", e.target.checked)}
                     />
-                    <span className="ml-2 text-sm text-rotulo">
-                        Recordar contraseña
+                    <span className="text-rotulo">
+                        Recordarme en este equipo
                     </span>
                 </label>
             </div>
 
-            <div className="flex items-center justify-between mt-4 p-2 gap-5">
+            <PrimaryButton disabled={processing}>
+                Entrar
+            </PrimaryButton>
+
+            <div className="acceso-enlaces">
                 <Link
                     href={route("password.request")}
-                    className="underline text-sm text-rotulo hover:text-lcd rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
+                    className="enlace"
                 >
-                    ¿Olvidaste el password?
+                    He olvidado la contraseña
                 </Link>
 
                 <Link
                     href={route("register")}
-                    className="underline text-sm text-rotulo hover:text-lcd rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
+                    className="enlace"
                 >
                     Crear cuenta
                 </Link>
-
-                <PrimaryButton className="ml-4" disabled={processing}>
-                    Log in
-                </PrimaryButton>
             </div>
         </form>
     );

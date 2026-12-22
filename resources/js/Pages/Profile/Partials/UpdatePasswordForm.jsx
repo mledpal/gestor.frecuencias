@@ -47,11 +47,11 @@ export default function UpdatePasswordForm({ className = "" }) {
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-medium text-gray-900 dark:text-gray-100">
+                <h2 className="text-lg font-medium text-texto">
                     Actualiza Contraseña
                 </h2>
 
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                <p className="mt-1 text-sm text-rotulo">
                     Asegúrese de que su cuenta utilice una contraseña larga y
                     aleatoria para mantenerse segura.
                 </p>
@@ -72,7 +72,7 @@ export default function UpdatePasswordForm({ className = "" }) {
                             setData("current_password", e.target.value)
                         }
                         type="password"
-                        className="mt-1 block w-full text-white bg-slate-800 dark:text-gray-300 dark:bg-black"
+                        className="mt-1 block w-full"
                         autoComplete="current-password"
                     />
 
@@ -91,7 +91,7 @@ export default function UpdatePasswordForm({ className = "" }) {
                         value={data.password}
                         onChange={(e) => setData("password", e.target.value)}
                         type="password"
-                        className="mt-1 block w-full text-white bg-slate-800 dark:text-gray-300 dark:bg-black"
+                        className="mt-1 block w-full"
                         autoComplete="new-password"
                     />
 
@@ -111,7 +111,7 @@ export default function UpdatePasswordForm({ className = "" }) {
                             setData("password_confirmation", e.target.value)
                         }
                         type="password"
-                        className="mt-1 block w-full text-white bg-slate-800 dark:text-gray-300 dark:bg-black"
+                        className="mt-1 block w-full"
                         autoComplete="new-password"
                     />
 
@@ -131,7 +131,7 @@ export default function UpdatePasswordForm({ className = "" }) {
                         leave="transition ease-in-out"
                         leaveTo="opacity-0"
                     >
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                        <p className="text-sm text-rotulo">
                             Guardado.
                         </p>
                     </Transition>

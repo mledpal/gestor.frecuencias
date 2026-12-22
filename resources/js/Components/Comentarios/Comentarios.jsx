@@ -43,7 +43,7 @@ export const Comentarios = ({ datos, isAdmin }) => {
 
                 <header
                     name="comentarios"
-                    className="w-full flex flex-row items-center justify-between p-4 h-[75px] bg-slate-900"
+                    className="w-full flex flex-row items-center justify-between p-4 h-[75px] bg-chasis"
                 >
                     <div
                         name="botones_comentarios"
@@ -52,24 +52,24 @@ export const Comentarios = ({ datos, isAdmin }) => {
                         {editar ? (
                             <i
                                 onClick={submit}
-                                className={`fa-solid fa-pen-to-square text-green-500 ${clasesBotonesFormulario} `}
+                                className={`fa-solid fa-pen-to-square text-ledrx ${clasesBotonesFormulario} `}
                             ></i>
                         ) : (
                             <i
                                 onClick={submit}
-                                className={`fa-solid fa-paper-plane text-white ${clasesBotonesFormulario} `}
+                                className={`fa-solid fa-paper-plane text-texto ${clasesBotonesFormulario} `}
                             ></i>
                         )}
 
                         <i
-                            className={`fa-solid fa-trash text-red-500 ${clasesBotonesFormulario}`}
+                            className={`fa-solid fa-trash text-error ${clasesBotonesFormulario}`}
                             onClick={() => {
                                 reset();
                                 setEditar(null);
                             }}
                         ></i>
                         {/* <i
-                        className={`fa-solid fa-person-walking-arrow-right text-white `}
+                        className={`fa-solid fa-person-walking-arrow-right text-texto `}
                     ></i> */}
                     </div>
                     <div className="w-3/5 flex flex-col items-center justify-center text-center">
@@ -85,7 +85,7 @@ export const Comentarios = ({ datos, isAdmin }) => {
                         id="comentario"
                         name="comentario"
                         value={data.comentario ?? ""}
-                        className="p-2 block w-full text-center text-sm text-white"
+                        className="p-2 block w-full text-center text-sm text-texto"
                         onChange={(e) => setData("comentario", e.target.value)}
                         placeholder="Escriba un comentario"
                         autoComplete="off"
@@ -103,7 +103,7 @@ export const Comentarios = ({ datos, isAdmin }) => {
                     ? comentarios.map((c) => {
                           return (
                               <div
-                                  className="text-xs font-light odd:bg-slate-800 even:bg-slate-700"
+                                  className="text-xs font-light odd:bg-panel even:bg-campo"
                                   key={c.id}
                               >
                                   <Comentario

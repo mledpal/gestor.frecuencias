@@ -44,7 +44,7 @@ export const Colores = ({ handleOpenSetColor, setData }) => {
     const clasesMovil = "w-screen ";
     const clasesPC = "w-1/3 min-h-full ";
     const clasesComunes =
-        "bg-slate-800 shadow-[inset_-2px_2px_10px_rgba(255,255,255,.5),-2px_-2px_10px_rgba(0,0,0,.5)] flex flex-col items-center justify-between  rounded-xl m-auto select-none";
+        "bg-panel  flex flex-col items-center justify-between  rounded-xl m-auto select-none";
 
     const claseModal = isSmallScreen ? clasesMovil : clasesPC;
 
@@ -54,7 +54,7 @@ export const Colores = ({ handleOpenSetColor, setData }) => {
                 isSmallScreen ? clasesMovil : clasesPC
             } ${clasesComunes}`}
         >
-            <header className="w-full flex items-center justify-center bg-linear-to-tl from-blue-900 bg-slate-800 rounded-tr-xl rounded-tl-xl p-5 font-bold text-xl shadow-[inset_2px_0_5px_rgba(255,255,255,.5),inset_-2px_0_5px_rgba(0,0,0,.5)]">
+            <header className="w-full flex items-center justify-center bg-chasis border-b border-escborde rounded-tr-xl rounded-tl-xl p-5 font-bold text-xl ">
                 Elija un color
             </header>
             <main
@@ -65,7 +65,7 @@ export const Colores = ({ handleOpenSetColor, setData }) => {
                     <label htmlFor="colores">Color</label>
                     <select
                         id="colores"
-                        className="bg-slate-600 text-gray-200"
+                        className="bg-panel text-texto"
                         onChange={(e) => handlerColor(e.target.value)}
                     >
                         {colores.map((color, index) => (
@@ -79,7 +79,7 @@ export const Colores = ({ handleOpenSetColor, setData }) => {
                     <label htmlFor="intensidades">Intensidad</label>
                     <select
                         id="intensidades"
-                        className="bg-slate-600 text-gray-200"
+                        className="bg-panel text-texto"
                         onChange={(e) => handlerColor(e.target.value)}
                     >
                         {intensidades.map((intensidad, index) => (
@@ -109,11 +109,9 @@ export const Colores = ({ handleOpenSetColor, setData }) => {
                     }}
                     textSubmit="Aplicar"
                     iconSubmit="fas fa-check"
-                    colorSubmit="bg-blue-600"
                     actionExit={() => handleOpenSetColor(null)}
                     textExit="Cancelar"
                     iconExit="fas fa-times"
-                    colorExit="bg-red-600"
                 />
             </footer>
         </div>

@@ -9,7 +9,7 @@ export const useBuscarUsuarios = ({
 }) => {
     const [respuesta, setRespuesta] = useState(null);
 
-    const classesLabel = "text-center mb-2 text-black select-none";
+    const classesLabel = "text-center mb-2 text-texto select-none";
     const { data, setData, post, processing, errors, reset } = useForm({
         usuario: "",
         indicativo: "",
@@ -83,5 +83,6 @@ export const useBuscarUsuarios = ({
         errors,
         reset,
         respuesta,
+        setRespuesta,
     };
 };

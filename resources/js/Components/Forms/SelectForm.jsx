@@ -5,28 +5,19 @@ import { FormReset } from "./FormReset";
 import { FormConfirm } from "./FormConfirm";
 import { FormVerify } from "./FormVerify";
 
-export const SelectForm = ({ form, status, canResetPassword }) => {
+export const SelectForm = ({ form, status }) => {
     switch (form) {
         case "register":
             return (
-                <FormRegister
-                    status={status}
-                    canResetPassword={canResetPassword}
-                />
+                <FormRegister status={status} />
             );
         case "login":
             return (
-                <FormLogin
-                    status={status}
-                    canResetPassword={canResetPassword}
-                />
+                <FormLogin status={status} />
             );
         case "forgot":
             return (
-                <FormForgot
-                    status={status}
-                    canResetPassword={canResetPassword}
-                />
+                <FormForgot status={status} />
             );
         case "reset":
             return <FormReset status={status} />;

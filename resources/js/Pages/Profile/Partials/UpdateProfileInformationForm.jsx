@@ -30,11 +30,11 @@ export default function UpdateProfileInformation({
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-medium text-gray-900 dark:text-gray-100">
+                <h2 className="text-lg font-medium text-texto">
                     Información del Usuario
                 </h2>
 
-                <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                <p className="mt-1 text-sm text-rotulo">
                     Actualiza la información de tu perfil.
                 </p>
             </header>
@@ -46,19 +46,18 @@ export default function UpdateProfileInformation({
                 method="PATCH"
             >
                 <div>
-                    <InputLabel htmlFor="name" value="Nombre" />
+                    <InputLabel htmlFor="nombre" value="Nombre" />
 
                     <TextInput
-                        id="name"
-                        className="mt-1 block w-full  text-white bg-slate-800 dark:text-gray-300 dark:bg-black"
+                        id="nombre"
+                        className="mt-1 block w-full"
                         value={data.nombre}
-                        onChange={(e) => setData("name", e.target.value)}
+                        onChange={(e) => setData("nombre", e.target.value)}
                         required
-                        isFocused
-                        autoComplete="name"
+                        autoComplete="given-name"
                     />
 
-                    <InputError className="mt-2" message={errors.name} />
+                    <InputError className="mt-2" message={errors.nombre} />
                 </div>
 
                 <div>
@@ -66,12 +65,11 @@ export default function UpdateProfileInformation({
 
                     <TextInput
                         id="apellidos"
-                        className="mt-1 block w-full  text-white bg-slate-800 dark:text-gray-300 dark:bg-black"
+                        className="mt-1 block w-full"
                         value={data.apellidos}
-                        onChange={(e) => setData("name", e.target.value)}
+                        onChange={(e) => setData("apellidos", e.target.value)}
                         required
-                        isFocused
-                        autoComplete="apellidos"
+                        autoComplete="family-name"
                     />
 
                     <InputError className="mt-2" message={errors.apellidos} />
@@ -83,7 +81,7 @@ export default function UpdateProfileInformation({
                     <TextInput
                         id="email"
                         type="email"
-                        className="mt-1 block w-full  text-white bg-slate-800 dark:text-gray-300 dark:bg-black"
+                        className="mt-1 block w-full"
                         value={data.email}
                         onChange={(e) => setData("email", e.target.value)}
                         required
@@ -99,7 +97,7 @@ export default function UpdateProfileInformation({
                     <TextInput
                         id="indicativo"
                         type="text"
-                        className="mt-1 block w-full  text-white bg-slate-800 dark:text-gray-300 dark:bg-black"
+                        className="mt-1 block w-full"
                         value={data.indicativo}
                         onChange={(e) => setData("indicativo", e.target.value)}
                         autoComplete="indicativo"
@@ -110,20 +108,20 @@ export default function UpdateProfileInformation({
 
                 {mustVerifyEmail && user.email_verified_at === null && (
                     <div>
-                        <p className="text-sm mt-2 text-white bg-slate-800 dark:text-gray-300 dark:bg-black">
+                        <p className="text-sm mt-2">
                             Tu correo no está verificado.
                             <Link
                                 href={route("verification.send")}
                                 method="post"
                                 as="button"
-                                className="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
+                                className="underline text-sm text-rotulo hover:text-texto rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-enlace"
                             >
                                 Reenviar la verificación del email.
                             </Link>
                         </p>
 
                         {status === "verification-link-sent" && (
-                            <div className="mt-2 font-medium text-sm text-green-600 dark:text-green-400">
+                            <div className="mt-2 font-medium text-sm text-texto">
                                 Un nuevo enlace de verificación ha sido enviado
                                 a tu correo.
                             </div>
@@ -141,7 +139,7 @@ export default function UpdateProfileInformation({
                         leave="transition ease-in-out"
                         leaveTo="opacity-0"
                     >
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
+                        <p className="text-sm text-rotulo">
                             Guardado.
                         </p>
                     </Transition>

@@ -1,5 +1,8 @@
+@php
+    $tema = $page['props']['tema'] ?? 'grafito';
+@endphp
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-tema="{{ $tema }}">
 
 <head>
     <meta charset="utf-8">
@@ -12,7 +15,7 @@
         content="radioaficionados, radioescucha, frecuencias de radio, repetidores vhf uhf, subtonos ctcss dcs, contactos radio, walkie talkie, telecomunicaciones, radioaficion" />
     <meta name="author" content="radioescucha.es" />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#1a1d20" />
 
     <link rel="canonical" href="{{ url()->current() }}" />
     <link rel="icon" type="image/x-icon" href="/img/logo.webp">
@@ -22,7 +25,7 @@
     <title data-inertia>{{ config('app.name', 'Gestor de Frecuencias') }}</title>
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=barlow:400,500,600|barlow-semi-condensed:500,600|ibm-plex-mono:400,500|ibm-plex-sans:400,500,600|saira:400,500,600|saira-semi-condensed:400,500,600&display=swap" rel="stylesheet" />
 
     {{-- OpenGraph --}}
     <meta property="og:title" content="Gestión de Frecuencias 2.0 | Radioescucha" />

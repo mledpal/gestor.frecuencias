@@ -72,6 +72,9 @@ npx jest resources/js/tests/Helpers/getContactos.test.js
 ### Frontend (React 19 + Inertia 3 + Tailwind 4)
 
 - **Tailwind 4 se configura en CSS**: tema, plugins y safelist (`@source inline`) están en [app.css](resources/css/app.css); no hay `tailwind.config.js` ni PostCSS. No mezcles clases contradictorias en un elemento (`flex-row flex-col`): el orden de salida no es el de la v3.
+- **Temas por usuario** (grafito, aluminio, acero): `users.tema` + enum [Tema](app/Enums/Tema.php); el servidor escribe `data-tema` en `<html>` y una cookie lo recuerda en el acceso. Los colores están en [temas.css](resources/css/temas.css): en componentes usa siempre los tokens (`bg-panel`, `text-texto`, `text-rotulo`, `bg-campo`, `border-escborde`, `text-enlace`, `.accion`, `.tecla`), nunca colores fijos ni `dark:`.
+- Los contactos se ven como lista o como tabla en `MainPage` ([ListaContactos](resources/js/Components/Contactos/ListaContactos.jsx) / [TablaContactos](resources/js/Components/Contactos/TablaContactos.jsx)); la preferencia va en `localStorage` ([useVistaTabla](resources/js/hooks/useVistaTabla.js)). El color del tipo de contacto sale de la BD y se atenúa con `.tinte-tipo`.
+- Las pantallas de acceso usan [Acceso](resources/js/Components/Acceso/Acceso.jsx). En grafito el formulario va dentro de la emisora CSS ([Radio](resources/js/Components/Radio/Radio.jsx)), que se conserva a propósito; `Walkie.jsx` ya no se usa.
 - Los modales a pantalla completa usan [Dialogo](resources/js/Components/Dialogo/Dialogo.jsx) (`@floating-ui/react`) y los botones de formulario [Boton](resources/js/Components/Boton/Boton.jsx); sustituyen a `@material-tailwind/react`, incompatible con React 19.
 
 - Alias `@/` → `resources/js/` (definido por triplicado en `jsconfig.json`, `babel.config.cjs` y resuelto por Vite).

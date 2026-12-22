@@ -11,18 +11,18 @@ export const Minipaypal = () => {
                 <p className="text-lg leading-3">
                     El uso de esta aplicación es totalmente libre
                     <span
-                        className={`text-sm text-center p-2 font-thin text-gray-200`}
+                        className={`text-sm text-center p-2 font-thin text-texto`}
                     >
                         pero cualquier{" "}
                         <a href="https://paypal.me/migueldj80?country.x=ES&locale.x=es_ES">
-                        <strong className="font-bold color-white">
+                        <strong className="font-bold text-texto">
                             donación
                         </strong>{" "}</a>
                         será bienvenida para poder mantener los costes del
                         hosting.
                     </span>
                 </p>
-                <p className={`text-sm text-left p-2 font-thin text-white`}>
+                <p className={`text-sm text-left p-2 font-thin text-texto`}>
                     Gracias por usar esta aplicación. 😊
                 </p>
             </article>

@@ -5,7 +5,7 @@ import TextInput from "@/Components/TextInput";
 import { Link, useForm } from "@inertiajs/react";
 
 export const FormForgot = ({ status }) => {
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const { data, setData, post, processing, errors } = useForm({
         email: "",
     });
 
@@ -15,10 +15,12 @@ export const FormForgot = ({ status }) => {
     };
 
     return (
-        <form onSubmit={submit} encType="multipart/form-data" className="grid ">
-            <div className="w-full flex flex-row place-content-center gap-10">
+        <form onSubmit={submit}>
+            {status && <p className="text-texto">{status}</p>}
+
+            <div className="acceso-pareja">
                 <div>
-                    <InputLabel htmlFor="email" value="Email" />
+                    <InputLabel htmlFor="email" value="Correo electrónico" />
                     <TextInput
                         id="email"
                         type="email"
@@ -27,7 +29,6 @@ export const FormForgot = ({ status }) => {
                         className="mt-1 block w-full"
                         autoComplete="email"
                         onChange={(e) => setData("email", e.target.value)}
-                        placeholder="E-mail"
                         required
                     />
 
@@ -35,24 +36,24 @@ export const FormForgot = ({ status }) => {
                 </div>
             </div>
 
-            <div className="flex items-center justify-between mt-4 p-2 gap-5">
+            <PrimaryButton disabled={processing}>
+                Enviar enlace
+            </PrimaryButton>
+
+            <div className="acceso-enlaces">
                 <Link
                     href={route("register")}
-                    className="underline text-sm text-rotulo hover:text-lcd rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
+                    className="enlace"
                 >
                     Crear cuenta
                 </Link>
 
                 <Link
                     href={route("login")}
-                    className="underline text-sm text-rotulo hover:text-lcd rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
+                    className="enlace"
                 >
-                    ¿Ya registrado?
+                    Ya tengo cuenta
                 </Link>
-
-                <PrimaryButton className="ml-4" disabled={processing}>
-                    Enviar Contraseña
-                </PrimaryButton>
             </div>
         </form>
     );

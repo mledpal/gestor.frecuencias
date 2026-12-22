@@ -12,27 +12,27 @@ export const FormVerify = ({ status }) => {
 
     return (
         <form onSubmit={submit}>
-            <p className="text-xs text-rotulo mb-2 text-center">
+            <p className="text-rotulo">
                 Te hemos enviado un enlace de verificación a tu correo. Si no
                 lo has recibido, podemos reenviarlo.
             </p>
 
             {status === "verification-link-sent" && (
-                <p className="text-xs text-ledrx mb-2 text-center">
+                <p className="text-texto">
                     Se ha enviado un nuevo enlace de verificación.
                 </p>
             )}
 
-            <div className="flex items-center justify-between mt-4 p-2 gap-5">
-                <PrimaryButton disabled={processing}>
-                    Reenviar verificación
-                </PrimaryButton>
+            <PrimaryButton disabled={processing}>
+                Reenviar verificación
+            </PrimaryButton>
 
+            <div className="acceso-enlaces">
                 <Link
                     href={route("logout")}
                     method="post"
                     as="button"
-                    className="underline text-sm text-rotulo hover:text-lcd rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-rotulo"
+                    className="enlace"
                 >
                     Desconectar
                 </Link>

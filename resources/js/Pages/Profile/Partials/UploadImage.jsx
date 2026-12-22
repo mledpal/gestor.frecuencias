@@ -65,7 +65,7 @@ export default function UploadImage({ className = "" }) {
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-medium text-gray-900 dark:text-gray-100">
+                <h2 className="text-lg font-medium text-texto">
                     Imágenes del Usuario
                 </h2>
             </header>
@@ -83,14 +83,14 @@ export default function UploadImage({ className = "" }) {
                         id="photo"
                         name="photo"
                         type="file"
-                        className="mt-1 block w-full text-white bg-slate-800 dark:text-gray-300 dark:bg-black"
+                        className="mt-1 block w-full"
                         filename={user.photo ? user.photo : ""}
                         onChange={(e) => handleSendFile(e)}
                         autoComplete="photo"
                         // onChange={handleImageUpload}
                     />
                     <label
-                        className="text-red-600 text-sm"
+                        className="text-sm text-rotulo"
                         id="photoMessage"
                     ></label>
 
@@ -110,7 +110,7 @@ export default function UploadImage({ className = "" }) {
                         autoComplete="photo"
                         // onChange={handleImageUpload}
                     />
-                    <label className="text-red-600 text-sm" id="qslMessage"></label>
+                    <label className="text-sm text-rotulo" id="qslMessage"></label>
 
                     <InputError className="mt-2" message={errors.photo} />
                 </div> */}

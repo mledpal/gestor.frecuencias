@@ -1,17 +1,17 @@
 export const User = ({ user, isSmallScreen, deleteUser, swapAdmin, onShowMap }) => {
     return (
         <div
-            className={`relative flex flex-col items-center justify-between gap-3 p-4 pt-12 h-full select-none rounded-xl bg-gray-700/40 shadow-lg ${
+            className={`relative flex flex-col items-center justify-between gap-3 p-4 pt-12 h-full select-none rounded-xl bg-panel shadow-lg ${
                 user.isAdmin
-                    ? "border-2 border-yellow-500 shadow-[0_0_15px_rgba(255,255,0,.5)]"
-                    : "border border-gray-600/60"
+                    ? "border-2 border-ledmsg "
+                    : "border border-escborde"
             }`}
         >
             <img
                 className={`absolute -top-6 w-[70px] h-[70px] rounded-full object-cover ${
                     user.isAdmin
-                        ? "shadow-[0_0_15px_rgba(255,255,0,.8)] border-2 border-yellow-500"
-                        : "border-2 border-gray-500"
+                        ? " border-2 border-ledmsg"
+                        : "border-2 border-escborde"
                 }`}
                 src={user.photo}
             ></img>
@@ -23,16 +23,16 @@ export const User = ({ user, isSmallScreen, deleteUser, swapAdmin, onShowMap }) 
                 <span
                     className={`${
                         isSmallScreen ? "text-xs" : "text-base"
-                    } text-center text-gray-400`}
+                    } text-center text-rotulo`}
                 >
                     {user.nombre} {user.apellidos}
                 </span>
-                <span className="text-center text-xs text-gray-400 break-all">
+                <span className="text-center text-xs text-rotulo break-all">
                     {user.email}
                 </span>
             </div>
 
-            <div className="w-full flex flex-col gap-2 text-center font-thin text-xs text-gray-400">
+            <div className="w-full flex flex-col gap-2 text-center font-thin text-xs text-rotulo">
                 <div className="flex flex-col items-center justify-around">
                     <span>{user.localizacion?.localidad}</span>
                     <span>{user.localizacion?.provincia}</span>
@@ -47,7 +47,7 @@ export const User = ({ user, isSmallScreen, deleteUser, swapAdmin, onShowMap }) 
             <div className="w-full flex flex-row items-center justify-center gap-6 pt-2">
                 {!user.isAdmin ? (
                     <div
-                        className="flex flex-row gap-1 hover:scale-150 duration-200 cursor-pointer rounded-full p-2 text-green-500"
+                        className="flex flex-row gap-1 hover:scale-150 duration-200 cursor-pointer rounded-full p-2 text-ledrx"
                         onClick={() => swapAdmin(user.id)}
                         title="Promover a administrador"
                     >
@@ -56,7 +56,7 @@ export const User = ({ user, isSmallScreen, deleteUser, swapAdmin, onShowMap }) 
                     </div>
                 ) : (
                     <div
-                        className="flex flex-row gap-1 hover:scale-150 duration-200 cursor-pointer rounded-full bg-black p-2 text-red-500"
+                        className="flex flex-row gap-1 hover:scale-150 duration-200 cursor-pointer rounded-full bg-chasis p-2 text-error"
                         onClick={() => swapAdmin(user.id)}
                         title="Quitar administrador"
                     >
@@ -66,13 +66,13 @@ export const User = ({ user, isSmallScreen, deleteUser, swapAdmin, onShowMap }) 
                 )}
                 {user.frecuencias_localizadas_count > 0 && (
                     <i
-                        className="fa-solid fa-map-location-dot text-blue-400 hover:scale-150 duration-200 cursor-pointer"
+                        className="fa-solid fa-map-location-dot text-enlace hover:scale-150 duration-200 cursor-pointer"
                         onClick={() => onShowMap(user)}
                         title="Ver frecuencias en el mapa"
                     ></i>
                 )}
                 <i
-                    className="fa-solid fa-trash-can text-red-500 hover:scale-150 duration-200 cursor-pointer"
+                    className="fa-solid fa-trash-can text-error hover:scale-150 duration-200 cursor-pointer"
                     onClick={() => deleteUser(user.id)}
                     title="Eliminar usuario"
                 ></i>

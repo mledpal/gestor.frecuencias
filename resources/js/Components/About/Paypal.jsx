@@ -39,10 +39,10 @@ export const Paypal = () => {
                         <span
                             className={` ${
                                 isSmallScreen ? "text-sm" : "text-lg"
-                            } text-center p-2 font-thin text-gray-400`}
+                            } text-center p-2 font-thin text-rotulo`}
                         >
                             pero cualquier{" "}
-                            <strong className="font-bold color-white">
+                            <strong className="font-bold text-texto">
                                 donación
                             </strong>{" "}
                             será bienvenida para poder mantener los costes del
@@ -53,7 +53,7 @@ export const Paypal = () => {
                 <p
                     className={` ${
                         isSmallScreen ? "text-xs" : "text-sm"
-                    } text-center p-2 font-thin text-white`}
+                    } text-center p-2 font-thin text-texto`}
                 >
                     Gracias por usar esta aplicación. 😊
                 </p>

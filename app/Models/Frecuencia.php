@@ -40,9 +40,9 @@ class Frecuencia extends Model
         $char = substr($decimales, -1);
 
         if ($char == '5' && strlen($decimales) == 4) {
-            return number_format($this->attributes['frecuencia'], 4);
+            return number_format($this->attributes['frecuencia'], 4, '.', '');
         } else {
-            return number_format($this->attributes['frecuencia'], 3);
+            return number_format($this->attributes['frecuencia'], 3, '.', '');
         }
     }
 }

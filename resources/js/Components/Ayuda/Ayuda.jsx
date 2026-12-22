@@ -15,7 +15,7 @@ export const Ayuda = ({ handleOpenHelp, ayuda }) => {
     const clasesMovil = "w-screen h-screen ";
     const clasesPC = "w-2/3 min-h-full ";
     const clasesComunes =
-        "bg-slate-800 shadow-[inset_-2px_2px_10px_rgba(255,255,255,.5),-2px_-2px_10px_rgba(0,0,0,.5)] flex flex-col items-center justify-between  rounded-xl m-auto select-none";
+        "bg-panel  flex flex-col items-center justify-between  rounded-xl m-auto select-none";
 
     const clasesAyuda = isSmallScreen ? clasesMovil : clasesPC;
 
@@ -24,7 +24,7 @@ export const Ayuda = ({ handleOpenHelp, ayuda }) => {
             className={clasesAyuda + clasesComunes}
             onClick={() => handleOpenHelp(null)}
         >
-            <header className="w-full flex items-center justify-center bg-linear-to-tl from-blue-900 bg-slate-800 rounded-tr-xl rounded-tl-xl p-5 font-bold text-xl shadow-[inset_2px_0_5px_rgba(255,255,255,.5),inset_-2px_0_5px_rgba(0,0,0,.5)]">
+            <header className="w-full flex items-center justify-center bg-chasis border-b border-escborde rounded-tr-xl rounded-tl-xl p-5 font-bold text-xl ">
                 Ayuda
             </header>
 
@@ -38,7 +38,7 @@ export const Ayuda = ({ handleOpenHelp, ayuda }) => {
                         href="/storage/documents/manual.pdf"
                         download="manual.pdf"
                         target="_blank"
-                        className="text-gray-200 p-2 rounded-md font-bold bg-blue-800 text-lg hover:bg-blue-200 hover:text-blue-900 hover:shadow-2xl transition-all duration-300 ease-in-out shadow-2"
+                        className="tecla text-texto p-2 rounded-md font-bold  text-lg  hover:shadow-2xl transition-all duration-300 ease-in-out shadow-2"
                     >
                         <i className="fa-solid fa-book p-2"></i>
                         Descargue el manual de la aplicación
@@ -51,7 +51,7 @@ export const Ayuda = ({ handleOpenHelp, ayuda }) => {
                 {!isSmallScreen && <Paypal />}
             </main>
 
-            <footer className="w-full p-5 flex items-center justify-around bg-linear-to-br from-blue-900 bg-slate-800 rounded-br-xl rounded-bl-xl font-bold text-xl shadow-[inset_2px_0_5px_rgba(255,255,255,.5),inset_-2px_0_5px_rgba(0,0,0,.5)] ">
+            <footer className="w-full p-5 flex items-center justify-around bg-chasis border-t border-escborde rounded-br-xl rounded-bl-xl font-bold text-xl  ">
                 <BotonesFormulario actionExit={() => handleOpenHelp(null)} />
             </footer>
         </div>

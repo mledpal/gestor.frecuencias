@@ -13,7 +13,7 @@ export const About = ({ handleOpenAbout }) => {
     const clasesMovil = "w-screen h-screen ";
     const clasesPC = "w-[800px] h-4/5 ";
     const clasesComunes =
-        "bg-slate-800 shadow-[inset_-2px_2px_10px_rgba(255,255,255,.5),-2px_-2px_10px_rgba(0,0,0,.5)] flex flex-col items-center justify-between  rounded-xl m-auto select-none";
+        "bg-panel  flex flex-col items-center justify-between  rounded-xl m-auto select-none";
 
     const clasesAbout = isSmallScreen ? clasesMovil : clasesPC;
 
@@ -22,7 +22,7 @@ export const About = ({ handleOpenAbout }) => {
             className={clasesAbout + clasesComunes}
             onClick={() => handleOpenAbout(null)}
         >
-            <header className="w-full flex items-center justify-center bg-linear-to-tl from-blue-900 bg-slate-800 rounded-tr-xl rounded-tl-xl p-5 font-bold text-xl shadow-[inset_2px_0_5px_rgba(255,255,255,.5),inset_-2px_0_5px_rgba(0,0,0,.5)]">
+            <header className="w-full flex items-center justify-center bg-chasis border-b border-escborde rounded-tr-xl rounded-tl-xl p-5 font-bold text-xl ">
                 Acerca de
             </header>
             <main
@@ -51,7 +51,7 @@ export const About = ({ handleOpenAbout }) => {
                     <p
                         className={` ${
                             isSmallScreen ? "text-sm" : "text-lg"
-                        } text-center p-2 font-thin text-gray-400`}
+                        } text-center p-2 font-thin text-rotulo`}
                     >
                         Gestión de frecuencias de radioaficionados v.1.0
                     </p>
@@ -61,7 +61,7 @@ export const About = ({ handleOpenAbout }) => {
 
             <Paypal />
 
-            <footer className="w-full p-5 flex items-center justify-around  bg-linear-to-br from-blue-900 bg-slate-800 rounded-br-xl rounded-bl-xl font-bold text-xl shadow-[inset_2px_0_5px_rgba(255,255,255,.5),inset_-2px_0_5px_rgba(0,0,0,.5)] ">
+            <footer className="w-full p-5 flex items-center justify-around  bg-chasis border-t border-escborde rounded-br-xl rounded-bl-xl font-bold text-xl  ">
                 <BotonesFormulario actionExit={() => handleOpenAbout(null)} />
             </footer>
         </div>

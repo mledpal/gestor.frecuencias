@@ -6,7 +6,7 @@ import { useForm } from "@inertiajs/react";
 import { useEffect } from "react";
 
 export const FormReset = () => {
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const { data, setData, post, processing, errors } = useForm({
         email: "",
         password: "",
         password_confirmation: "",
@@ -39,7 +39,7 @@ export const FormReset = () => {
         <form onSubmit={submit}>
             <div>
                 <input type="hidden" id="token"></input>
-                <InputLabel htmlFor="email" value="Email" />
+                <InputLabel htmlFor="email" value="Correo electrónico" />
 
                 <TextInput
                     id="email"
@@ -48,14 +48,13 @@ export const FormReset = () => {
                     value={data.email}
                     className="mt-1 block w-full"
                     autoComplete="email"
-                    placeholder="email"
                     onChange={(e) => setData("email", e.target.value)}
                 />
 
                 <InputError message={errors.email} className="mt-2" />
             </div>
 
-            <div className="mt-4">
+            <div>
                 <InputLabel htmlFor="password" value="Contraseña" />
 
                 <TextInput
@@ -65,7 +64,6 @@ export const FormReset = () => {
                     value={data.password}
                     className="mt-1 block w-full"
                     autoComplete="new-password"
-                    placeholder="Nueva contraseña"
                     isFocused={true}
                     onChange={(e) => setData("password", e.target.value)}
                 />
@@ -73,7 +71,7 @@ export const FormReset = () => {
                 <InputError message={errors.password} className="mt-2" />
             </div>
 
-            <div className="mt-4">
+            <div>
                 <InputLabel
                     htmlFor="password_confirmation"
                     value="Repita la contraseña"
@@ -85,7 +83,6 @@ export const FormReset = () => {
                     value={data.password_confirmation}
                     className="mt-1 block w-full"
                     autoComplete="new-password"
-                    placeholder="Confirme la contraseña"
                     onChange={(e) =>
                         setData("password_confirmation", e.target.value)
                     }
@@ -97,11 +94,9 @@ export const FormReset = () => {
                 />
             </div>
 
-            <div className="flex items-center justify-end mt-4">
-                <PrimaryButton className="ml-4" disabled={processing}>
-                    Cambia la contraseña
-                </PrimaryButton>
-            </div>
+            <PrimaryButton disabled={processing}>
+                Cambia la contraseña
+            </PrimaryButton>
         </form>
     );
 };

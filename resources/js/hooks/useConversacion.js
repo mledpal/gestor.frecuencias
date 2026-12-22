@@ -7,7 +7,7 @@ import { AppContext } from "@/Components/AppProvider";
 
 export const useConversacion = (userID, userDB) => {
     const { pulsarLed } = useContext(AppContext);
-    const clasesLabel = "text-center mb-2 text-black select-none";
+    const clasesLabel = "text-center mb-2 text-texto select-none";
     const [csrf, setCSRF] = useState(null);
     const [userData, setUserData] = useState(null);
     const [conversacion, setConversacion] = useState([]);

@@ -34,8 +34,8 @@ export const FormRegister = () => {
     };
 
     return (
-        <form onSubmit={submit} encType="multipart/form-data" className="grid ">
-            <div className="w-full flex flex-row place-content-center gap-10">
+        <form onSubmit={submit}>
+            <div className="acceso-pareja">
                 <div>
                     <InputLabel htmlFor="username" value="Usuario" />
 
@@ -48,18 +48,17 @@ export const FormRegister = () => {
                         onChange={(e) =>
                             handleInputChange("username", e.target.value)
                         }
-                        placeholder="Usuario"
                         required
                     />
 
                     <InputError
-                        message={errors?.username?.username}
+                        message={errors.username}
                         className="mt-2"
                     />
                 </div>
 
                 <div>
-                    <InputLabel htmlFor="email" value="Email" />
+                    <InputLabel htmlFor="email" value="Correo electrónico" />
 
                     <TextInput
                         id="email"
@@ -71,18 +70,17 @@ export const FormRegister = () => {
                         onChange={(e) =>
                             handleInputChange("email", e.target.value)
                         }
-                        placeholder="E-mail"
                         required
                     />
 
                     <InputError
-                        message={errors?.email?.email}
+                        message={errors.email}
                         className="mt-2"
                     />
                 </div>
             </div>
 
-            <div className="w-full flex flex-row place-content-center gap-10">
+            <div className="acceso-pareja">
                 <div>
                     <InputLabel htmlFor="nombre" value="Nombre" />
 
@@ -95,12 +93,11 @@ export const FormRegister = () => {
                         onChange={(e) =>
                             handleInputChange("nombre", e.target.value)
                         }
-                        placeholder="Nombre"
                         required
                     />
 
                     <InputError
-                        message={errors?.nombre?.nombre}
+                        message={errors.nombre}
                         className="mt-2"
                     />
                 </div>
@@ -117,19 +114,18 @@ export const FormRegister = () => {
                         onChange={(e) =>
                             handleInputChange("apellidos", e.target.value)
                         }
-                        placeholder="Apellidos"
                         required
                     />
 
                     <InputError
-                        message={errors?.apellidos?.apellidos}
+                        message={errors.apellidos}
                         className="mt-2"
                     />
                 </div>
             </div>
 
-            <div className="w-full flex flex-row place-content-center gap-10">
-                <div className="mt-4">
+            <div className="acceso-pareja">
+                <div>
                     <InputLabel htmlFor="password" value="Contraseña" />
 
                     <TextInput
@@ -142,14 +138,13 @@ export const FormRegister = () => {
                         onChange={(e) =>
                             handleInputChange("password", e.target.value)
                         }
-                        placeholder="Contraseña"
                         required
                     />
 
-                    <InputError message={errors?.password} className="mt-2" />
+                    <InputError message={errors.password} className="mt-2" />
                 </div>
 
-                <div className="mt-4">
+                <div>
                     <InputLabel
                         htmlFor="password_confirmation"
                         value="Repita la contraseña"
@@ -168,32 +163,31 @@ export const FormRegister = () => {
                                 e.target.value
                             )
                         }
-                        placeholder="Repita contraseña"
                         required
                     />
 
-                    <InputError message={errors?.password} className="mt-2" />
+                    <InputError message={errors.password} className="mt-2" />
                 </div>
             </div>
 
-            <div className="flex items-center justify-between mt-4 p-2 gap-5">
+            <PrimaryButton disabled={processing}>
+                Crear cuenta
+            </PrimaryButton>
+
+            <div className="acceso-enlaces">
                 <Link
                     href={route("password.request")}
-                    className="underline text-sm text-rotulo hover:text-lcd rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
+                    className="enlace"
                 >
-                    ¿Olvidaste el password?
+                    He olvidado la contraseña
                 </Link>
 
                 <Link
                     href={route("login")}
-                    className="underline text-sm text-rotulo hover:text-lcd rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
+                    className="enlace"
                 >
-                    ¿Ya registrado?
+                    Ya tengo cuenta
                 </Link>
-
-                <PrimaryButton className="ml-4" disabled={processing}>
-                    Registro
-                </PrimaryButton>
             </div>
         </form>
     );

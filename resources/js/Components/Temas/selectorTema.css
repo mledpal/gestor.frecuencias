@@ -1,0 +1,74 @@
+.selector-tema {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.opcion-tema {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid var(--esc-borde);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.opcion-tema:hover {
+    border-color: var(--esc-rotulo);
+}
+
+.opcion-tema:has(input:checked) {
+    border-color: var(--esc-enlace);
+    box-shadow: 0 0 0 1px var(--esc-enlace);
+}
+
+.opcion-tema:has(input:focus-visible) {
+    outline: 2px solid var(--esc-enlace);
+    outline-offset: 3px;
+}
+
+/* Las variables se resuelven con el data-tema de la propia muestra. */
+.muestra-tema {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding: 12px;
+    border: 1px solid var(--esc-borde);
+    border-radius: 6px;
+    background: linear-gradient(var(--esc-chasis-alto), var(--esc-chasis-bajo));
+}
+
+.muestra-lcd {
+    padding: 6px 10px;
+    border-radius: 4px;
+    background: var(--esc-lcd-fondo);
+    color: var(--esc-lcd-on);
+    font-family: var(--esc-fuente-num);
+    font-size: 24px;
+    line-height: 1.2;
+}
+
+.muestra-fila {
+    display: flex;
+    gap: 8px;
+}
+
+.muestra-campo,
+.muestra-accion {
+    height: 22px;
+    border-radius: 4px;
+}
+
+.muestra-campo {
+    flex: 1;
+    border: 1px solid var(--esc-borde);
+    background: var(--esc-campo);
+}
+
+.muestra-accion {
+    width: 56px;
+    background: linear-gradient(var(--esc-accion-alta), var(--esc-accion-baja));
+}

@@ -6,15 +6,14 @@ export const FiltrosContacto = ({ busqueda, setVista }) => {
     const { filtros, listaFiltros, handleCheck, handlerCheckUncheck } =
         useFilters(busqueda);
 
-    const classFiltro = "p-2 w-full flex flex-row items-center justify-between";
+    const classFiltro = "p-2 w-full flex flex-row items-center justify-between gap-4";
 
     return (
         <div id="cuadroFiltros" className="w-full max-w-full select-none">
-            <div className="w-full max-w-full p-4 flex justify-around items-center bg-slate-900">
+            <div className="w-full max-w-full p-4 flex justify-around items-center bg-chasis">
                 <BotonesFormulario
                     actionSubmit={handlerCheckUncheck}
                     textSubmit={"Reset"}
-                    colorSubmit={"bg-green-600"}
                     iconSubmit="fa-rotate"
                     actionApply={() => {
                         setVista("movil");
