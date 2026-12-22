@@ -22,6 +22,7 @@ class a09_PrecisionFrecuenciaTest extends FixtureTestCase
             'cuatro decimales' => ['145.7125', '145.7125'],
             'tres decimales' => ['433.500', '433.500'],
             'sin decimales' => ['98', '98.000'],
+            'más de 1000 MHz, sin separador de millares' => ['1240.0125', '1240.0125'],
         ];
     }
 }
