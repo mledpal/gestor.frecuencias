@@ -16,7 +16,7 @@ export const Contacto = memo(function Contacto({ datos, setDatos, activo }) {
     // como un banco de memorias, y el tipo se sigue reconociendo de un
     // vistazo por el color del borde. El safelist de tailwind.config.js
     // cubre este patrón (from-color-tono).
-    const claseFranja = `w-1 h-full shrink-0 bg-gradient-to-b from-${datos.tipo.color} to-transparent`;
+    const claseFranja = `w-1 h-full shrink-0 bg-linear-to-b from-${datos.tipo.color} to-transparent`;
 
     const claseFila = `w-full h-[80px] flex flex-row items-center gap-2 cursor-pointer select-none transition-shadow duration-150 ${
         activo
@@ -51,7 +51,7 @@ export const Contacto = memo(function Contacto({ datos, setDatos, activo }) {
                             className={`w-3/5 font-lcd ${
                                 isSmallScreen
                                     ? "text-xl font-bold"
-                                    : "max-[1280px]:text-xs text-lg"
+                                    : "max-desktop:text-xs text-lg"
                             }`}
                         >
                             {datos.frecuencia.frecuencia}
@@ -64,7 +64,7 @@ export const Contacto = memo(function Contacto({ datos, setDatos, activo }) {
                             <p
                                 className={`font-thin opacity-70 truncate ${
                                     !isSmallScreen
-                                        ? "max-[1280px]:text-[.5rem]"
+                                        ? "max-desktop:text-[.5rem]"
                                         : "text-xs"
                                 }`}
                             >

@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import laravel from "laravel-vite-plugin";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import basicSsl from "@vitejs/plugin-basic-ssl";
 
 export default defineConfig({
@@ -10,6 +11,7 @@ export default defineConfig({
             refresh: true,
         }),
         react(),
+        tailwindcss(),
         // basicSsl({
         //     /** name of certification */
         //     name: "test",
@@ -19,11 +21,6 @@ export default defineConfig({
         //     certDir: "/Users/.../.devServer/cert",
         // }),
     ],
-    esbuild: {
-        supported: {
-            "top-level-await": true, //browsers can handle top-level-await features
-        },
-    },
     server: {
         // Fijamos el host para que Vite no escuche en [::1] (IPv6) y los
         // assets de HMR se sirvan desde una URL estable.

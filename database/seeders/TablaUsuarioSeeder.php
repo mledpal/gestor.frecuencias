@@ -9,6 +9,9 @@ use Illuminate\Database\Seeder;
 
 class TablaUsuarioSeeder extends Seeder
 {
+    // Evita que UserObserver envíe el correo de bienvenida al sembrar
+    use WithoutModelEvents;
+
     /**
      * Run the database seeds.
      */

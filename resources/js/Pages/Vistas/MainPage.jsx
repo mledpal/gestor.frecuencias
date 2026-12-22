@@ -1,5 +1,5 @@
 import React, { useContext, useEffect } from "react";
-import { Dialog } from "@material-tailwind/react";
+import { Dialogo } from "@/Components/Dialogo/Dialogo";
 
 import { useState } from "react";
 
@@ -70,7 +70,7 @@ export const MainPage = ({ selects, isAdmin, busqueda, userDB }) => {
                 >
                     <div
                         name="botones_contactos"
-                        className="sticky top-0 mt-0 mb-10 p-1 h-2/12 w-full flex flex-row justify-around items-center select-none bg-transparent z-10 backdrop-blur-lg"
+                        className="sticky top-0 mt-0 mb-10 p-1 w-full flex flex-row justify-around items-center select-none bg-transparent z-10 backdrop-blur-lg"
                     >
                         <i
                             onClick={() => handleOpen("lg")}
@@ -177,13 +177,12 @@ export const MainPage = ({ selects, isAdmin, busqueda, userDB }) => {
                 </div>
             </div>
 
-            <Dialog
+            <Dialogo
                 id="nuevocontacto"
                 name="nuevocontacto"
-                size="xxl"
                 open={open}
                 handler={handleOpen}
-                className="w-screen min-h-screen backdrop-blur-sm bg-transparent shadow-transparent flex flex-col m-auto  overflow-y-auto"
+                className="w-screen min-h-screen backdrop-blur-xs bg-transparent shadow-transparent flex flex-col m-auto  overflow-y-auto"
             >
                 <NuevoContacto
                     datos={datosNuevos}
@@ -192,9 +191,9 @@ export const MainPage = ({ selects, isAdmin, busqueda, userDB }) => {
                     updateContact={updateContact}
                     // getContacts={this.getContacts}
                 />
-            </Dialog>
+            </Dialogo>
 
-            <Dialog
+            <Dialogo
                 open={
                     size === "xs" ||
                     size === "sm" ||
@@ -203,17 +202,16 @@ export const MainPage = ({ selects, isAdmin, busqueda, userDB }) => {
                     size === "xl" ||
                     size === "xxl"
                 }
-                size={size || "md"}
                 handler={handleOpenBuscador}
-                className="w-screen min-h-screen backdrop-blur-sm bg-transparent shadow-transparent flex flex-col m-auto  overflow-y-auto"
+                className="w-screen min-h-screen backdrop-blur-xs bg-transparent shadow-transparent flex flex-col m-auto  overflow-y-auto"
             >
                 <BuscarContacto
                     isAdmin={isAdmin}
                     selects={selects}
                     handleOpenBuscador={handleOpenBuscador}
                 />
-            </Dialog>
-            <Dialog
+            </Dialogo>
+            <Dialogo
                 open={
                     sizeUserSearchModal === "xs" ||
                     sizeUserSearchModal === "sm" ||
@@ -222,18 +220,16 @@ export const MainPage = ({ selects, isAdmin, busqueda, userDB }) => {
                     sizeUserSearchModal === "xl" ||
                     sizeUserSearchModal === "xxl"
                 }
-                onClose={() => handleOpenUserSearcher(null)}
-                size={sizeUserSearchModal || "md"}
                 handler={handleOpenUserSearcher}
-                className="w-screen min-h-screen backdrop-blur-sm bg-transparent shadow-transparent flex flex-col m-auto  overflow-y-auto"
+                className="w-screen min-h-screen backdrop-blur-xs bg-transparent shadow-transparent flex flex-col m-auto  overflow-y-auto"
             >
                 <BuscarUsuarios
                     handleOpenBuscador={handleOpenUserSearcher}
                     handleOpenSendMessage={handleOpenSendMessage}
                     setUserID={setUserID}
                 />
-            </Dialog>
-            <Dialog
+            </Dialogo>
+            <Dialogo
                 open={
                     sizeUserMsg === "xs" ||
                     sizeUserMsg === "sm" ||
@@ -242,18 +238,16 @@ export const MainPage = ({ selects, isAdmin, busqueda, userDB }) => {
                     sizeUserMsg === "xl" ||
                     sizeUserMsg === "xxl"
                 }
-                onClose={() => handleOpenSendMessage(null)}
-                size={sizeUserMsg || "md"}
                 handler={handleOpenSendMessage}
-                className="w-screen min-h-screen backdrop-blur-sm bg-transparent shadow-transparent flex flex-col m-auto  overflow-y-auto"
+                className="w-screen min-h-screen backdrop-blur-xs bg-transparent shadow-transparent flex flex-col m-auto  overflow-y-auto"
             >
                 <Conversacion
                     handleOpenSendMessage={handleOpenSendMessage}
                     userID={userID}
                     userDB={userDB}
                 />
-            </Dialog>
-            <Dialog
+            </Dialogo>
+            <Dialogo
                 open={
                     sizeAyuda === "xs" ||
                     sizeAyuda === "sm" ||
@@ -262,16 +256,14 @@ export const MainPage = ({ selects, isAdmin, busqueda, userDB }) => {
                     sizeAyuda === "xl" ||
                     sizeAyuda === "xxl"
                 }
-                onClose={() => handleOpenHelp(null)}
-                size={sizeAyuda || "md"}
                 handler={handleOpenHelp}
-                className="w-screen min-h-screen backdrop-blur-sm bg-transparent shadow-transparent flex flex-col m-auto  overflow-y-auto"
+                className="w-screen min-h-screen backdrop-blur-xs bg-transparent shadow-transparent flex flex-col m-auto  overflow-y-auto"
             >
                 <Ayuda
                     ayuda="iconos-lista-contactos"
                     handleOpenHelp={handleOpenHelp}
                 />
-            </Dialog>
+            </Dialogo>
         </>
     );
 };

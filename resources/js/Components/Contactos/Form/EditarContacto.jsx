@@ -1,6 +1,6 @@
 import React, { useContext } from "react";
 import { useState } from "react";
-import { Dialog } from "@material-tailwind/react";
+import { Dialogo } from "@/Components/Dialogo/Dialogo";
 
 import Checkbox from "@/Components/Checkbox";
 import InputError from "@/Components/InputError";
@@ -85,12 +85,12 @@ export const EditarContacto = ({
     const clasesLegend =
         "w-full bg-blue-950 text-sm desktop:text-xl font-bold p-2 select-none cursor-pointer flex flex-row items-center justify-center gap-10 p-5 rounded-t-xl ";
     const clasesFieldSet =
-        "p-4 w-full flex flex-col items-center justify-start mb-2 max-[1280px]:text-[.8rem]";
+        "p-4 w-full flex flex-col items-center justify-start mb-2 max-desktop:text-[.8rem]";
     const clasesDivContainer = `flex w-full place-content-center gap-2 m-2 items-center ${
         isSmallScreen ? "flex-col" : "flex-row"
     } `;
     const clasesLabel =
-        "text-center mb-1 text-white select-none max-[1280px]:text-[.8rem] ";
+        "text-center mb-1 text-white select-none max-desktop:text-[.8rem] ";
     const clasesAgregar =
         "rounded-full transition shadow-[inset_0_0_5px_rgba(0,0,0,.5)] hover:bg-lime-500 hover:shadow-[0_0_5px_rgba(255,255,255,.5)] ease-in transition:ease-out duration-100 m-2 fa-solid fa-plus cursor-pointer select-none p-3";
 
@@ -104,7 +104,7 @@ export const EditarContacto = ({
             >
                 <input type="hidden" id="id" value={data.id} />
                 <div
-                    className={`w-full gap-2 flex-col sticky top-0 h-[125px]  bg-gradient-to-b from-${datos.tipo.color} to-slate-900 to-75%  z-10 flex items-center justify-center mt-0 p-5 relative`}
+                    className={`w-full gap-2 flex-col sticky top-0 h-[125px]  bg-linear-to-b from-${datos.tipo.color} to-slate-900 to-75%  z-10 flex items-center justify-center mt-0 p-5 relative`}
                 >
                     <div
                         className={` w-full flex flex-row gap-2 items-center justify-center text-center`}
@@ -899,10 +899,9 @@ export const EditarContacto = ({
                 </div>
             </form>
 
-            <Dialog
+            <Dialogo
                 id="googlegps"
                 name="googlegps"
-                size="xxl"
                 open={open}
                 handler={handleOpen}
                 className="w-screen min-h-screen bg-transparent shadow-transparent m-auto  overflow-y-auto"
@@ -912,8 +911,8 @@ export const EditarContacto = ({
                     nombre={datos.nombre}
                     handleOpen={handleOpen}
                 />
-            </Dialog>
-            <Dialog
+            </Dialogo>
+            <Dialogo
                 open={
                     sizeGPSModal === "xs" ||
                     sizeGPSModal === "sm" ||
@@ -922,10 +921,8 @@ export const EditarContacto = ({
                     sizeGPSModal === "xl" ||
                     sizeGPSModal === "xxl"
                 }
-                size={sizeGPSModal || "md"}
                 handler={handleOpenGPSSearcher}
-                onClose={() => setSizeGPSModal(null)}
-                className="w-screen min-h-screen backdrop-blur-sm bg-transparent shadow-transparent flex flex-col m-auto  overflow-y-auto"
+                className="w-screen min-h-screen backdrop-blur-xs bg-transparent shadow-transparent flex flex-col m-auto  overflow-y-auto"
             >
                 <GPSSearch
                     setSizeGPSModal={setSizeGPSModal}
@@ -934,7 +931,7 @@ export const EditarContacto = ({
                     data={data}
                     setData={setData}
                 />
-            </Dialog>
+            </Dialogo>
         </>
     );
 };

@@ -19,7 +19,7 @@
     <link rel="apple-touch-icon" href="{{ URL::asset('/img/logo.webp') }}">
     <link rel="manifest" href="/site.webmanifest">
 
-    <title inertia>{{ config('app.name', 'Gestor de Frecuencias') }}</title>
+    <title data-inertia>{{ config('app.name', 'Gestor de Frecuencias') }}</title>
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />

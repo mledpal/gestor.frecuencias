@@ -7,7 +7,7 @@ import { BotonesFormulario } from "@/Components/BotonesFormulario/BotonesFormula
 import InputError from "@/Components/InputError";
 import { useAdminTiposContacto } from "@/hooks/useAdminTiposContacto";
 import { useState } from "react";
-import { Dialog } from "@headlessui/react";
+import { Dialogo } from "@/Components/Dialogo/Dialogo";
 import { Colores } from "@/Components/Colores/Colores";
 
 export const TiposContacto = ({ isSmallScreen }) => {
@@ -21,7 +21,7 @@ export const TiposContacto = ({ isSmallScreen }) => {
         <>
             <div className="min-h-screen w-full select-none ">
                 <header
-                    className={`h-[75px] sticky top-0 z-20 w-full flex  items-center justify-center bg-gradient-to-br from-indigo-900 to-indigo-700`}
+                    className={`h-[75px] sticky top-0 z-20 w-full flex  items-center justify-center bg-linear-to-br from-indigo-900 to-indigo-700`}
                 >
                     <h2>Administración de Tipos de Contacto</h2>
                 </header>
@@ -111,7 +111,7 @@ export const TiposContacto = ({ isSmallScreen }) => {
                     </div>
                 )}
             </div>
-            <Dialog
+            <Dialogo
                 open={
                     size === "xs" ||
                     size === "sm" ||
@@ -120,16 +120,14 @@ export const TiposContacto = ({ isSmallScreen }) => {
                     size === "xl" ||
                     size === "xxl"
                 }
-                size={size || "md"}
                 handler={handleOpenSetColor}
-                onClose={() => setSize(null)}
-                className="w-screen min-h-screen backdrop-blur-sm bg-transparent shadow-transparent flex flex-col m-auto  overflow-y-auto"
+                className="w-screen min-h-screen backdrop-blur-xs bg-transparent shadow-transparent flex flex-col m-auto  overflow-y-auto"
             >
                 <Colores
                     handleOpenSetColor={handleOpenSetColor}
                     setData={setData}
                 />
-            </Dialog>
+            </Dialogo>
         </>
     );
 };

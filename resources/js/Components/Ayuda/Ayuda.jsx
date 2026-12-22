@@ -24,7 +24,7 @@ export const Ayuda = ({ handleOpenHelp, ayuda }) => {
             className={clasesAyuda + clasesComunes}
             onClick={() => handleOpenHelp(null)}
         >
-            <header className="h-15 w-full flex items-center justify-center bg-gradient-to-tl from-blue-900 bg-slate-800 rounded-tr-xl rounded-tl-xl p-5 font-bold text-xl shadow-[inset_2px_0_5px_rgba(255,255,255,.5),inset_-2px_0_5px_rgba(0,0,0,.5)]">
+            <header className="w-full flex items-center justify-center bg-linear-to-tl from-blue-900 bg-slate-800 rounded-tr-xl rounded-tl-xl p-5 font-bold text-xl shadow-[inset_2px_0_5px_rgba(255,255,255,.5),inset_-2px_0_5px_rgba(0,0,0,.5)]">
                 Ayuda
             </header>
 
@@ -51,7 +51,7 @@ export const Ayuda = ({ handleOpenHelp, ayuda }) => {
                 {!isSmallScreen && <Paypal />}
             </main>
 
-            <footer className="w-full p-5 flex items-center justify-around h-15 bg-gradient-to-br from-blue-900 bg-slate-800 rounded-br-xl rounded-bl-xl font-bold text-xl shadow-[inset_2px_0_5px_rgba(255,255,255,.5),inset_-2px_0_5px_rgba(0,0,0,.5)] ">
+            <footer className="w-full p-5 flex items-center justify-around bg-linear-to-br from-blue-900 bg-slate-800 rounded-br-xl rounded-bl-xl font-bold text-xl shadow-[inset_2px_0_5px_rgba(255,255,255,.5),inset_-2px_0_5px_rgba(0,0,0,.5)] ">
                 <BotonesFormulario actionExit={() => handleOpenHelp(null)} />
             </footer>
         </div>

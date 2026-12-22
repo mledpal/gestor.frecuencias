@@ -12,10 +12,10 @@ export default function Guest({ children }) {
                 <div className="absolute inset-0 bg-black/70" aria-hidden="true" />
 
                 <div className="relative">
-                    <Link href="/" className="max-[1280px]:hidden block">
+                    <Link href="/" className="max-desktop:hidden block">
                         {/* <img
                         src="/img/logo.webp"
-                        className="w-[150px] h-[150px] text-gray-500 mb-10 max-[1280px]:mt-10 max-[1280px]:w-[75px] max-[1280px]:h-[75px]"
+                        className="w-[150px] h-[150px] text-gray-500 mb-10 max-desktop:mt-10 max-desktop:w-[75px] max-desktop:h-[75px]"
                     /> */}
                         {/* <ApplicationLogo className="w-20 h-20 fill-current text-gray-500" /> */}
                     </Link>

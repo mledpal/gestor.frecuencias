@@ -14,8 +14,8 @@ export default function Dashboard({ auth }) {
             <Head title="Panel de Usuario" />
 
             <div className="py-12">
-                <div className="max-w-7xl mx-auto sm:px-6 max-[1280px]:px-8">
-                    <div className="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
+                <div className="max-w-7xl mx-auto sm:px-6 max-desktop:px-8">
+                    <div className="bg-white dark:bg-gray-800 overflow-hidden shadow-xs sm:rounded-lg">
                         <div className="p-6 text-gray-900 dark:text-gray-100">
                             ¡Estás logueado {auth.user.username}!
                         </div>

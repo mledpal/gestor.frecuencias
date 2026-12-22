@@ -24,7 +24,7 @@ export const CommonMenu = ({ setVista, setVisible }) => {
             </li> */}
 
             <Link href="/profile" onClick={() => setVisible(null)}>
-                <li className="p-2 w-full flex flex-row items-center justify-between cursor-pointer rounded-xl hover:bg-colorbg300 hover:drop-shadow-sm ">
+                <li className="p-2 w-full flex flex-row items-center justify-between cursor-pointer rounded-xl hover:bg-colorbg300 hover:drop-shadow-xs ">
                     <i className="fa-sharp fa-solid fa-user"></i>
                     Mi cuenta
                 </li>

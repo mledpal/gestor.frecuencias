@@ -32,7 +32,7 @@ export const FormVerify = ({ status }) => {
                     href={route("logout")}
                     method="post"
                     as="button"
-                    className="underline text-sm text-rotulo hover:text-lcd rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rotulo"
+                    className="underline text-sm text-rotulo hover:text-lcd rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-rotulo"
                 >
                     Desconectar
                 </Link>

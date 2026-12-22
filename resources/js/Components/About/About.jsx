@@ -22,11 +22,11 @@ export const About = ({ handleOpenAbout }) => {
             className={clasesAbout + clasesComunes}
             onClick={() => handleOpenAbout(null)}
         >
-            <header className="h-2/12 w-full flex items-center justify-center bg-gradient-to-tl from-blue-900 bg-slate-800 rounded-tr-xl rounded-tl-xl p-5 font-bold text-xl shadow-[inset_2px_0_5px_rgba(255,255,255,.5),inset_-2px_0_5px_rgba(0,0,0,.5)]">
+            <header className="w-full flex items-center justify-center bg-linear-to-tl from-blue-900 bg-slate-800 rounded-tr-xl rounded-tl-xl p-5 font-bold text-xl shadow-[inset_2px_0_5px_rgba(255,255,255,.5),inset_-2px_0_5px_rgba(0,0,0,.5)]">
                 Acerca de
             </header>
             <main
-                className={`p-4 w-full h-8/12 flex ${
+                className={`p-4 w-full flex ${
                     isSmallScreen ? " flex-col" : "flex-row"
                 }  items-center justify-center`}
             >
@@ -61,7 +61,7 @@ export const About = ({ handleOpenAbout }) => {
 
             <Paypal />
 
-            <footer className="w-full h-2/12 p-5 flex items-center justify-around  bg-gradient-to-br from-blue-900 bg-slate-800 rounded-br-xl rounded-bl-xl font-bold text-xl shadow-[inset_2px_0_5px_rgba(255,255,255,.5),inset_-2px_0_5px_rgba(0,0,0,.5)] ">
+            <footer className="w-full p-5 flex items-center justify-around  bg-linear-to-br from-blue-900 bg-slate-800 rounded-br-xl rounded-bl-xl font-bold text-xl shadow-[inset_2px_0_5px_rgba(255,255,255,.5),inset_-2px_0_5px_rgba(0,0,0,.5)] ">
                 <BotonesFormulario actionExit={() => handleOpenAbout(null)} />
             </footer>
         </div>

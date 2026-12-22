@@ -65,7 +65,7 @@ export const UserMenu = ({ setVista, setVisible }) => {
                     </li>
                     <hr className="my-2" />
                     <li
-                        className="p-2 w-full flex flex-row items-center justify-between cursor-pointer rounded-xl hover:bg-colorbg300 hover:drop-shadow-sm "
+                        className="p-2 w-full flex flex-row items-center justify-between cursor-pointer rounded-xl hover:bg-colorbg300 hover:drop-shadow-xs "
                         onClick={() => {
                             setVisible(null);
                             setVista("mensajes");
@@ -75,7 +75,7 @@ export const UserMenu = ({ setVista, setVisible }) => {
                         Mensajes
                     </li>
                     <li
-                        className="p-2 w-full flex flex-row items-center justify-between cursor-pointer rounded-xl hover:bg-colorbg300 hover:drop-shadow-sm "
+                        className="p-2 w-full flex flex-row items-center justify-between cursor-pointer rounded-xl hover:bg-colorbg300 hover:drop-shadow-xs "
                         onClick={() => {
                             setVisible(null);
                             setVista("buscar_usuario");

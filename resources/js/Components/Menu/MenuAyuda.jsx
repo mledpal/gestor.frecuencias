@@ -1,4 +1,4 @@
-import { Dialog } from "@material-tailwind/react";
+import { Dialogo } from "@/Components/Dialogo/Dialogo";
 import { Link } from "@inertiajs/react";
 import { useState } from "react";
 import { About } from "../About/About";
@@ -37,13 +37,13 @@ export const MenuAyuda = () => {
                 as="button"
                 className="w-full"
             >
-                <li className="p-2 w-full flex flex-row items-center justify-between cursor-pointer rounded-xl hover:bg-colorbg300 hover:drop-shadow-sm ">
+                <li className="p-2 w-full flex flex-row items-center justify-between cursor-pointer rounded-xl hover:bg-colorbg300 hover:drop-shadow-xs ">
                     <i className="fa-solid fa-right-from-bracket"></i>
                     Desconectar
                 </li>
             </Link>
 
-            <Dialog
+            <Dialogo
                 open={
                     size === "xs" ||
                     size === "sm" ||
@@ -52,14 +52,13 @@ export const MenuAyuda = () => {
                     size === "xl" ||
                     size === "xxl"
                 }
-                size={size || "md"}
                 handler={handleOpenAbout}
-                className="w-screen h-screen bg-transparent backdrop-blur-sm shadow-transparent flex flex-col m-auto  items-center justify-center overflow-y-auto"
+                className="w-screen h-screen bg-transparent backdrop-blur-xs shadow-transparent flex flex-col m-auto  items-center justify-center overflow-y-auto"
             >
                 <About handleOpenAbout={handleOpenAbout} />
-            </Dialog>
+            </Dialogo>
 
-            <Dialog
+            <Dialogo
                 open={
                     sizeHelp === "xs" ||
                     sizeHelp === "sm" ||
@@ -68,12 +67,11 @@ export const MenuAyuda = () => {
                     sizeHelp === "xl" ||
                     sizeHelp === "xxl"
                 }
-                size={sizeHelp || "md"}
                 handler={handleOpenHelp}
                 className="w-screen h-screen bg-transparent shadow-transparent flex flex-col m-auto  items-center justify-center overflow-y-auto"
             >
                 <Ayuda handleOpenHelp={handleOpenHelp} />
-            </Dialog>
+            </Dialogo>
         </>
     );
 };

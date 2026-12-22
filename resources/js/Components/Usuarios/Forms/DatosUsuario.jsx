@@ -20,7 +20,7 @@ export const DatosUsuario = ({ c, handleDeleteConversation }) => {
 
     return (
         <div
-            className={`w-full h-[80px] flex flex-row justify-between bg-gradient-to-b from-${color}-600 to-${color}-900 odd:bg-slate-800 even:bg-slate-700 shadow-[-2px_2px_5px_rgba(0,0,0,.5)] items-center ${
+            className={`w-full h-[80px] flex flex-row justify-between bg-linear-to-b from-${color}-600 to-${color}-900 odd:bg-slate-800 even:bg-slate-700 shadow-[-2px_2px_5px_rgba(0,0,0,.5)] items-center ${
                 isSmallScreen ? "my-0" : "my-2"
             } cursor-pointer hover:scale-95 duration-200`}
         >

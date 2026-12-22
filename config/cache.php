@@ -108,4 +108,16 @@ return [
 
     'prefix' => env('CACHE_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_').'_cache_'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Clases deserializables
+    |--------------------------------------------------------------------------
+    |
+    | La app no guarda objetos PHP en caché. Con `false` se impide
+    | deserializarlos, lo que evita ataques si se filtrara el APP_KEY.
+    |
+    */
+
+    'serializable_classes' => false,
+
 ];

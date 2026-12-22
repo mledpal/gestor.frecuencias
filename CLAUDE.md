@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Proyecto
 
-"Gestor de Frecuencias" (radioescucha.es): app Laravel 12 + Inertia + React 18 para que radioaficionados registren *contactos* (escuchas) asociados a una frecuencia y una localización, con mensajería en tiempo real y panel de administración. El código, los comentarios y los nombres de dominio están en **español** — mantén ese idioma al añadir código.
+"Gestor de Frecuencias" (radioescucha.es): app Laravel 13 (PHP ≥ 8.4) + Inertia 3 + React 19 para que radioaficionados registren *contactos* (escuchas) asociados a una frecuencia y una localización, con mensajería en tiempo real y panel de administración. El código, los comentarios y los nombres de dominio están en **español** — mantén ese idioma al añadir código.
 
 ## Comandos
 
@@ -21,7 +21,7 @@ php artisan migrate --seed          # crea antes la BD `frecuencias`
 # Build de frontend (también sirve para validar que el JSX compila)
 yarn build          # == npx vite build
 
-# Tests PHP (PHPUnit 11)
+# Tests PHP (PHPUnit 13)
 php artisan test
 php artisan test --testsuite=Feature
 php artisan test tests/Feature/a02_ContactoTest.php
@@ -35,7 +35,7 @@ npx jest resources/js/tests/Helpers/getContactos.test.js
 ./vendor/bin/pint            # el repo NO está formateado entero: formatea solo lo que toques
 ```
 
-`yarn lint` está **roto**: `.eslintrc.cjs` referencia `eslint-plugin-react`, `-react-hooks` y `-react-refresh`, que no están instalados. Valida el frontend con `yarn build` en su lugar.
+`yarn lint` funciona (ESLint 10, config plana en `eslint.config.js`), pero el código arrastra errores previos (sobre todo `no-unused-vars`); para validar que compila usa `yarn build`.
 
 ## Tests: gotchas de infraestructura
 
@@ -47,7 +47,7 @@ npx jest resources/js/tests/Helpers/getContactos.test.js
 
 ## Arquitectura
 
-### Backend (Laravel 12, estructura pre-11 con `app/Http/Kernel.php` y providers clásicos)
+### Backend (Laravel 13, estructura pre-11 con `app/Http/Kernel.php` y providers clásicos)
 
 - **Inertia**, no API REST: los controladores devuelven `Inertia::render('Inicio', [...])` o `back()`. `routes/api.php` está prácticamente vacío. Algunos endpoints AJAX (`ajax/contacto/*`, `mensajes/*`) sí devuelven JSON.
 - Rutas web agrupadas por controlador con `Route::controller(...)` dentro de un único `middleware('auth')` en [routes/web.php](routes/web.php).
@@ -69,7 +69,10 @@ npx jest resources/js/tests/Helpers/getContactos.test.js
 - Canales privados para la app: `POST /api/broadcasting/auth` con `auth:sanctum`.
 - Tests en `tests/Feature/Api`.
 
-### Frontend (React 18 + Inertia + Tailwind)
+### Frontend (React 19 + Inertia 3 + Tailwind 4)
+
+- **Tailwind 4 se configura en CSS**: tema, plugins y safelist (`@source inline`) están en [app.css](resources/css/app.css); no hay `tailwind.config.js` ni PostCSS. No mezcles clases contradictorias en un elemento (`flex-row flex-col`): el orden de salida no es el de la v3.
+- Los modales a pantalla completa usan [Dialogo](resources/js/Components/Dialogo/Dialogo.jsx) (`@floating-ui/react`) y los botones de formulario [Boton](resources/js/Components/Boton/Boton.jsx); sustituyen a `@material-tailwind/react`, incompatible con React 19.
 
 - Alias `@/` → `resources/js/` (definido por triplicado en `jsconfig.json`, `babel.config.cjs` y resuelto por Vite).
 - **Una sola página Inertia real**: casi todo cuelga de `Pages/Inicio.jsx` → `AppProvider` → `AppMain` → [Vistas.jsx](resources/js/Pages/Vistas.jsx). La navegación interna es un **router manual por estado**: `vista` en el contexto es un string (`"main"`, `"movil"`, `"crear_contacto"`, `"mensajes"`, `"admin_users"`, …) y `Vistas.jsx` renderiza condicionalmente. Añadir pantalla = añadir un caso ahí, no una ruta Inertia nueva.
@@ -86,5 +89,5 @@ Vercel (`vercel.json` + `api/index.php`, runtime `vercel-php`), con caches de La
 ## Deuda técnica conocida
 
 - `EditarContacto.jsx` (~940 líneas) y `NuevoContacto.jsx` (~783) duplican lógica con `handleContacts.js`; falta extraer un `useContactoForm` común.
-- Faltan plugins de ESLint, Prettier y PropTypes; no hay PHPStan/Larastan.
+- Quedan errores de ESLint por limpiar; faltan Prettier y PropTypes; no hay PHPStan/Larastan.
 - `config/cors.php` usa `APP_URL`/`FRONTEND_URL`: hay que poblar `FRONTEND_URL` y `GOOGLE_MAPS_API_KEY`/`VITE_GOOGLE_MAPS_API_KEY` en el `.env` real.

@@ -39,11 +39,11 @@ export const Users = ({ isSmallScreen, userDB }) => {
     return (
         <div className="flex flex-col w-full max-w-full h-full items-center justify-stretch overflow-y-scroll">
             <header
-                className={`h-[75px] p-6 sticky top-0 z-20 w-full flex items-center justify-center bg-gradient-to-br from-indigo-900 to-indigo-700`}
+                className={`h-[75px] p-6 sticky top-0 z-20 w-full flex items-center justify-center bg-linear-to-br from-indigo-900 to-indigo-700`}
             >
                 <h2>Administración de usuarios</h2>
             </header>
-            <main className="w-full flex bg-gradient-to-br from-indigo-950 to-indigo-800 items-center justify-center">
+            <main className="w-full flex bg-linear-to-br from-indigo-950 to-indigo-800 items-center justify-center">
                 <div
                     className={`${
                         isSmallScreen ? "w-full" : "w-3/4"

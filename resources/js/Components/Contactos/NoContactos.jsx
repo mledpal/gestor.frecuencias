@@ -5,7 +5,7 @@ export const NoContactos = ({
     verSeleccion,
 }) => {
     const cssButtons =
-        "w-full max-w-[200px] h-[110px] p-2 border-2 border-transparent bg-gradient-to-br from-gray-800 to-gray-900 shadow-[inset_2px_-2px_5px_black,inset_-2px_2px_5px_rgba(255,255,255,.7)] rounded-xl hover:scale-105 hover:shadow-[0_0_5px_rgba(0,0,0,.5),inset_0_0_5px_rgba(255,255,255,.5)] hover:border-2 hover:border-gray-400 duration-150 ease-linear cursor-pointer select-none flex flex-col items-center justify-center peer text-center text-xs desktop:text-sm ";
+        "w-full max-w-[200px] h-[110px] p-2 border-2 border-transparent bg-linear-to-br from-gray-800 to-gray-900 shadow-[inset_2px_-2px_5px_black,inset_-2px_2px_5px_rgba(255,255,255,.7)] rounded-xl hover:scale-105 hover:shadow-[0_0_5px_rgba(0,0,0,.5),inset_0_0_5px_rgba(255,255,255,.5)] hover:border-2 hover:border-gray-400 duration-150 ease-linear cursor-pointer select-none flex flex-col items-center justify-center peer text-center text-xs desktop:text-sm ";
 
     const cssIcons =
         "fa-lg desktop:fa-xl p-1 my-1 peer:hover:drop-shadow-[0_0_10px_rgba(255,255,255,1)] duration-300 z-10 rounded-full";

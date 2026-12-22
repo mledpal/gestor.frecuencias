@@ -69,7 +69,7 @@ export const CabeceraLCD = ({ userDB }) => {
     const escaneando = busqueda !== null && busqueda !== undefined;
 
     return (
-        <header className="px-3 relative flex flex-row items-center justify-between py-2 w-full h-[10%] min-h-[60px] bg-gradient-to-b from-chasis to-chasisbajo border-b-2 border-escborde">
+        <header className="px-3 relative flex flex-row items-center justify-between py-2 w-full h-[10%] min-h-[60px] bg-linear-to-b from-chasis to-chasisbajo border-b-2 border-escborde">
             <div
                 className="flex flex-row items-center gap-3 shrink-0 cursor-pointer hover:opacity-90 transition-opacity"
                 onClick={() => {

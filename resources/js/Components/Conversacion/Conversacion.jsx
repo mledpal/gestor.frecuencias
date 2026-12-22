@@ -47,7 +47,7 @@ export const Conversacion = ({
                     isSmallScreen
                         ? ""
                         : "shadow-[inset_2px_0_5px_rgba(255,255,255,.5),inset_-2px_0_5px_rgba(0,0,0,.5)] "
-                } sticky top-0 h-50 w-full flex flex-col items-center justify-center bg-gradient-to-tl from-blue-900 bg-slate-800 rounded-tr-xl rounded-tl-xl p-5 font-bold text-xl `}
+                } sticky top-0 w-full flex flex-col items-center justify-center bg-linear-to-tl from-blue-900 bg-slate-800 rounded-tr-xl rounded-tl-xl p-5 font-bold text-xl `}
             >
                 {userData ? (
                     <div className="h-[75px] w-full flex flex-row gap-4 items-center justify-center">
@@ -79,7 +79,7 @@ export const Conversacion = ({
 
                 <input name="_token" type="hidden" value={data.csrf ?? ""} />
 
-                <main className="flex flex-col grow bg-gradient-to-br from-slate-800  to-gray-800 pb-5 ">
+                <main className="flex flex-col grow bg-linear-to-br from-slate-800  to-gray-800 pb-5 ">
                     <div className=" sticky top-[131px] flex flex-col items-center justify-between px-4 gap-4 mt-4 bg-slate-800 ">
                         <div className="w-full">
                             {data.destinatario_id ? (
@@ -156,7 +156,7 @@ export const Conversacion = ({
                     </article>
                 </main>
 
-                {/* <footer className="sticky bottom-0 p-5 flex items-center justify-around h-15 bg-gradient-to-br from-blue-900 bg-slate-800 rounded-br-xl rounded-bl-xl font-bold text-xl shadow-[inset_2px_0_5px_rgba(255,255,255,.5),inset_-2px_0_5px_rgba(0,0,0,.5)] "></footer> */}
+                {/* <footer className="sticky bottom-0 p-5 flex items-center justify-around bg-linear-to-br from-blue-900 bg-slate-800 rounded-br-xl rounded-bl-xl font-bold text-xl shadow-[inset_2px_0_5px_rgba(255,255,255,.5),inset_-2px_0_5px_rgba(0,0,0,.5)] "></footer> */}
             </form>
         </div>
     );

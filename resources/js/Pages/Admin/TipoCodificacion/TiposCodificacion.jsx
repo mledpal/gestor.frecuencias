@@ -14,7 +14,7 @@ export const TiposCodificacion = ({ isSmallScreen }) => {
     return (
         <div>
             <header
-                className={`h-[75px] sticky top-0 z-20 w-full flex  items-center justify-center bg-gradient-to-br from-indigo-900 to-indigo-700`}
+                className={`h-[75px] sticky top-0 z-20 w-full flex  items-center justify-center bg-linear-to-br from-indigo-900 to-indigo-700`}
             >
                 <h2>Administración de Tipos de Codificación</h2>
             </header>

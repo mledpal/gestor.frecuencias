@@ -1,13 +1,96 @@
-/* Piezas reutilizables del tema escáner (LCD, teclas, LEDs, glifos) y sus
-   animaciones. @import debe ir antes que el resto de reglas. */
-@import "./escaner.css";
+/* Orden de capas de Tailwind 4: debe declararse antes de cualquier @import. */
+@layer theme, base, components, utilities;
+
+/* source() limita el escaneo de clases a resources/ (vistas y JS). */
+@import "tailwindcss" source("../");
 
 /* Solo los subconjuntos que la app usa (fa-solid y fa-regular): all.css
    cargaba también las webfonts de fa-brands, sin ningún icono de marca
-   en el proyecto. */
-@import "@fortawesome/fontawesome-free/css/fontawesome.css";
-@import "@fortawesome/fontawesome-free/css/solid.css";
-@import "@fortawesome/fontawesome-free/css/regular.css";
+   en el proyecto. Van en la capa base para que las utilidades de Tailwind
+   (tamaño, display...) sigan teniendo prioridad sobre ellas. */
+@import "@fortawesome/fontawesome-free/css/fontawesome.css" layer(base);
+@import "@fortawesome/fontawesome-free/css/solid.css" layer(base);
+@import "@fortawesome/fontawesome-free/css/regular.css" layer(base);
+
+/* Piezas reutilizables del tema escáner (LCD, teclas, LEDs, glifos) y sus
+   animaciones. */
+@import "./escaner.css";
+
+@plugin "@tailwindcss/forms";
+
+/* Clases de color compuestas en tiempo de ejecución a partir de valores
+   guardados en BD (Contacto.jsx, EditarContacto.jsx, UserImage.jsx,
+   DatosUsuario.jsx, Colores.jsx, TipoContacto.jsx) y por tanto invisibles
+   para el escáner estático de Tailwind. Limitado a los 3 prefijos que se
+   generan realmente para no inflar el CSS final. */
+@source inline("{bg,from,to}-{red,green,blue,yellow,pink,rose,violet,purple,fuchsia,orange,gray,emerald,sky,indigo}-{100..900..100}");
+
+@theme {
+    --breakpoint-desktop: 1280px;
+
+    --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif,
+        "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --font-ethno: "Ethnocentric", ui-sans-serif, system-ui, sans-serif,
+        "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --font-lcd: "ds-digit", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        "Liberation Mono", "Courier New", monospace;
+
+    --color-colorbg: var(--color-bg);
+    --color-colortxt: var(--color-text);
+    --color-colorpri: var(--color-primary);
+    --color-coloracc: var(--color-accent);
+    --color-colortxt200: var(--color-text-200);
+    --color-colorbg200: var(--color-bg-200);
+    --color-colorbg300: var(--color-bg-300);
+    --color-colorbg500: var(--color-bg-500);
+    --color-colorbg700: var(--color-bg-700);
+    --color-colorbg900: var(--color-bg-900);
+    --color-colorpri300: var(--color-primary-300);
+    --color-coloracc200: var(--color-accent-200);
+
+    /* Tema escáner (chasis + LCD ámbar). */
+    --color-chasis: var(--esc-chasis-alto);
+    --color-chasisbajo: var(--esc-chasis-bajo);
+    --color-panel: var(--esc-panel);
+    --color-escborde: var(--esc-borde);
+    --color-rotulo: var(--esc-rotulo);
+    --color-lcd: var(--esc-lcd-on);
+    --color-lcdoff: var(--esc-lcd-off);
+    --color-lcdbg: var(--esc-lcd-fondo);
+    --color-ledrx: var(--esc-led-rx);
+    --color-ledtx: var(--esc-led-tx);
+    --color-ledmsg: var(--esc-led-msg);
+
+    --shadow-tecla: var(--esc-tecla);
+    --shadow-pulsada: var(--esc-tecla-pulsada);
+    --shadow-hundido: var(--esc-hundido);
+
+    --background-image-login: url('/img/fondo_login.webp');
+
+    --drop-shadow-circle: 0px 0px 5px rgba(255, 255, 0, 0.95);
+    --drop-shadow-led: 0 0 6px currentColor;
+}
+
+/* Compatibilidad con los valores por defecto de Tailwind 3: borde gris claro
+   en vez de currentcolor, cursor de mano en los botones y aspecto nativo del
+   botón de los campos de archivo. */
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop {
+        border-color: var(--color-gray-200, currentcolor);
+    }
+
+    button:not(:disabled),
+    [role="button"]:not(:disabled) {
+        cursor: pointer;
+    }
+
+    ::file-selector-button {
+        all: revert;
+    }
+}
 
 /* Tipografía "display" de escáner (7 segmentos). Un único @font-face por
    variante con ruta absoluta: antes estaba duplicado en Radio.css y
@@ -32,7 +115,7 @@
     font-display: swap;
 }
 
-/* tailwind.config.js declara font-ethno pero no existía ningún @font-face:
+/* El tema declara font-ethno pero no existía ningún @font-face:
    los ficheros están en public/fonts/ desde el principio, sin usar. */
 @font-face {
     font-family: "Ethnocentric";
@@ -41,12 +124,6 @@
         url("/fonts/ethnocentric.otf") format("opentype");
     font-display: swap;
 }
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-
 
 :root {
     --altura: 150px;
@@ -63,6 +140,9 @@
     --color-primary-300: #ffedff;
     --color-accent-200: #009000;
     --color-text-200: #e0e0e0;
+
+    /* Font Awesome 7 da un ancho fijo a los iconos; se mantiene el automático. */
+    --fa-width: auto;
 
     /* Tema escáner: chasis antracita + display ámbar. Capa de tokens nueva
        que convive con los --color-* de arriba mientras se va aplicando al

@@ -42,14 +42,14 @@ export const AppMain = ({ userDB, title, selects, busqueda }) => {
                 className={` ${
                     isSmallScreen
                         ? "h-full w-full overflow-y-auto"
-                        : "h-4/5 max-[1280px]:h-[90%]"
-                } flex flex-col w-full bg-gradient-to-b from-chasis to-chasisbajo top-[175px] `}
+                        : "h-4/5 max-desktop:h-[90%]"
+                } flex flex-col w-full bg-linear-to-b from-chasis to-chasisbajo top-[175px] `}
             >
                 <Vistas />
             </main>
 
             {!isSmallScreen && (
-                <footer className="sticky bottom-0 left-0 flex flex-row w-full h-[4%] justify-between items-center p-10 bg-transparent max-[1280px]:hidden">
+                <footer className="sticky bottom-0 left-0 flex flex-row w-full h-[4%] justify-between items-center p-10 bg-transparent max-desktop:hidden">
                     {/* <h3>Miguel Ledesma Palacios</h3>
                     <h4>Proyecto DAW-D</h4> */}
                 </footer>

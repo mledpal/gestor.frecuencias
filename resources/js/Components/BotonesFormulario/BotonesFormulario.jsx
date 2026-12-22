@@ -3,7 +3,7 @@
  */
 
 
-import { Button } from "@material-tailwind/react";
+import { Boton } from "../Boton/Boton";
 import { AppContext } from "../AppProvider";
 import { useContext } from "react";
 
@@ -37,9 +37,7 @@ export const BotonesFormulario = ({
     return (
         <>
             {actionSubmit ? (
-                <Button
-                    variant="gradient"
-                    color="blue"
+                <Boton
                     onClick={actionSubmit}
                     className={`${classButtons} ${
                         colorSubmit ?? "bg-blue-700"
@@ -53,15 +51,13 @@ export const BotonesFormulario = ({
                             }`}
                         ></i>
                     </span>
-                </Button>
+                </Boton>
             ) : (
                 ""
             )}
 
             {actionReset ? (
-                <Button
-                    variant="text"
-                    color="light-green"
+                <Boton
                     onClick={actionReset}
                     className={`${classButtons} ${
                         colorReset ?? "bg-green-700"
@@ -75,15 +71,13 @@ export const BotonesFormulario = ({
                             }`}
                         />
                     </span>
-                </Button>
+                </Boton>
             ) : (
                 ""
             )}
 
             {actionExit ? (
-                <Button
-                    variant="text"
-                    color="red"
+                <Boton
                     onClick={actionExit}
                     className={`${classButtons} ${colorExit ?? "bg-red-700"}`}
                 >
@@ -95,15 +89,13 @@ export const BotonesFormulario = ({
                             }`}
                         ></i>
                     </span>
-                </Button>
+                </Boton>
             ) : (
                 ""
             )}
 
             {actionApply ? (
-                <Button
-                    variant="text"
-                    color="blue"
+                <Boton
                     onClick={actionApply}
                     className={`${classButtons} ${
                         colorApply ?? "bg-indigo-600"
@@ -117,7 +109,7 @@ export const BotonesFormulario = ({
                             }`}
                         ></i>
                     </span>
-                </Button>
+                </Boton>
             ) : (
                 ""
             )}

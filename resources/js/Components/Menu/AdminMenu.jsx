@@ -2,7 +2,7 @@ export const AdminMenu = ({ setVista, setVisible }) => {
     return (
         <>
             <li
-                className="p-2 w-full flex flex-row items-center justify-between cursor-pointer rounded-xl hover:bg-colorbg300 hover:drop-shadow-sm "
+                className="p-2 w-full flex flex-row items-center justify-between cursor-pointer rounded-xl hover:bg-colorbg300 hover:drop-shadow-xs "
                 onClick={() => {
                     setVisible(null);
                     setVista("admin_users");
@@ -13,7 +13,7 @@ export const AdminMenu = ({ setVista, setVisible }) => {
             </li>
 
             <li
-                className="p-2 w-full flex flex-row items-center justify-between cursor-pointer rounded-xl hover:bg-colorbg300 hover:drop-shadow-sm "
+                className="p-2 w-full flex flex-row items-center justify-between cursor-pointer rounded-xl hover:bg-colorbg300 hover:drop-shadow-xs "
                 onClick={() => {
                     setVisible(null);
                     setVista("admin_tipo_codificacion");
@@ -24,7 +24,7 @@ export const AdminMenu = ({ setVista, setVisible }) => {
             </li>
 
             <li
-                className="p-2 w-full flex flex-row items-center justify-between cursor-pointer rounded-xl hover:bg-colorbg300 hover:drop-shadow-sm "
+                className="p-2 w-full flex flex-row items-center justify-between cursor-pointer rounded-xl hover:bg-colorbg300 hover:drop-shadow-xs "
                 onClick={() => {
                     setVisible(null);
                     setVista("admin_tipo_contacto");

@@ -16,6 +16,6 @@ MAPS_API_KEY=
 PUSHER_KEY=
 PUSHER_CLUSTER=eu
 # Solo si usas Laravel Reverb o un servidor Pusher propio:
-# PUSHER_HOST=192.168.0.10
+# PUSHER_HOST=192.168.0.110
 # PUSHER_PORT=8080
 # PUSHER_TLS=false

@@ -179,14 +179,14 @@ export const FormRegister = () => {
             <div className="flex items-center justify-between mt-4 p-2 gap-5">
                 <Link
                     href={route("password.request")}
-                    className="underline text-sm text-rotulo hover:text-lcd rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
+                    className="underline text-sm text-rotulo hover:text-lcd rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
                 >
                     ¿Olvidaste el password?
                 </Link>
 
                 <Link
                     href={route("login")}
-                    className="underline text-sm text-rotulo hover:text-lcd rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
+                    className="underline text-sm text-rotulo hover:text-lcd rounded-md focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
                 >
                     ¿Ya registrado?
                 </Link>
