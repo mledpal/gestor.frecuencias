@@ -1,8 +1,15 @@
+const ATAJOS = [
+    ["/", "Escribir en el buscador de la lista"],
+    ["N", "Crear un contacto"],
+    ["↑ ↓", "Abrir el contacto anterior o el siguiente"],
+    ["Intro", "Desde el buscador, abrir el primer resultado"],
+    ["Esc", "Cerrar la ficha del contacto o vaciar el buscador"],
+];
+
 /**
  *  Componente que muestra ayuda acerca de los iconos que se utilizan en la lista de contactos
  * @returns {JSX.Element}
  */
-
 export const IconosListaContactos = () => {
     return (
         <div className="w-full items-center justify-normal">
@@ -20,12 +27,11 @@ export const IconosListaContactos = () => {
                             </p>
                         </li>
                         <li className="flex flex-row items-center justify-start gap-4 w-full m-auto mb-2">
-                            <i className="fa-solid fa-magnifying-glass scale-150"></i>
-                            <p>Abre la ventana de diálogo del buscador</p>
-                        </li>
-                        <li className="flex flex-row items-center justify-start gap-4 w-full m-auto mb-2">
-                            <i className="fa-solid fa-magnifying-glass text-error scale-150"></i>
-                            <p>Indica que hay una búsqueda activa</p>
+                            <i className="fa-solid fa-sliders scale-150"></i>
+                            <p>
+                                Abre la búsqueda avanzada. Resaltado, indica que
+                                hay una activa
+                            </p>
                         </li>
                         <li className="flex flex-row items-center justify-start gap-4 w-full m-auto mb-2">
                             <i className="fa-solid fa-broom scale-150"></i>
@@ -36,9 +42,34 @@ export const IconosListaContactos = () => {
                         </li>
                         <li className="flex flex-row items-center justify-start gap-4 w-full m-auto mb-2">
                             <i className="fa-solid fa-filter scale-150"></i>
-                            <p>Abre el cuadro de diálogo de los filtros</p>
+                            <p>
+                                Muestra los filtros. Se combinan entre sí:
+                                favoritos y Aviación deja solo los favoritos de
+                                aviación
+                            </p>
                         </li>
                     </ol>
+                </main>
+            </article>
+
+            <article className="w-3/4 m-auto mb-4">
+                <header className="text-center bg-chasis rounded-tr-lg rounded-tl-lg">
+                    <h2 className="font-bold text-xl p-2">Atajos de teclado</h2>
+                </header>
+                <main>
+                    <ul className="text-texto bg-panel p-4 rounded-bl-lg rounded-br-lg">
+                        {ATAJOS.map(([tecla, uso]) => (
+                            <li
+                                key={tecla}
+                                className="flex flex-row items-center gap-4 mb-2"
+                            >
+                                <kbd className="glifo min-w-12" data-encendido="true">
+                                    {tecla}
+                                </kbd>
+                                <p>{uso}</p>
+                            </li>
+                        ))}
+                    </ul>
                 </main>
             </article>
 

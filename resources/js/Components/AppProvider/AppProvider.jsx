@@ -45,9 +45,13 @@ export const AppProvider = ({ children }) => {
     // instancia disparaba su propia petición en el montaje.
     useEffect(() => {
         let activo = true;
-        getContactos().then((datos) => {
-            if (activo && datos) setContactos(datos);
-        });
+        // null significa "cargando": si falla, se deja la lista vacía para no
+        // mostrar la espera indefinidamente.
+        getContactos()
+            .catch(() => [])
+            .then((datos) => {
+                if (activo) setContactos(datos ?? []);
+            });
         return () => {
             activo = false;
         };

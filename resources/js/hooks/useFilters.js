@@ -7,7 +7,6 @@ export const useFilters = () => {
         useContext(AppContext);
 
     const [isLoading, setLoading] = useState(false);
-    const [visible, setVisible] = useState(false);
     const [filtros, setFiltros] = useState({
         favorito: true,
         comprobado: true,
@@ -106,10 +105,6 @@ export const useFilters = () => {
         updateContact();
     };
 
-    const handleFilterVisible = () => {
-        setVisible((prevVisible) => !prevVisible);
-    };
-
     const handlerCheckUncheck = () => {
         setFiltros((prevFiltros) => {
             // Verificar si todos los filtros están en el mismo estado
@@ -146,35 +141,15 @@ export const useFilters = () => {
         nuevosContactos && setContactos(nuevosContactos);
     };
 
-    const verSeleccion = (seleccion) => {
-        setFiltros((prevFiltros) => {
-            const nuevosFiltros = {}; // Objeto para almacenar los nuevos filtros
-
-            // Iterar sobre cada filtro en prevFiltros
-            for (const filtro in prevFiltros) {
-                if (filtro === seleccion || seleccion === "todos") {
-                    nuevosFiltros[filtro] = true; // Establecer favorito en true
-                    updateContact();
-                } else {
-                    nuevosFiltros[filtro] = false; // Establecer todos los demás en false
-                }
-            }
-
-            return nuevosFiltros; // Devolver el objeto con los nuevos filtros
-        });
-    };
     return {
         isLoading,
-        visible,
         filtros,
         handleCheck,
         contactosFiltrados,
         listaFiltros,
-        handleFilterVisible,
         handlerCheckUncheck,
         eraseContact,
         updateContact,
         busquedaReset,
-        verSeleccion,
     };
 };

@@ -1,4 +1,5 @@
 import { DatosUsuario } from "../Usuarios/Forms/DatosUsuario";
+import { BotonIcono } from "../BotonIcono/BotonIcono";
 import { useMensajes } from "./hooks/useMensajes";
 
 export const Mensajes = ({
@@ -7,6 +8,7 @@ export const Mensajes = ({
     setUserID,
     setVista,
     setID,
+    onPlegar,
 }) => {
     const { mensajes, handleUserClicked, handleDeleteConversation } =
         useMensajes({
@@ -45,7 +47,15 @@ export const Mensajes = ({
                     <h2 className="w-full text-center font-bold text-lg desktop:text-xl">
                         Conversaciones
                     </h2>
-                    <div className="w-1/5"></div>
+                    <div className="w-1/5 flex justify-end">
+                        {onPlegar && (
+                            <BotonIcono
+                                icono="fa-angles-right"
+                                titulo="Plegar las conversaciones"
+                                onClick={onPlegar}
+                            />
+                        )}
+                    </div>
                 </header>
 
                 <main
