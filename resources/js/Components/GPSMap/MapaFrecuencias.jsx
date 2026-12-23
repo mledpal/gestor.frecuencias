@@ -1,6 +1,29 @@
 import React, { useEffect, useRef } from "react";
 import { googleMapsLoader } from "../../Helpers/googleMapsLoader";
 
+/**
+ * Contenido del globo, una línea por dato y la primera (la frecuencia) en
+ * negrita. Con nodos de texto, nunca con HTML: los datos los escriben los
+ * usuarios y los ve quien administra.
+ */
+const contenidoGlobo = ([frecuencia, ...lineas]) => {
+    const globo = document.createElement("div");
+    globo.style.cssText = "color:#1f2937;font-size:13px;line-height:1.4";
+
+    const agregar = (etiqueta, texto) => {
+        if (!texto) return;
+        const linea = document.createElement(etiqueta);
+        linea.style.display = "block";
+        linea.textContent = texto;
+        globo.append(linea);
+    };
+
+    agregar("strong", frecuencia);
+    lineas.forEach((texto) => agregar("span", texto));
+
+    return globo;
+};
+
 export const MapaFrecuencias = ({ frecuencias = [] }) => {
     const mapRef = useRef(null);
 
@@ -51,17 +74,13 @@ export const MapaFrecuencias = ({ frecuencias = [] }) => {
                         .filter(Boolean)
                         .join(", ");
 
-                    infoWindow.setContent(`
-                        <div style="color:#1f2937; font-size:13px; line-height:1.4;">
-                            ${
-                                punto.frecuencia
-                                    ? `<strong>${punto.frecuencia}</strong><br/>`
-                                    : ""
-                            }
-                            ${punto.nombre ? `${punto.nombre}<br/>` : ""}
-                            ${ubicacion ? `<span>${ubicacion}</span>` : ""}
-                        </div>
-                    `);
+                    infoWindow.setContent(
+                        contenidoGlobo([
+                            punto.frecuencia,
+                            punto.nombre,
+                            ubicacion,
+                        ])
+                    );
                     infoWindow.open({ anchor: marker, map });
                 });
 
