@@ -33,6 +33,8 @@ class AutorizacionTest extends TestCase
     {
         $user = User::factory()->create();
         $user->roles()->sync($roles);
+        // Obligatoria para administradores.
+        $user->forceFill(['dos_pasos_activado_en' => now()])->save();
 
         return $user;
     }

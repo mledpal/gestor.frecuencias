@@ -6,7 +6,7 @@ import Modal from "@/Components/Modal";
 import { MapaFrecuencias } from "@/Components/GPSMap/MapaFrecuencias";
 
 export const Users = ({ isSmallScreen, userDB }) => {
-    const { usuarios, deleteUser, swapAdmin, getFrecuenciasUsuario } =
+    const { usuarios, deleteUser, swapAdmin, quitarDosPasos, getFrecuenciasUsuario } =
         useAdminUsuarios();
     const [vista, setVista] = useState("administradores");
     const [usuarioMapa, setUsuarioMapa] = useState(null);
@@ -84,6 +84,7 @@ export const Users = ({ isSmallScreen, userDB }) => {
                                         isSmallScreen={isSmallScreen}
                                         deleteUser={deleteUser}
                                         swapAdmin={swapAdmin}
+                                        quitarDosPasos={quitarDosPasos}
                                         onShowMap={abrirMapa}
                                     />
                                 ))}

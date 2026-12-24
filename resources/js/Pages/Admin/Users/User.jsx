@@ -1,4 +1,4 @@
-export const User = ({ user, isSmallScreen, deleteUser, swapAdmin, onShowMap }) => {
+export const User = ({ user, isSmallScreen, deleteUser, swapAdmin, quitarDosPasos, onShowMap }) => {
     return (
         <div
             className={`relative flex flex-col items-center justify-between gap-3 p-4 pt-12 h-full select-none rounded-xl bg-panel shadow-lg ${
@@ -69,6 +69,13 @@ export const User = ({ user, isSmallScreen, deleteUser, swapAdmin, onShowMap }) 
                         className="fa-solid fa-map-location-dot text-enlace hover:scale-150 duration-200 cursor-pointer"
                         onClick={() => onShowMap(user)}
                         title="Ver frecuencias en el mapa"
+                    ></i>
+                )}
+                {user.dosPasos && (
+                    <i
+                        className="fa-solid fa-mobile-screen text-error hover:scale-150 duration-200 cursor-pointer"
+                        onClick={() => quitarDosPasos(user)}
+                        title="Quitar la verificación en dos pasos"
                     ></i>
                 )}
                 <i

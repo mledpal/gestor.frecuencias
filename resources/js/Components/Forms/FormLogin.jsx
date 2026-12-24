@@ -71,7 +71,7 @@ export const FormLogin = ({ status }) => {
                         onChange={(e) => setData("remember", e.target.checked)}
                     />
                     <span className="text-rotulo">
-                        Recordarme en este equipo
+                        Recordarme 7 días en este equipo
                     </span>
                 </label>
             </div>

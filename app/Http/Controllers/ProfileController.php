@@ -31,6 +31,7 @@ class ProfileController extends Controller
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => session('status'),
             'user' => $user,
+            'dosPasos' => $user->tieneDosPasos(),
         ]);
     }
 

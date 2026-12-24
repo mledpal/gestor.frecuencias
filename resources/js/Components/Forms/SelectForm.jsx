@@ -4,6 +4,7 @@ import { FormRegister } from "./FormRegister";
 import { FormReset } from "./FormReset";
 import { FormConfirm } from "./FormConfirm";
 import { FormVerify } from "./FormVerify";
+import { FormDosPasos } from "./FormDosPasos";
 
 export const SelectForm = ({ form, status }) => {
     switch (form) {
@@ -25,6 +26,8 @@ export const SelectForm = ({ form, status }) => {
             return <FormConfirm />;
         case "verify":
             return <FormVerify status={status} />;
+        case "dos_pasos":
+            return <FormDosPasos />;
         default:
             return null;
     }

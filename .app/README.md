@@ -47,7 +47,7 @@ se crean con `appViewModel { ... }` a partir del `AppContainer`.
 
 ## Funcionalidades (paridad con la web)
 
-- Login, registro y recuperación de contraseña.
+- Login (con verificación en dos pasos si la cuenta la tiene), registro y recuperación de contraseña.
 - Contactos: lista tipo banco de memorias, filtros (favoritos, comprobados, públicos,
   privados, por tipo), crear/editar/eliminar con frecuencia, banda, modo, calidad,
   localización (mapa y "mi ubicación"), repetidor y codificación (CTCSS/DCS).

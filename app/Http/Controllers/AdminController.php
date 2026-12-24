@@ -28,6 +28,7 @@ class AdminController extends Controller
         $usuarios = $usuarios->map(function ($usuario) {
             $usuario->isAdmin = $usuario->isAdmin;
             $usuario->isRoot = $usuario->isRoot;
+            $usuario->dosPasos = $usuario->tieneDosPasos();
 
             return $usuario;
         });

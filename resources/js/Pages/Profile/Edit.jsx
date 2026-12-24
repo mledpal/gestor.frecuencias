@@ -5,9 +5,9 @@ import UploadImage from "./Partials/UploadImage";
 import UpdateProfileInformationForm from "./Partials/UpdateProfileInformationForm";
 import UpdateLocalizacionForm from "./Partials/UpdateLocalizacionForm";
 import { SelectorTema } from "@/Components/Temas/SelectorTema";
-import { Head } from "@inertiajs/react";
+import { Head, Link } from "@inertiajs/react";
 
-export default function Edit({ mustVerifyEmail, status, user }) {
+export default function Edit({ mustVerifyEmail, status, user, dosPasos }) {
     
     return (
         <AuthenticatedLayout
@@ -44,6 +44,20 @@ export default function Edit({ mustVerifyEmail, status, user }) {
 
                     <div className="p-4 sm:p-8 bg-panel border border-escborde sm:rounded-lg">
                         <UpdatePasswordForm className="max-w-xl" />
+                    </div>
+
+                    <div className="p-4 sm:p-8 bg-panel border border-escborde sm:rounded-lg">
+                        <h2 className="text-lg font-medium text-texto">
+                            Verificación en dos pasos
+                        </h2>
+                        <p className="mt-1 mb-4 text-sm text-rotulo">
+                            {dosPasos
+                                ? "Activada. Al entrar se pide un código de tu app de autenticación."
+                                : "Desactivada. Protege tu cuenta con un código de tu móvil además de la contraseña."}
+                        </p>
+                        <Link href={route("dos_pasos")} className="text-enlace">
+                            {dosPasos ? "Gestionar" : "Activar"}
+                        </Link>
                     </div>
 
                     <div className="p-4 sm:p-8 bg-panel border border-escborde sm:rounded-lg">

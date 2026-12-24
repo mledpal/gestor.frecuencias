@@ -108,6 +108,8 @@ data class Mensaje(
 data class LoginPeticion(
     val email: String,
     val password: String,
+    // Verificación en dos pasos: TOTP o código de recuperación
+    val codigo: String? = null,
     @SerialName("device_name") val dispositivo: String = "android",
 )
 

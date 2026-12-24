@@ -1,5 +1,6 @@
 package radioescucha.ledemar.es.ui.feature.auth
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -62,7 +63,12 @@ data class AuthEstado(
     val error: String? = null,
     val errores: Map<String, String> = emptyMap(),
     val aviso: String? = null,
+    /** La contraseña es correcta y falta el código de verificación en dos pasos. */
+    val pideCodigo: Boolean = false,
 )
+
+/** Respuesta de la API cuando la cuenta tiene verificación en dos pasos. */
+private const val HTTP_FALTA_CODIGO = 409
 
 class AuthViewModel(private val repo: AuthRepositorio) : ViewModel() {
 
@@ -71,24 +77,34 @@ class AuthViewModel(private val repo: AuthRepositorio) : ViewModel() {
 
     private fun ejecutar(bloque: suspend () -> Resultado<*>, alOk: (Any?) -> Unit = {}) {
         if (_estado.value.cargando) return
-        _estado.value = AuthEstado(cargando = true)
+        val pideCodigo = _estado.value.pideCodigo
+        _estado.value = AuthEstado(cargando = true, pideCodigo = pideCodigo)
         viewModelScope.launch {
             when (val r = bloque()) {
                 is Resultado.Ok -> {
                     _estado.update { it.copy(cargando = false) }
                     alOk(r.datos)
                 }
-                is Resultado.Error -> _estado.value = AuthEstado(error = r.mensaje, errores = r.campos)
+                is Resultado.Error -> _estado.value = if (r.codigo == HTTP_FALTA_CODIGO) {
+                    AuthEstado(pideCodigo = true)
+                } else {
+                    AuthEstado(error = r.mensaje, errores = r.campos, pideCodigo = pideCodigo)
+                }
             }
         }
     }
 
-    fun login(email: String, password: String) {
+    fun login(email: String, password: String, codigo: String) {
         if (email.isBlank() || password.isBlank()) {
             _estado.value = AuthEstado(error = "Introduce tu email y contraseña")
             return
         }
-        ejecutar({ repo.login(email, password) })
+        val pideCodigo = _estado.value.pideCodigo
+        if (pideCodigo && codigo.isBlank()) {
+            _estado.update { it.copy(errores = mapOf("codigo" to "Escribe el código")) }
+            return
+        }
+        ejecutar({ repo.login(email, password, codigo.takeIf { pideCodigo }) })
     }
 
     fun registro(peticion: RegistroPeticion) = ejecutar({ repo.registro(peticion) })
@@ -165,6 +181,18 @@ fun LoginPantalla(alRegistro: () -> Unit, alRecuperar: () -> Unit) {
     val estado by vm.estado.collectAsStateWithLifecycle()
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
+    var codigo by rememberSaveable { mutableStateOf("") }
+
+    if (estado.pideCodigo) {
+        CodigoPantalla(
+            codigo = codigo,
+            alCambiar = { codigo = it },
+            estado = estado,
+            alVerificar = { vm.login(email, password, codigo) },
+            alVolver = { codigo = ""; vm.limpiar() },
+        )
+        return
+    }
 
     FondoAuth {
         Text("Iniciar sesión", style = MaterialTheme.typography.headlineSmall)
@@ -174,12 +202,41 @@ fun LoginPantalla(alRegistro: () -> Unit, alRecuperar: () -> Unit) {
         CampoPassword(password, { password = it }, "Contraseña", estado.errores["password"])
         MensajeError(estado.error.takeIf { estado.errores.isEmpty() })
         Spacer(Modifier.height(8.dp))
-        BotonPrincipal("Entrar", estado.cargando, { vm.login(email, password) }, icono = Icons.AutoMirrored.Filled.Login)
+        BotonPrincipal("Entrar", estado.cargando, { vm.login(email, password, codigo) }, icono = Icons.AutoMirrored.Filled.Login)
         TextButton(onClick = { vm.limpiar(); alRecuperar() }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
             Text("¿Has olvidado tu contraseña?")
         }
         TextButton(onClick = { vm.limpiar(); alRegistro() }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
             Text("¿No tienes cuenta? Regístrate")
+        }
+    }
+}
+
+/** Segundo paso del acceso para cuentas con verificación en dos pasos. */
+@Composable
+private fun CodigoPantalla(
+    codigo: String,
+    alCambiar: (String) -> Unit,
+    estado: AuthEstado,
+    alVerificar: () -> Unit,
+    alVolver: () -> Unit,
+) {
+    BackHandler(onBack = alVolver)
+
+    FondoAuth {
+        Text("Verificación en dos pasos", style = MaterialTheme.typography.headlineSmall)
+        Text(
+            "Escribe el código de tu app de autenticación o uno de tus códigos de recuperación",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(12.dp))
+        // Teclado de texto: los códigos de recuperación llevan letras.
+        Campo(codigo, alCambiar, "Código", icono = Icons.Filled.Lock, error = estado.errores["codigo"])
+        MensajeError(estado.error.takeIf { "codigo" !in estado.errores })
+        Spacer(Modifier.height(8.dp))
+        BotonPrincipal("Verificar", estado.cargando, alVerificar, icono = Icons.AutoMirrored.Filled.Login)
+        TextButton(onClick = alVolver, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            Text("Volver")
         }
     }
 }

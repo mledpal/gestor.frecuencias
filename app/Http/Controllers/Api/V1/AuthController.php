@@ -8,6 +8,7 @@ use App\Http\Requests\ValidateRegister;
 use App\Http\Resources\UserResource;
 use App\Models\Rol;
 use App\Models\User;
+use App\Services\DosPasosService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,11 @@ use Illuminate\Validation\ValidationException;
  */
 class AuthController extends Controller
 {
-    public function login(LoginRequest $request)
+    /**
+     * Con la verificación en dos pasos activa hay que enviar además `codigo`:
+     * si falta se responde 409 y la app lo pide y repite la petición.
+     */
+    public function login(LoginRequest $request, DosPasosService $dosPasos)
     {
         $request->ensureIsNotRateLimited();
 
@@ -36,6 +41,22 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear($request->throttleKey());
+
+        if ($usuario->debeActivarDosPasos()) {
+            throw ValidationException::withMessages([
+                'email' => trans('auth.dos_pasos_obligatorio'),
+            ]);
+        }
+
+        if ($usuario->tieneDosPasos()) {
+            $datos = $request->validate(['codigo' => ['nullable', 'string', 'max:20']]);
+
+            if (empty($datos['codigo'])) {
+                return response()->json(['message' => trans('auth.dos_pasos_requerido')], 409);
+            }
+
+            $dosPasos->verificar($usuario, $datos['codigo']);
+        }
 
         $usuario->ultima_conexion = DB::raw('CURRENT_TIMESTAMP');
         $usuario->ip = $request->ip();

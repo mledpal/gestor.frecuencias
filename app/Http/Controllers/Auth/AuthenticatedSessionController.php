@@ -2,21 +2,20 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Enums\Tema;
+use App\Http\Controllers\Concerns\CompletaAcceso;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
-use App\Providers\RouteServiceProvider;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cookie;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class AuthenticatedSessionController extends Controller
 {
+    use CompletaAcceso;
+
     /**
      * Display the login view.
      */
@@ -33,19 +32,12 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
+        $usuario = $request->validarCredenciales();
+        $recordar = $request->boolean('remember');
 
-        $request->authenticate();
-        $request->session()->regenerate();
-
-        $usuario = Auth::user();
-
-        $usuario->ultima_conexion = DB::raw('CURRENT_TIMESTAMP');
-        $usuario->ip = $request->ip();
-        $usuario->save();
-
-        Cookie::queue(Tema::COOKIE, Tema::deLaPeticion($request)->value, Tema::MINUTOS_COOKIE);
-
-        return redirect('/');
+        return $usuario->tieneDosPasos()
+            ? RetoDosPasosController::iniciar($request, $usuario, $recordar)
+            : $this->completarAcceso($request, $usuario, $recordar);
     }
 
     /**

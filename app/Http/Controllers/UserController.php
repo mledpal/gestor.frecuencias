@@ -6,6 +6,7 @@ use App\Http\Requests\ValidarLocalizacion;
 use App\Http\Requests\ValidarUsuario;
 use App\Models\Localizacion;
 use App\Models\User;
+use App\Services\DosPasosService;
 use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
@@ -115,6 +116,26 @@ class UserController extends Controller
     /**
      * Función que añade o quita el status de admin de un usuario
      */
+    /**
+     * Retira la verificación en dos pasos a quien ha perdido el móvil y los
+     * códigos de recuperación. Se cierran también sus accesos guardados.
+     */
+    public function quitarDosPasos(DosPasosService $dosPasos, $id)
+    {
+        abort_unless(Auth::user()?->isAdmin, 403);
+
+        $usuario = User::with('roles')->findOrFail($id);
+
+        abort_if($usuario->isRoot && ! Auth::user()->isRoot, 403);
+        // La propia se gestiona desde el perfil, que pide la contraseña.
+        abort_if($usuario->is(Auth::user()), 422, 'Usa tu perfil para cambiar tu propia verificación.');
+
+        $dosPasos->desactivar($usuario);
+        $dosPasos->revocarAccesos($usuario);
+
+        return response()->json(['mensaje' => 'Verificación en dos pasos desactivada']);
+    }
+
     public function swapAdmin($id)
     {
         abort_unless(Auth::user()?->isAdmin, 403);

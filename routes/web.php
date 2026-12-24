@@ -24,7 +24,7 @@ use Inertia\Inertia;
 |
 */
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'dos_pasos'])->group(function () {
 
     Route::controller(ProfileController::class)->group(function () {
         Route::get('/profile', 'edit')->name('profile.edit');
@@ -46,6 +46,7 @@ Route::middleware('auth')->group(function () {
         Route::get('user/{id}/getInfo', 'getInfo')->name('usuario_informacion');
         Route::delete('user/{id}/delete', 'eliminar')->name('usuario_eliminar');
         Route::post('/user/{id}/swapAdmin', 'swapAdmin')->name('usuario_swap_admin');
+        Route::post('/user/{id}/quitarDosPasos', 'quitarDosPasos')->name('usuario_quitar_dos_pasos');
     });
 
     Route::controller(MensajeController::class)->group(function () {
@@ -90,6 +91,6 @@ Route::middleware('auth')->group(function () {
 
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth', 'dos_pasos', 'verified'])->name('dashboard');
 
 require __DIR__.'/auth.php';

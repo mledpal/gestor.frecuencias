@@ -50,6 +50,12 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'dos_pasos_secreto',
+        'dos_pasos_codigos',
+        'dos_pasos_activado_en',
+        'dos_pasos_ultimo_paso',
+        'dos_pasos_fallos',
+        'dos_pasos_bloqueado_hasta',
     ];
 
     /**
@@ -60,7 +66,34 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'dos_pasos_secreto' => 'encrypted',
+        'dos_pasos_codigos' => 'encrypted:array',
+        'dos_pasos_activado_en' => 'datetime',
+        'dos_pasos_ultimo_paso' => 'integer',
+        'dos_pasos_fallos' => 'integer',
+        'dos_pasos_bloqueado_hasta' => 'datetime',
     ];
+
+    /**
+     * Función que devuelve true si la verificación en dos pasos está activa
+     */
+    public function tieneDosPasos(): bool
+    {
+        return $this->dos_pasos_activado_en !== null;
+    }
+
+    /**
+     * La verificación en dos pasos es obligatoria para los administradores
+     */
+    public function requiereDosPasos(): bool
+    {
+        return $this->isAdmin || $this->isRoot;
+    }
+
+    public function debeActivarDosPasos(): bool
+    {
+        return ! $this->tieneDosPasos() && $this->requiereDosPasos();
+    }
 
     /**
      * Relación de un usuario con sus comentarios

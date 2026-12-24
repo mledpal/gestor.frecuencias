@@ -51,5 +51,7 @@ abstract class FixtureTestCase extends TestCase
 
         $this->admin = User::factory()->create(['username' => 'Admin']);
         $this->admin->roles()->sync([1, 2, 4]);
+        // Los administradores no pueden usar la app sin verificación en dos pasos.
+        $this->admin->forceFill(['dos_pasos_activado_en' => now()])->save();
     }
 }

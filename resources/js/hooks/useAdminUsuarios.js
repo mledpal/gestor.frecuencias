@@ -82,6 +82,35 @@ export const useAdminUsuarios = () => {
             });
     };
 
+    const quitarDosPasos = (user) => {
+        Swal.fire({
+            title: `¿Quitar la verificación en dos pasos a ${user.username}?`,
+            text: "Podrá entrar solo con su contraseña. Hazlo únicamente si ha perdido el móvil y sabes que es quien dice ser.",
+            showCancelButton: true,
+            confirmButtonText: "Quitar",
+            cancelButtonText: "Cancelar",
+            icon: "warning",
+        }).then((result) => {
+            if (!result.isConfirmed) return;
+
+            fetch(route("usuario_quitar_dos_pasos", { id: user.id }), {
+                method: "POST",
+                headers: {
+                    Accept: "application/json",
+                    "X-Requested-With": "XMLHttpRequest",
+                    "X-CSRF-TOKEN":
+                        document.head.querySelector("#meta_token").content,
+                },
+            })
+                .then((res) => {
+                    if (!res.ok) throw new Error("No autorizado");
+                    getUsers();
+                    mensajeOK("Verificación desactivada");
+                })
+                .catch(() => mensajeError("Hubo un error"));
+        });
+    };
+
     const deleteUser = (id) => {
         withReactContent(Swal)
             .fire({
@@ -139,6 +168,7 @@ export const useAdminUsuarios = () => {
     return {
         deleteUser,
         swapAdmin,
+        quitarDosPasos,
         usuarios,
         getFrecuenciasUsuario,
     };

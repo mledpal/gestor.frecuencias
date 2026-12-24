@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -48,15 +49,18 @@ class LoginRequest extends FormRequest
 
 
     /**
-     * Attempt to authenticate the request's credentials.
+     * Comprueba las credenciales sin iniciar la sesión: con la verificación
+     * en dos pasos activa todavía falta el código.
      *
      * @throws \Illuminate\Validation\ValidationException
      */
-    public function authenticate(): void
+    public function validarCredenciales(): User
     {
         $this->ensureIsNotRateLimited();
 
-        if (!Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        $credenciales = $this->only('email', 'password');
+
+        if (! Auth::validate($credenciales)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -65,6 +69,11 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        $usuario = Auth::getLastAttempted();
+        Auth::getProvider()->rehashPasswordIfRequired($usuario, $credenciales);
+
+        return $usuario;
     }
 
     /**

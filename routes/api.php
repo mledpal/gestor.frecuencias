@@ -40,6 +40,9 @@ Route::prefix('v1')->middleware(ForzarRespuestaJson::class)->name('api.')->group
             Route::post('auth/logout', 'logout')->name('logout');
             Route::get('me', 'me')->name('me');
         });
+    });
+
+    Route::middleware(['auth:sanctum', 'dos_pasos'])->group(function () {
 
         Route::get('selects', [CatalogoController::class, 'selects'])->name('selects');
 

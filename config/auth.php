@@ -39,6 +39,8 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            // Duración de "Recordarme", en minutos: 7 días.
+            'remember' => 10080,
         ],
     ],
 

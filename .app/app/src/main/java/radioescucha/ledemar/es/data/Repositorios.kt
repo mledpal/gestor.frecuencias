@@ -36,8 +36,8 @@ import radioescucha.ledemar.es.core.network.llamar
  */
 class AuthRepositorio(private val api: ApiService, private val sesion: Sesion, private val json: Json) {
 
-    suspend fun login(email: String, password: String) =
-        llamar(json) { api.login(LoginPeticion(email.trim(), password)) }
+    suspend fun login(email: String, password: String, codigo: String? = null) =
+        llamar(json) { api.login(LoginPeticion(email.trim(), password, codigo?.trim())) }
             .alOk { sesion.iniciar(it.token, it.user) }
 
     suspend fun registro(peticion: RegistroPeticion) =
