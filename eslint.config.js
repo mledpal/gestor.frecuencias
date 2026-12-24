@@ -12,7 +12,6 @@ export default [
             "storage/",
             "bootstrap/",
             ".app/",
-            ".vercel/",
         ],
     },
     js.configs.recommended,

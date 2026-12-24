@@ -15,7 +15,7 @@ return new class extends Migration
             $table->timestamp('dos_pasos_activado_en')->nullable();
             // Último intervalo TOTP aceptado: impide reutilizar un código.
             $table->unsignedBigInteger('dos_pasos_ultimo_paso')->default(0);
-            // Los fallos se cuentan aquí y no en caché: en Vercel es "array".
+            // Los fallos se cuentan aquí y no en caché, para que vaciarla no los reinicie.
             $table->unsignedTinyInteger('dos_pasos_fallos')->default(0);
             $table->timestamp('dos_pasos_bloqueado_hasta')->nullable();
         });
