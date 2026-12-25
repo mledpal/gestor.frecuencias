@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\Tema;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProfileImageRequest;
 use App\Http\Resources\UserResource;
@@ -56,6 +57,21 @@ class PerfilController extends Controller
 
         $usuario = $request->user();
         $usuario->update(['localizacion_id' => $localizacion->id]);
+
+        return $this->perfil($usuario);
+    }
+
+    /**
+     * Guarda el tema visual, común a la web y a la app.
+     */
+    public function tema(Request $request)
+    {
+        $datos = $request->validate([
+            'tema' => ['required', Rule::enum(Tema::class)],
+        ]);
+
+        $usuario = $request->user();
+        $usuario->forceFill($datos)->save();
 
         return $this->perfil($usuario);
     }

@@ -77,6 +77,7 @@ Route::prefix('v1')->middleware(ForzarRespuestaJson::class)->name('api.')->group
         Route::controller(PerfilController::class)->prefix('perfil')->name('perfil.')->group(function () {
             Route::patch('/', 'update')->name('update');
             Route::put('localizacion', 'localizacion')->name('localizacion');
+            Route::put('tema', 'tema')->name('tema');
             Route::put('password', 'password')->name('password');
             Route::post('foto', 'foto')->name('foto');
             Route::delete('/', 'destroy')->name('destroy');

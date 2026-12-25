@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\Tema;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -39,6 +40,8 @@ class UserResource extends JsonResource
                 'nombre' => $this->nombre,
                 'apellidos' => $this->apellidos,
                 'email' => $this->email,
+                // Recién creado, el modelo aún no tiene el valor por defecto de la BD.
+                'tema' => $this->tema ?? Tema::porDefecto()->value,
                 'ip' => $this->ip,
                 'ultima_conexion' => $this->ultima_conexion,
                 'localizacion' => new LocalizacionResource($this->whenLoaded('localizacion')),
