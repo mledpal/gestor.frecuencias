@@ -1,6 +1,7 @@
 package radioescucha.ledemar.es.core.util
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 
 /**
  * Paleta Tailwind usada por los tipos de contacto (`tipo_contacto.color`,
@@ -45,3 +46,13 @@ object ColoresTailwind {
 
     fun esValido(valor: String): Boolean = aColor(valor) != porDefecto
 }
+
+/** Rebaja el color del tipo, que viene de la BD, como `.tinte-tipo` en la web. */
+fun Color.tinteTipo(saturacion: Float = 0.55f): Color {
+    val gris = 0.213f * red + 0.715f * green + 0.072f * blue
+    fun canal(c: Float) = (gris + (c - gris) * saturacion).coerceIn(0f, 1f)
+    return Color(canal(red), canal(green), canal(blue), alpha)
+}
+
+/** Lo aclara para que se distinga sobre el fondo oscuro del display. */
+fun Color.sobreLcd(): Color = lerp(Color.White, this, 0.65f)

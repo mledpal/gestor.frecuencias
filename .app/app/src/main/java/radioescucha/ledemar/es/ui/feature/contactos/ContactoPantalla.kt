@@ -7,14 +7,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Save
@@ -26,11 +24,9 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,7 +38,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -57,15 +53,21 @@ import kotlinx.coroutines.launch
 import radioescucha.ledemar.es.core.network.Contacto
 import radioescucha.ledemar.es.core.network.Resultado
 import radioescucha.ledemar.es.core.network.Selects
+import radioescucha.ledemar.es.core.util.ColoresTailwind
+import radioescucha.ledemar.es.core.util.tinteTipo
 import radioescucha.ledemar.es.data.ContactosRepositorio
 import radioescucha.ledemar.es.ui.appViewModel
 import radioescucha.ledemar.es.ui.components.Avatar
+import radioescucha.ledemar.es.ui.components.BarraInferior
+import radioescucha.ledemar.es.ui.components.BarraSuperior
 import radioescucha.ledemar.es.ui.components.BotonPrincipal
 import radioescucha.ledemar.es.ui.components.Cargando
 import radioescucha.ledemar.es.ui.components.DialogoConfirmar
 import radioescucha.ledemar.es.ui.components.EstadoVacio
+import radioescucha.ledemar.es.ui.components.GlifosContacto
 import radioescucha.ledemar.es.ui.components.PantallaLcd
 import radioescucha.ledemar.es.ui.feature.comentarios.ComentariosSeccion
+import radioescucha.ledemar.es.ui.theme.escaner
 
 data class ContactoEstado(
     val cargando: Boolean = true,
@@ -235,35 +237,24 @@ fun ContactoPantalla(
     val contacto = estado.contacto
     val propio = vm.esPropio
     val editable = propio
-    val color = colorTipo(contacto?.tipo?.color ?: estado.selects?.tiposContacto?.firstOrNull { it.id == estado.formulario.tipoId }?.color)
+    // Al cambiar el tipo en el formulario, la franja se actualiza al momento.
+    val tipo = estado.selects?.tiposContacto?.firstOrNull { it.id == estado.formulario.tipoId } ?: contacto?.tipo
     val puedeBorrar = contacto != null && (propio || usuario?.isAdmin == true)
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(if (vm.esNuevo) "Nuevo contacto" else if (propio) "Editar contacto" else "Contacto") },
-                navigationIcon = { IconButton(onClick = { alVolver(null) }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver") } },
-                actions = {
-                    if (puedeBorrar) IconButton(onClick = { confirmarBorrado = true }) { Icon(Icons.Filled.Delete, "Eliminar") }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-            )
+            BarraSuperior(if (vm.esNuevo) "Nuevo contacto" else if (propio) "Editar contacto" else "Contacto", alVolver = { alVolver(null) }) {
+                if (puedeBorrar) IconButton(onClick = { confirmarBorrado = true }) { Icon(Icons.Filled.Delete, "Eliminar", tint = MaterialTheme.escaner.error) }
+            }
         },
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             if (!estado.cargando && (contacto != null || vm.esNuevo) && pestana == 0) {
-                Surface(tonalElevation = 3.dp) {
-                    Box(
-                        Modifier
-                            .navigationBarsPadding()
-                            .imePadding()
-                            .padding(16.dp),
-                    ) {
-                        if (propio) {
-                            BotonPrincipal(if (vm.esNuevo) "Crear contacto" else "Guardar cambios", estado.guardando, vm::guardar, icono = Icons.Filled.Save)
-                        } else {
-                            BotonPrincipal("Agregar a mis contactos", estado.guardando, vm::guardar, icono = Icons.Filled.AddCircle)
-                        }
+                BarraInferior {
+                    if (propio) {
+                        BotonPrincipal(if (vm.esNuevo) "Crear contacto" else "Guardar cambios", estado.guardando, vm::guardar, icono = Icons.Filled.Save)
+                    } else {
+                        BotonPrincipal("Agregar a mis contactos", estado.guardando, vm::guardar, icono = Icons.Filled.AddCircle)
                     }
                 }
             }
@@ -277,19 +268,22 @@ fun ContactoPantalla(
                     .padding(padding)
                     .fillMaxSize(),
             ) {
-                // Cabecera con el color del tipo, como el degradado de EditarContacto.jsx
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(color.copy(alpha = 0.35f), Color.Transparent)))
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                ) {
+                Box(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                     Column {
                         PantallaLcd(
                             frecuencia = estado.formulario.frecuencia.ifBlank { null },
-                            etiqueta = (contacto?.modo?.nombre ?: "VFO").uppercase(),
+                            etiqueta = contacto?.modo?.nombre,
                             subtitulo = estado.formulario.nombre.ifBlank { "Sin nombre" },
-                            modifier = Modifier.fillMaxWidth(),
+                            glifos = contacto?.let { { GlifosContacto(it, enLcd = true) } },
+                        )
+                        // Franja con el color del tipo de contacto.
+                        Box(
+                            Modifier
+                                .padding(top = 6.dp)
+                                .fillMaxWidth()
+                                .height(4.dp)
+                                .clip(MaterialTheme.shapes.extraSmall)
+                                .background(ColoresTailwind.aColor(tipo?.color).tinteTipo()),
                         )
                         contacto?.usuario?.takeIf { !propio }?.let { dueno ->
                             Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -299,7 +293,7 @@ fun ContactoPantalla(
                                     Text("Registrado por", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text(dueno.username, style = MaterialTheme.typography.titleSmall)
                                 }
-                                androidx.compose.material3.TextButton(onClick = { alAbrirChat(dueno.id, dueno.username) }) { Text("Enviar mensaje") }
+                                TextButton(onClick = { alAbrirChat(dueno.id, dueno.username) }) { Text("Enviar mensaje") }
                             }
                         }
                     }

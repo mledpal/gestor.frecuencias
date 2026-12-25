@@ -99,6 +99,9 @@ interface ApiService {
     @PUT("api/v1/perfil/localizacion")
     suspend fun actualizarLocalizacion(@Body peticion: Localizacion): Usuario
 
+    @PUT("api/v1/perfil/tema")
+    suspend fun guardarTema(@Body peticion: TemaPeticion): Usuario
+
     @PUT("api/v1/perfil/password")
     suspend fun cambiarPassword(@Body peticion: PasswordPeticion)
 

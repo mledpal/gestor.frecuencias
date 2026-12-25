@@ -10,38 +10,30 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Notes
+import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.SettingsInputAntenna
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -51,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -58,21 +51,23 @@ import androidx.core.content.ContextCompat
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
-import radioescucha.ledemar.es.core.network.OpcionCatalogo
-import radioescucha.ledemar.es.core.network.Selects
-import radioescucha.ledemar.es.core.util.ColoresTailwind
-import radioescucha.ledemar.es.core.util.Formatos
-import radioescucha.ledemar.es.ui.components.Calidad
-import radioescucha.ledemar.es.ui.components.Campo
-import radioescucha.ledemar.es.ui.components.SeccionPlegable
-import radioescucha.ledemar.es.ui.components.SelectorCatalogo
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
 import kotlin.coroutines.resume
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import radioescucha.ledemar.es.core.network.OpcionCatalogo
+import radioescucha.ledemar.es.core.network.Selects
+import radioescucha.ledemar.es.core.util.Formatos
+import radioescucha.ledemar.es.ui.components.BotonSecundario
+import radioescucha.ledemar.es.ui.components.Calidad
+import radioescucha.ledemar.es.ui.components.Campo
+import radioescucha.ledemar.es.ui.components.Ficha
+import radioescucha.ledemar.es.ui.components.SeccionPlegable
+import radioescucha.ledemar.es.ui.components.Segmentos
+import radioescucha.ledemar.es.ui.components.SelectorCatalogo
 
 /**
  * Formulario de contacto (campos de handleContacts.js / ValidarContacto).
@@ -123,37 +118,22 @@ fun FormularioContactoUi(
                 modifier = Modifier.weight(1f),
                 error = errores["fecha"],
                 habilitado = editable,
-                accion = { if (editable) IconButton(onClick = { elegirFecha = true }) { Icon(Icons.Filled.CalendarMonth, "Elegir fecha") } },
+                alPulsar = { elegirFecha = true },
             )
             Campo(
-                f.hora, { alCambiar(f.copy(hora = it)) }, "Hora",
+                f.hora, {}, "Hora",
                 icono = Icons.Filled.Schedule,
                 modifier = Modifier.weight(1f),
                 error = errores["hora"],
                 habilitado = editable,
-                accion = { if (editable) IconButton(onClick = { elegirHora = true }) { Icon(Icons.Filled.Schedule, "Elegir hora") } },
+                alPulsar = { elegirHora = true },
             )
         }
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = f.favorito, enabled = editable,
-                onClick = { alCambiar(f.copy(favorito = !f.favorito)) },
-                label = { Text("Favorito") },
-                leadingIcon = { Icon(Icons.Filled.Star, null) },
-            )
-            FilterChip(
-                selected = f.comprobado, enabled = editable,
-                onClick = { alCambiar(f.copy(comprobado = !f.comprobado)) },
-                label = { Text("Comprobado") },
-                leadingIcon = { Icon(Icons.Filled.CheckCircle, null) },
-            )
-            FilterChip(
-                selected = f.privado, enabled = editable,
-                onClick = { alCambiar(f.copy(privado = !f.privado)) },
-                label = { Text("Privado") },
-                leadingIcon = { Icon(Icons.Filled.Lock, null) },
-            )
+            Ficha("Favorito", f.favorito, { alCambiar(f.copy(favorito = !f.favorito)) }, icono = Icons.Filled.Star, habilitada = editable)
+            Ficha("Comprobado", f.comprobado, { alCambiar(f.copy(comprobado = !f.comprobado)) }, icono = Icons.Filled.CheckCircle, habilitada = editable)
+            Ficha("Privado", f.privado, { alCambiar(f.copy(privado = !f.privado)) }, icono = Icons.Filled.Lock, habilitada = editable)
         }
 
         Column {
@@ -198,16 +178,12 @@ fun FormularioContactoUi(
         ) {
             Text("Dirección del offset", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             val direcciones = selects?.direcciones ?: listOf("=", "+", "-")
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                direcciones.forEachIndexed { i, d ->
-                    SegmentedButton(
-                        selected = f.direccion == d,
-                        onClick = { if (editable) alCambiar(f.copy(direccion = if (f.direccion == d) "" else d)) },
-                        shape = SegmentedButtonDefaults.itemShape(i, direcciones.size),
-                        enabled = editable,
-                    ) { Text(d) }
-                }
-            }
+            Segmentos(
+                direcciones.map { it to it },
+                f.direccion,
+                { alCambiar(f.copy(direccion = if (f.direccion == it) "" else it)) },
+                habilitado = editable,
+            )
             errores["direccion"]?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             Campo(f.offset, { alCambiar(f.copy(offset = it)) }, "Offset", teclado = KeyboardType.Decimal, sufijo = { Text("MHz") }, habilitado = editable)
         }
@@ -300,20 +276,14 @@ fun BotonMiUbicacion(alObtener: (String) -> Unit) {
         if (concedidos.values.any { it }) obtener()
     }
 
-    OutlinedButton(
-        onClick = {
+    BotonSecundario(
+        texto = if (buscando) "Obteniendo ubicación…" else "Usar mi ubicación actual",
+        icono = Icons.Filled.MyLocation,
+        alPulsar = {
             val concedido = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
                 ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
             if (concedido) obtener() else permiso.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
         },
-        enabled = !buscando,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Icon(Icons.Filled.MyLocation, null)
-        Spacer(Modifier.width(8.dp))
-        Text(if (buscando) "Obteniendo ubicación…" else "Usar mi ubicación actual")
-    }
+        habilitado = !buscando,
+    )
 }
-
-/** Color del tipo del contacto para la cabecera. */
-fun colorTipo(color: String?) = ColoresTailwind.aColor(color)

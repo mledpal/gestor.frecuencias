@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,8 +19,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,6 +52,8 @@ import radioescucha.ledemar.es.ui.components.Avatar
 import radioescucha.ledemar.es.ui.components.Cargando
 import radioescucha.ledemar.es.ui.components.DialogoConfirmar
 import radioescucha.ledemar.es.ui.components.EstadoVacio
+import radioescucha.ledemar.es.ui.components.Panel
+import radioescucha.ledemar.es.ui.components.coloresCampo
 import radioescucha.ledemar.es.ui.contenedor
 
 data class ComentariosEstado(
@@ -153,10 +155,11 @@ fun ComentariosSeccion(frecuenciaId: Int, localizacionId: Int?, modifier: Modifi
                 placeholder = { Text("Escribe un comentario…") },
                 modifier = Modifier.weight(1f),
                 maxLines = 4,
-                shape = MaterialTheme.shapes.large,
+                shape = MaterialTheme.shapes.medium,
+                colors = coloresCampo(),
             )
             Spacer(Modifier.width(8.dp))
-            FilledIconButton(onClick = { vm.enviar(texto) { texto = "" } }, enabled = texto.isNotBlank() && !estado.enviando) {
+            FilledIconButton(shape = MaterialTheme.shapes.medium, modifier = Modifier.size(48.dp), onClick = { vm.enviar(texto) { texto = "" } }, enabled = texto.isNotBlank() && !estado.enviando) {
                 Icon(Icons.AutoMirrored.Filled.Send, "Enviar")
             }
         }
@@ -187,7 +190,7 @@ fun ComentariosSeccion(frecuenciaId: Int, localizacionId: Int?, modifier: Modifi
         AlertDialog(
             onDismissRequest = { editando = null },
             title = { Text("Editar comentario") },
-            text = { OutlinedTextField(nuevo, { nuevo = it }, minLines = 3, modifier = Modifier.fillMaxWidth()) },
+            text = { OutlinedTextField(nuevo, { nuevo = it }, minLines = 3, colors = coloresCampo(), modifier = Modifier.fillMaxWidth()) },
             confirmButton = {
                 TextButton(onClick = {
                     vm.editar(c.id, nuevo)
@@ -213,7 +216,7 @@ fun ComentariosSeccion(frecuenciaId: Int, localizacionId: Int?, modifier: Modifi
 
 @Composable
 private fun TarjetaComentario(c: Comentario, gestionable: Boolean, alEditar: () -> Unit, alBorrar: () -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Panel {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Avatar(c.user?.photo, tamano = 36.dp, admin = c.user?.isAdmin == true)
@@ -227,8 +230,8 @@ private fun TarjetaComentario(c: Comentario, gestionable: Boolean, alEditar: () 
                     IconButton(onClick = alBorrar) { Icon(Icons.Filled.Delete, "Eliminar") }
                 }
             }
-            Spacer(Modifier.padding(top = 8.dp))
-            Text(c.comentario, style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(8.dp))
+            Text(c.comentario, style = MaterialTheme.typography.bodyLarge)
         }
     }
 }

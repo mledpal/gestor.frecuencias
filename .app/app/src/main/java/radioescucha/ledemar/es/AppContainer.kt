@@ -10,6 +10,7 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import radioescucha.ledemar.es.core.datastore.Sesion
 import radioescucha.ledemar.es.core.network.ApiService
+import radioescucha.ledemar.es.core.network.comoPost
 import radioescucha.ledemar.es.core.realtime.TiempoReal
 import radioescucha.ledemar.es.data.AdminRepositorio
 import radioescucha.ledemar.es.data.AuthRepositorio
@@ -49,6 +50,7 @@ class AppContainer(context: Context) {
                 .header("Accept", "application/json")
                 .apply { sesion.token?.let { header("Authorization", "Bearer $it") } }
                 .build()
+                .comoPost()
             val respuesta = cadena.proceed(peticion)
             // Token revocado o caducado: se cierra la sesión y la app vuelve al login.
             if (respuesta.code == 401 && sesion.token != null && !peticion.url.encodedPath.contains("auth/login")) {

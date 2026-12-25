@@ -1,8 +1,11 @@
 package radioescucha.ledemar.es.ui.feature.auth
 
+import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
@@ -24,14 +28,13 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.SettingsInputAntenna
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,10 +42,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -50,6 +57,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import radioescucha.ledemar.es.core.datastore.Tema
 import radioescucha.ledemar.es.core.network.RegistroPeticion
 import radioescucha.ledemar.es.core.network.Resultado
 import radioescucha.ledemar.es.data.AuthRepositorio
@@ -57,6 +65,8 @@ import radioescucha.ledemar.es.ui.appViewModel
 import radioescucha.ledemar.es.ui.components.BotonPrincipal
 import radioescucha.ledemar.es.ui.components.Campo
 import radioescucha.ledemar.es.ui.components.Marca
+import radioescucha.ledemar.es.ui.components.lcd
+import radioescucha.ledemar.es.ui.theme.escaner
 
 data class AuthEstado(
     val cargando: Boolean = false,
@@ -118,37 +128,82 @@ class AuthViewModel(private val repo: AuthRepositorio) : ViewModel() {
     }
 }
 
-/** Fondo común de las pantallas de acceso. */
+/**
+ * Marco de las pantallas de acceso. El formulario es siempre el mismo y cada
+ * tema cambia lo que lo rodea: la emisora en grafito, un dial en aluminio y
+ * una antena en acero (Acceso.jsx).
+ */
 @Composable
 private fun FondoAuth(contenido: @Composable ColumnScope.() -> Unit) {
+    val e = MaterialTheme.escaner
+    val centro = Modifier.widthIn(max = 480.dp).fillMaxWidth()
+    val campos: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { contenido() }
+    }
     Column(
         Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f), MaterialTheme.colorScheme.background),
-                ),
-            )
-            .safeDrawingPadding()
+            .background(e.chasisBajo)
+            .then(if (e.tema == Tema.ACERO) Modifier.navigationBarsPadding() else Modifier.safeDrawingPadding())
             .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
+            .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = if (e.tema == Tema.ACERO) Arrangement.Top else Arrangement.Center,
     ) {
-        Spacer(Modifier.height(24.dp))
-        Marca()
-        Spacer(Modifier.height(28.dp))
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = 480.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            shape = MaterialTheme.shapes.large,
-        ) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { contenido() }
+        when (e.tema) {
+            Tema.GRAFITO -> {
+                Marca(Modifier.padding(vertical = 20.dp))
+                Equipo(centro, listOf(Color(0xFF34393F), Color(0xFF24282C))) {
+                    Box(Modifier.lcd().padding(horizontal = 16.dp, vertical = 20.dp)) { campos() }
+                    TeclasEmisora()
+                }
+            }
+            Tema.ALUMINIO -> {
+                Marca(Modifier.padding(vertical = 20.dp))
+                Equipo(centro, listOf(Color(0xFFE9EBED), Color(0xFFD8DBDE))) {
+                    Dial()
+                    Box(Modifier.padding(8.dp)) { campos() }
+                }
+            }
+            Tema.ACERO -> {
+                IconosDeEstadoClaros()
+                Antena(Modifier.height(230.dp))
+                Column(centro.padding(horizontal = 24.dp, vertical = 20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Marca()
+                    campos()
+                }
+            }
         }
     }
+}
+
+/** La antena es oscura y llega hasta la barra de estado. */
+@Composable
+private fun IconosDeEstadoClaros() {
+    val vista = LocalView.current
+    DisposableEffect(vista) {
+        val barras = WindowCompat.getInsetsController((vista.context as Activity).window, vista)
+        val antes = barras.isAppearanceLightStatusBars
+        barras.isAppearanceLightStatusBars = false
+        onDispose { barras.isAppearanceLightStatusBars = antes }
+    }
+}
+
+/** Frontal del equipo que contiene el formulario. */
+@Composable
+private fun Equipo(modifier: Modifier, colores: List<Color>, contenido: @Composable ColumnScope.() -> Unit) {
+    val forma = MaterialTheme.shapes.extraLarge
+    Column(
+        Modifier
+            .padding(horizontal = 16.dp)
+            .then(modifier)
+            .clip(forma)
+            .background(Brush.verticalGradient(colores))
+            .border(1.dp, MaterialTheme.escaner.borde, forma)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = contenido,
+    )
 }
 
 @Composable

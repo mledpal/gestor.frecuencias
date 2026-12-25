@@ -1,19 +1,32 @@
 package radioescucha.ledemar.es
 
 import androidx.compose.ui.graphics.Color
+import kotlinx.serialization.json.Json
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import radioescucha.ledemar.es.core.datastore.Tema
+import radioescucha.ledemar.es.core.network.CABECERA_METODO
 import radioescucha.ledemar.es.core.network.Contacto
 import radioescucha.ledemar.es.core.network.Localizacion
 import radioescucha.ledemar.es.core.network.OpcionCatalogo
 import radioescucha.ledemar.es.core.network.Repetidor
 import radioescucha.ledemar.es.core.network.TipoContacto
+import radioescucha.ledemar.es.core.network.comoPost
+import radioescucha.ledemar.es.core.util.BandaEspectro
+import radioescucha.ledemar.es.core.util.CampoOrden
 import radioescucha.ledemar.es.core.util.ColoresTailwind
+import radioescucha.ledemar.es.core.util.Espectro
+import radioescucha.ledemar.es.core.util.EstadoContacto
 import radioescucha.ledemar.es.core.util.Filtros
 import radioescucha.ledemar.es.core.util.Formatos
+import radioescucha.ledemar.es.core.util.Orden
+import radioescucha.ledemar.es.core.util.Rango
+import radioescucha.ledemar.es.core.util.puntosMapa
 import radioescucha.ledemar.es.ui.feature.contactos.FormularioContacto
 
 class FormatosTest {
@@ -68,35 +81,122 @@ class ColoresTailwindTest {
 
 class FiltrosTest {
 
-    private fun contacto(id: Int, favorito: Boolean = false, comprobado: Boolean = false, privado: Boolean = false, tipo: Int = 1) =
-        Contacto(id = id, userId = 1, nombre = "C$id", favorito = favorito, comprobado = comprobado, privado = privado, tipo = TipoContacto(tipo, "T$tipo"))
-
-    private val contactos = listOf(
-        contacto(1, favorito = true, comprobado = true),
-        contacto(2, privado = true, comprobado = true, tipo = 2),
-        contacto(3, tipo = 3),
+    private fun contacto(
+        id: Int, nombre: String = "C$id", frecuencia: String? = null, localidad: String? = null,
+        favorito: Boolean = false, comprobado: Boolean = false, privado: Boolean = false, tipo: Int = 1,
+    ) = Contacto(
+        id = id, userId = 1, nombre = nombre, frecuencia = frecuencia, favorito = favorito, comprobado = comprobado,
+        privado = privado, tipo = TipoContacto(tipo, "T$tipo"), localizacion = Localizacion(localidad = localidad),
     )
 
+    private val contactos = listOf(
+        contacto(1, "Repetidor Jaén", "145.600", "Jaén", favorito = true, comprobado = true),
+        contacto(2, "Canal 10", "446.006", "Linares", privado = true, comprobado = true, tipo = 2),
+        contacto(3, "Canal 2", "27.185", favorito = true, privado = true, tipo = 3),
+    )
+
+    private fun ids(f: Filtros, texto: String = "") = f.aplicar(contactos, texto).map { it.id }
+
     @Test
-    fun todos_activos_muestra_todo() {
-        assertEquals(3, Filtros.TODOS.aplicar(contactos).size)
+    fun sin_filtros_se_ven_todos() = assertEquals(listOf(1, 2, 3), ids(Filtros()))
+
+    @Test
+    fun los_grupos_se_combinan_y_dentro_de_un_grupo_se_suman() {
+        assertEquals(listOf(1, 3), ids(Filtros(setOf(EstadoContacto.FAVORITO))))
+        assertEquals(listOf(3), ids(Filtros(setOf(EstadoContacto.FAVORITO, EstadoContacto.PRIVADO))))
+        assertEquals(listOf(1, 2, 3), ids(Filtros(setOf(EstadoContacto.PUBLICO, EstadoContacto.PRIVADO))))
+        assertEquals(listOf(2), ids(Filtros(setOf(EstadoContacto.PRIVADO), setOf(1, 2))))
     }
 
     @Test
-    fun solo_favoritos_y_solo_privados() {
-        val tipos = listOf(1, 2, 3)
-        assertEquals(listOf(1), Filtros.soloFavoritos(tipos).aplicar(contactos).map { it.id })
-        assertEquals(listOf(2), Filtros.soloPrivados(tipos).aplicar(contactos).map { it.id })
-        assertTrue(Filtros.ninguno(tipos).aplicar(contactos).isEmpty())
+    fun busca_sin_acentos_con_coma_decimal_y_por_palabras() {
+        assertEquals(listOf(1), ids(Filtros(), "jaen"))
+        assertEquals(listOf(1), ids(Filtros(), "145,6"))
+        assertEquals(listOf(2), ids(Filtros(), "linares canal"))
+        assertTrue(ids(Filtros(), "linares 145").isEmpty())
     }
 
     @Test
-    fun los_filtros_se_combinan_con_or_como_en_la_web() {
-        val f = Filtros.ninguno(listOf(1, 2, 3)).copy(tiposOcultos = setOf(1, 2))
-        // Solo el tipo 3 activo: aparece el contacto 3.
-        assertEquals(listOf(3), f.aplicar(contactos).map { it.id })
-        // Añadiendo "comprobados" aparecen también 1 y 2.
-        assertEquals(listOf(1, 2, 3), f.copy(comprobado = true).aplicar(contactos).map { it.id })
+    fun ordena_y_deja_al_final_los_que_no_tienen_el_dato() {
+        fun orden(campo: CampoOrden, desc: Boolean = false) = Orden(campo, desc).aplicar(contactos).map { it.id }
+        assertEquals(listOf(3, 2, 1), orden(CampoOrden.NOMBRE))
+        assertEquals(listOf(3, 1, 2), orden(CampoOrden.FRECUENCIA))
+        assertEquals(listOf(1, 2, 3), orden(CampoOrden.LOCALIDAD))
+        assertEquals(listOf(2, 1, 3), orden(CampoOrden.LOCALIDAD, desc = true))
+    }
+
+    @Test
+    fun los_filtros_guardados_por_la_version_anterior_no_rompen() {
+        val json = Json { ignoreUnknownKeys = true }
+        assertEquals(Filtros(), json.decodeFromString<Filtros>("""{"favorito":false,"tiposOcultos":[1,2]}"""))
+    }
+}
+
+class EspectroTest {
+
+    private fun c(id: Int, mhz: String?) = Contacto(id = id, userId = 1, nombre = "C$id", frecuencia = mhz)
+
+    @Test
+    fun rango_y_bandas_salen_de_los_contactos() {
+        assertNull(Espectro.rangoDe(listOf(c(1, null))))
+        val r = Espectro.rangoDe(listOf(c(1, "100.000"), c(2, "200.000")))!!
+        assertEquals(96.0, r.desde, 1e-9)
+        assertEquals(204.0, r.hasta, 1e-9)
+        // 146 es el límite abierto de 2 m: cae en VHF.
+        assertEquals(listOf(BandaEspectro.VHF), Espectro.bandasConContactos(listOf(c(1, "146.000"))))
+    }
+
+    @Test
+    fun zoom_y_desplazamiento_no_se_salen_de_los_limites() {
+        val limites = Rango(100.0, 200.0)
+        assertEquals(Rango(125.0, 175.0), Espectro.zoom(limites, 0.5, 0.5, limites))
+        assertEquals(limites, Espectro.zoom(Rango(125.0, 175.0), 10.0, 0.5, limites))
+        assertEquals(Rango(150.0, 200.0), Espectro.encajar(Rango(180.0, 230.0), limites))
+    }
+
+    @Test
+    fun agrupa_las_senales_pegadas() {
+        val senales = Espectro.agrupar(listOf(c(1, "145.500"), c(2, "145.600"), c(3, "160.000"), c(4, "300.000")), Rango(100.0, 200.0), 1000f, 9f)
+        assertEquals(listOf(listOf(1, 2), listOf(3)), senales.map { s -> s.contactos.map { it.id } })
+        assertEquals(0.6, senales.last().posicion, 1e-9)
+    }
+
+    @Test
+    fun marcas_en_pasos_redondos() {
+        assertEquals(listOf("100", "120", "140", "160", "180", "200"), Espectro.marcas(Rango(100.0, 200.0), 500f, 90f).map { it.etiqueta })
+    }
+
+    @Test
+    fun junta_los_contactos_con_las_mismas_coordenadas() {
+        fun en(id: Int, gps: String?) = c(id, "145.500").copy(localizacion = Localizacion(gps = gps))
+        val puntos = puntosMapa(listOf(en(1, "38.0, -3.0"), en(2, "38.0,-3.0"), en(3, "40,-3"), en(4, null)))
+        assertEquals(listOf(2, 1), puntos.map { it.contactos.size })
+    }
+}
+
+class MetodoHttpTest {
+
+    private fun peticion(metodo: String) =
+        Request.Builder().url("https://ejemplo.test/").method(metodo, if (metodo == "GET") null else "{}".toRequestBody()).build().comoPost()
+
+    @Test
+    fun put_patch_y_delete_van_como_post_con_cabecera() {
+        listOf("PUT", "PATCH", "DELETE").forEach {
+            assertEquals("POST", peticion(it).method)
+            assertEquals(it, peticion(it).header(CABECERA_METODO))
+        }
+        assertNull(peticion("POST").header(CABECERA_METODO))
+        assertEquals("GET", peticion("GET").method)
+    }
+}
+
+class TemaTest {
+
+    @Test
+    fun reconoce_los_ids_de_la_web_y_descarta_los_antiguos() {
+        assertEquals(Tema.ACERO, Tema.deId("acero"))
+        assertNull(Tema.deId("OSCURO"))
+        assertNull(Tema.deId(null))
     }
 }
 

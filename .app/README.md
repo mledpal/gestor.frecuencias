@@ -34,11 +34,11 @@ app/src/main/java/radioescucha/ledemar/es/
   core/network           Modelos, ApiService (Retrofit), Resultado y manejo de errores
   core/datastore         Sesión (token Sanctum), tema y filtros en DataStore
   core/realtime          Pusher/Reverb con autorización Bearer (/api/broadcasting/auth)
-  core/util              Colores Tailwind, formatos (fechas, GPS, frecuencias), filtros
+  core/util              Colores Tailwind, formatos, filtros y orden, cálculos del espectro
   data/                  Repositorios por dominio
   navigation/            NavHost type-safe + barra inferior
-  ui/theme               Tema "escáner": chasis oscuro, LCD ámbar, fuentes DS-Digital y Ethnocentric
-  ui/components          LCD, LEDs, avatar, selectores de catálogo, secciones plegables...
+  ui/theme               Temas de la web (grafito, aluminio, acero): tokens de `Escaner` y tipografías
+  ui/components          LCD, glifos, teclas, paneles, campos, selectores de catálogo...
   ui/feature/            auth · contactos · comentarios · buscar · mensajes · perfil · admin · mapa
 ```
 
@@ -48,14 +48,24 @@ se crean con `appViewModel { ... }` a partir del `AppContainer`.
 ## Funcionalidades (paridad con la web)
 
 - Login (con verificación en dos pasos si la cuenta la tiene), registro y recuperación de contraseña.
-- Contactos: lista tipo banco de memorias, filtros (favoritos, comprobados, públicos,
-  privados, por tipo), crear/editar/eliminar con frecuencia, banda, modo, calidad,
+- Contactos: vistas de lista, mapa y espectro sobre el mismo resultado (búsqueda instantánea,
+  totales, filtros combinables y orden), crear/editar/eliminar con frecuencia, banda, modo, calidad,
   localización (mapa y "mi ubicación"), repetidor y codificación (CTCSS/DCS).
 - Búsqueda en tus contactos o en los públicos de la comunidad, y "Agregar a mis contactos".
 - Comentarios por frecuencia + localización, en tiempo real.
 - Mensajería privada con envío optimista y tiempo real; búsqueda de usuarios.
-- Perfil: datos, localización, foto (recorte 1:1 automático), contraseña, tema, borrar cuenta.
+- Perfil: datos, localización, foto (recorte 1:1 automático), contraseña, tema (compartido con la web), borrar cuenta.
 - Administración: usuarios (promover/degradar, eliminar, mapa de sus frecuencias),
   tipos de contacto (con paleta de color) y tipos de codificación.
 
-Las fuentes DS-Digital y Ethnocentric se copian de `public/`; revisa sus licencias antes de publicar en Google Play.
+## Aspecto
+
+Los colores y fuentes salen de `resources/css/temas.css`: si cambian allí, hay que cambiarlos
+en `ui/theme/Tema.kt`. En las pantallas se usan `MaterialTheme.escaner` o `MaterialTheme.colorScheme`,
+nunca colores fijos. El tema se guarda en la cuenta (`PUT /api/v1/perfil/tema`).
+
+Las peticiones PUT, PATCH y DELETE viajan como POST con `X-HTTP-Method-Override`
+(`core/network/MetodoHttp.kt`), porque el servidor de producción las rechaza.
+
+Saira, Barlow e IBM Plex son fuentes con licencia OFL. Ethnocentric (el nombre de la app) se copia
+de `public/`; revisa su licencia antes de publicar en Google Play.

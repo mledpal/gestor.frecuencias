@@ -20,6 +20,8 @@ data class Usuario(
     val ip: String? = null,
     @SerialName("ultima_conexion") val ultimaConexion: String? = null,
     val localizacion: Localizacion? = null,
+    /** Id del tema visual; null si el backend aún no lo envía. */
+    val tema: String? = null,
     @SerialName("frecuencias_localizadas_count") val frecuenciasLocalizadas: Int = 0,
     // Solo en la lista de conversaciones
     @SerialName("last_message") val ultimoMensaje: String? = null,
@@ -209,6 +211,9 @@ data class PasswordPeticion(
     val password: String,
     @SerialName("password_confirmation") val confirmacion: String,
 )
+
+@Serializable
+data class TemaPeticion(val tema: String)
 
 @Serializable
 data class PasswordSimple(val password: String)

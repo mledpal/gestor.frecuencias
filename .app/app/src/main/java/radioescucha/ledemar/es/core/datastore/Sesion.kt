@@ -16,8 +16,6 @@ import radioescucha.ledemar.es.core.network.Usuario
 
 private val Context.dataStore by preferencesDataStore(name = "radioescucha")
 
-enum class Tema { SISTEMA, CLARO, OSCURO }
-
 /**
  * Estado de la sesión y preferencias persistidas en DataStore. El token se
  * mantiene también en memoria para que el interceptor HTTP lo lea sin bloquear.
@@ -31,6 +29,7 @@ class Sesion(
     private val claveUsuario = stringPreferencesKey("usuario")
     private val claveTema = stringPreferencesKey("tema")
     private val claveFiltros = stringPreferencesKey("filtros")
+    private val claveOrden = stringPreferencesKey("orden")
 
     @Volatile
     var token: String? = null
@@ -43,15 +42,17 @@ class Sesion(
     private val _autenticado = MutableStateFlow<Boolean?>(null)
     val autenticado: StateFlow<Boolean?> = _autenticado.asStateFlow()
 
-    val tema = context.dataStore.data.map { prefs ->
-        prefs[claveTema]?.let { runCatching { Tema.valueOf(it) }.getOrNull() } ?: Tema.OSCURO
-    }
+    /** Tema de la cuenta. Se conserva al salir, para la pantalla de acceso. */
+    private val _tema = MutableStateFlow(Tema.POR_DEFECTO)
+    val tema: StateFlow<Tema> = _tema.asStateFlow()
 
     val filtros = context.dataStore.data.map { prefs -> prefs[claveFiltros] }
+    val orden = context.dataStore.data.map { prefs -> prefs[claveOrden] }
 
     init {
         scope.launch {
             val prefs = context.dataStore.data.first()
+            Tema.deId(prefs[claveTema])?.let { _tema.value = it }
             token = prefs[claveToken]
             _usuario.value = prefs[claveUsuario]?.let { runCatching { json.decodeFromString<Usuario>(it) }.getOrNull() }
             _autenticado.value = token != null
@@ -65,12 +66,14 @@ class Sesion(
             it[claveUsuario] = json.encodeToString(Usuario.serializer(), usuario)
         }
         _usuario.value = usuario
+        sincronizarTema(usuario)
         _autenticado.value = true
     }
 
     suspend fun actualizarUsuario(usuario: Usuario) {
         context.dataStore.edit { it[claveUsuario] = json.encodeToString(Usuario.serializer(), usuario) }
         _usuario.value = usuario
+        sincronizarTema(usuario)
     }
 
     /** Cierra la sesión local (también se llama al recibir un 401). */
@@ -86,8 +89,17 @@ class Sesion(
         }
     }
 
-    suspend fun guardarTema(tema: Tema) {
-        context.dataStore.edit { it[claveTema] = tema.name }
+    suspend fun aplicarTema(tema: Tema) {
+        _tema.value = tema
+        context.dataStore.edit { it[claveTema] = tema.id }
+    }
+
+    private suspend fun sincronizarTema(usuario: Usuario) {
+        Tema.deId(usuario.tema)?.takeIf { it != _tema.value }?.let { aplicarTema(it) }
+    }
+
+    suspend fun guardarOrden(valor: String) {
+        context.dataStore.edit { it[claveOrden] = valor }
     }
 
     suspend fun guardarFiltros(valor: String) {

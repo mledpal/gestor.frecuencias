@@ -24,7 +24,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AdminPanelSettings
@@ -37,10 +36,7 @@ import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.RemoveModerator
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -53,7 +49,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -66,6 +61,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -80,17 +76,22 @@ import radioescucha.ledemar.es.core.network.TipoCodificacion
 import radioescucha.ledemar.es.core.network.TipoContacto
 import radioescucha.ledemar.es.core.network.Usuario
 import radioescucha.ledemar.es.core.util.ColoresTailwind
+import radioescucha.ledemar.es.core.util.tinteTipo
 import radioescucha.ledemar.es.data.AdminRepositorio
 import radioescucha.ledemar.es.data.ContactosRepositorio
 import radioescucha.ledemar.es.ui.appViewModel
 import radioescucha.ledemar.es.ui.components.Avatar
+import radioescucha.ledemar.es.ui.components.BarraSuperior
+import radioescucha.ledemar.es.ui.components.BotonFlotante
 import radioescucha.ledemar.es.ui.components.Campo
 import radioescucha.ledemar.es.ui.components.Cargando
 import radioescucha.ledemar.es.ui.components.DialogoConfirmar
 import radioescucha.ledemar.es.ui.components.EstadoVacio
 import radioescucha.ledemar.es.ui.components.Etiqueta
+import radioescucha.ledemar.es.ui.components.Panel
+import radioescucha.ledemar.es.ui.components.tecla
 import radioescucha.ledemar.es.ui.contenedor
-import radioescucha.ledemar.es.ui.theme.Paleta
+import radioescucha.ledemar.es.ui.theme.escaner
 
 // ------------------------------------------------------------------
 // Portada del panel
@@ -99,7 +100,7 @@ import radioescucha.ledemar.es.ui.theme.Paleta
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminPantalla(alUsuarios: () -> Unit, alTiposContacto: () -> Unit, alTiposCodificacion: () -> Unit) {
-    Scaffold(topBar = { TopAppBar(title = { Text("Administración") }) }) { padding ->
+    Scaffold(topBar = { BarraSuperior("Administración") }) { padding ->
         Column(
             Modifier
                 .padding(padding)
@@ -116,21 +117,20 @@ fun AdminPantalla(alUsuarios: () -> Unit, alTiposContacto: () -> Unit, alTiposCo
 
 @Composable
 private fun TarjetaAdmin(icono: ImageVector, titulo: String, texto: String, alPulsar: () -> Unit) {
-    Card(onClick = alPulsar, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Panel(alPulsar = alPulsar) {
         ListItem(
             leadingContent = {
                 Box(
                     Modifier
                         .size(48.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(MaterialTheme.colorScheme.primaryContainer),
+                        .tecla(),
                     contentAlignment = Alignment.Center,
-                ) { Icon(icono, null, tint = MaterialTheme.colorScheme.onPrimaryContainer) }
+                ) { Icon(icono, null, tint = MaterialTheme.escaner.enlace) }
             },
             headlineContent = { Text(titulo, style = MaterialTheme.typography.titleMedium) },
             supportingContent = { Text(texto) },
             trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
-            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
     }
 }
@@ -202,15 +202,12 @@ fun AdminUsuariosPantalla(alVerMapa: (Int, String) -> Unit, alVolver: () -> Unit
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Usuarios") },
-                navigationIcon = { IconButton(onClick = alVolver) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver") } },
-            )
+            BarraSuperior("Usuarios", alVolver)
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(Modifier.padding(padding)) {
-            PrimaryTabRow(selectedTabIndex = pestana) {
+            PrimaryTabRow(selectedTabIndex = pestana, containerColor = MaterialTheme.escaner.chasisAlto) {
                 Tab(pestana == 0, { pestana = 0 }, text = { Text("Administradores (${admins.size})") })
                 Tab(pestana == 1, { pestana = 1 }, text = { Text("Usuarios (${normales.size})") })
             }
@@ -241,7 +238,7 @@ fun AdminUsuariosPantalla(alVerMapa: (Int, String) -> Unit, alVolver: () -> Unit
 
 @Composable
 private fun TarjetaUsuario(u: Usuario, alCambiarRol: () -> Unit, alEliminar: () -> Unit, alVerMapa: () -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Panel {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Avatar(u.photo, tamano = 52.dp, admin = u.isAdmin)
@@ -251,7 +248,7 @@ private fun TarjetaUsuario(u: Usuario, alCambiarRol: () -> Unit, alEliminar: () 
                         Text(u.username, style = MaterialTheme.typography.titleMedium)
                         if (u.isAdmin) {
                             Spacer(Modifier.width(6.dp))
-                            Etiqueta("Admin", Paleta.Ambar)
+                            Etiqueta("Admin")
                         }
                     }
                     Text(listOfNotNull(u.nombre, u.apellidos).joinToString(" "), style = MaterialTheme.typography.bodyMedium)
@@ -371,12 +368,9 @@ private fun <T> PantallaCatalogo(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(titulo) },
-                navigationIcon = { IconButton(onClick = alVolver) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver") } },
-            )
+            BarraSuperior(titulo, alVolver)
         },
-        floatingActionButton = { FloatingActionButton(onClick = alNuevo) { Icon(Icons.Filled.Add, "Añadir") } },
+        floatingActionButton = { BotonFlotante(Icons.Filled.Add, "Añadir", alNuevo) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         when {
@@ -394,7 +388,7 @@ private fun <T> PantallaCatalogo(
 
 @Composable
 private fun FilaCatalogo(titulo: String, inicio: @Composable () -> Unit, alEditar: () -> Unit, alEliminar: (() -> Unit)?) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Panel {
         ListItem(
             leadingContent = inicio,
             headlineContent = { Text(titulo) },
@@ -404,7 +398,7 @@ private fun FilaCatalogo(titulo: String, inicio: @Composable () -> Unit, alEdita
                     if (alEliminar != null) IconButton(onClick = alEliminar) { Icon(Icons.Filled.Delete, "Eliminar") }
                 }
             },
-            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
     }
 }
@@ -423,7 +417,7 @@ fun TiposContactoPantalla(alVolver: () -> Unit) {
     ) { tipo ->
         FilaCatalogo(
             tipo.nombre,
-            inicio = { Box(Modifier.size(28.dp).clip(CircleShape).background(ColoresTailwind.aColor(tipo.color))) },
+            inicio = { Box(Modifier.size(28.dp).clip(CircleShape).background(ColoresTailwind.aColor(tipo.color).tinteTipo())) },
             alEditar = { editando = tipo },
             // El tipo 1 es el tipo por defecto y no se puede borrar.
             alEliminar = if (tipo.id != 1) ({ eliminando = tipo }) else null,

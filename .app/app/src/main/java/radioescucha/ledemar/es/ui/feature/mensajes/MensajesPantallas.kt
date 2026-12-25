@@ -1,5 +1,6 @@
 package radioescucha.ledemar.es.ui.feature.mensajes
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,9 +9,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.Delete
@@ -28,7 +27,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -38,9 +37,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,12 +49,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import java.time.OffsetDateTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -73,13 +72,18 @@ import radioescucha.ledemar.es.core.util.Formatos
 import radioescucha.ledemar.es.data.SocialRepositorio
 import radioescucha.ledemar.es.ui.appViewModel
 import radioescucha.ledemar.es.ui.components.Avatar
+import radioescucha.ledemar.es.ui.components.BarraInferior
+import radioescucha.ledemar.es.ui.components.BarraSuperior
+import radioescucha.ledemar.es.ui.components.BotonFlotante
 import radioescucha.ledemar.es.ui.components.BotonPrincipal
 import radioescucha.ledemar.es.ui.components.Campo
 import radioescucha.ledemar.es.ui.components.Cargando
 import radioescucha.ledemar.es.ui.components.DialogoConfirmar
 import radioescucha.ledemar.es.ui.components.EstadoVacio
+import radioescucha.ledemar.es.ui.components.Panel
+import radioescucha.ledemar.es.ui.components.coloresCampo
 import radioescucha.ledemar.es.ui.contenedor
-import java.time.OffsetDateTime
+import radioescucha.ledemar.es.ui.theme.escaner
 
 // ------------------------------------------------------------------
 // Conversaciones
@@ -136,13 +140,10 @@ fun ConversacionesPantalla(alAbrirChat: (Int, String) -> Unit, alBuscarUsuarios:
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Mensajes") },
-                actions = { IconButton(onClick = alBuscarUsuarios) { Icon(Icons.Filled.Search, "Buscar usuarios") } },
-            )
+            BarraSuperior("Mensajes")
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = alBuscarUsuarios) { Icon(Icons.Filled.PersonSearch, "Nueva conversación") }
+            BotonFlotante(Icons.Filled.PersonSearch, "Nueva conversación", alBuscarUsuarios)
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
@@ -162,12 +163,10 @@ fun ConversacionesPantalla(alAbrirChat: (Int, String) -> Unit, alBuscarUsuarios:
                     accion = "Buscar usuarios",
                     alPulsar = alBuscarUsuarios,
                 )
-                else -> LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
+                else -> LazyColumn(contentPadding = PaddingValues(bottom = 96.dp), modifier = Modifier.fillMaxSize()) {
                     items(estado.conversaciones, key = { it.id }) { u ->
                         ListItem(
-                            modifier = Modifier
-                                .clickable { alAbrirChat(u.id, u.username) }
-                                .padding(horizontal = 8.dp),
+                            modifier = Modifier.clickable { alAbrirChat(u.id, u.username) },
                             leadingContent = { Avatar(u.photo, admin = u.isAdmin, tamano = 52.dp) },
                             headlineContent = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -182,10 +181,11 @@ fun ConversacionesPantalla(alAbrirChat: (Int, String) -> Unit, alBuscarUsuarios:
                                 }
                             },
                             trailingContent = {
-                                IconButton(onClick = { borrando = u }) { Icon(Icons.Filled.Delete, "Borrar conversación") }
+                                IconButton(onClick = { borrando = u }) { Icon(Icons.Filled.Delete, "Borrar conversación", tint = MaterialTheme.escaner.rotulo) }
                             },
-                            colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
+                            colors = ListItemDefaults.colors(containerColor = MaterialTheme.escaner.panel),
                         )
+                        HorizontalDivider(color = MaterialTheme.escaner.borde)
                     }
                 }
             }
@@ -285,9 +285,10 @@ fun ChatPantalla(usuarioId: Int, username: String, alVolver: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                navigationIcon = { IconButton(onClick = alVolver) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver") } },
-                title = {
+            BarraSuperior(
+                username,
+                alVolver,
+                contenidoTitulo = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Avatar(estado.otro?.photo, tamano = 36.dp, admin = estado.otro?.isAdmin == true)
                         Spacer(Modifier.width(10.dp))
@@ -303,24 +304,19 @@ fun ChatPantalla(usuarioId: Int, username: String, alVolver: () -> Unit) {
         },
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            Surface(tonalElevation = 3.dp) {
-                Row(
-                    Modifier
-                        .navigationBarsPadding()
-                        .imePadding()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+            BarraInferior {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         value = texto,
                         onValueChange = { if (it.length <= 2000) texto = it },
                         placeholder = { Text("Mensaje") },
                         modifier = Modifier.weight(1f),
                         maxLines = 5,
-                        shape = RoundedCornerShape(24.dp),
+                        shape = MaterialTheme.shapes.medium,
+                        colors = coloresCampo(),
                     )
                     Spacer(Modifier.width(8.dp))
-                    FilledIconButton(onClick = { vm.enviar(texto); texto = "" }, enabled = texto.isNotBlank()) {
+                    FilledIconButton(shape = MaterialTheme.shapes.medium, modifier = Modifier.size(48.dp), onClick = { vm.enviar(texto); texto = "" }, enabled = texto.isNotBlank()) {
                         Icon(Icons.AutoMirrored.Filled.Send, "Enviar")
                     }
                 }
@@ -350,13 +346,14 @@ private fun Burbuja(m: Mensaje, propio: Boolean, pendiente: Boolean) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (propio) Arrangement.End else Arrangement.Start) {
         Card(
             shape = RoundedCornerShape(
-                topStart = 18.dp, topEnd = 18.dp,
-                bottomStart = if (propio) 18.dp else 4.dp,
-                bottomEnd = if (propio) 4.dp else 18.dp,
+                topStart = 10.dp, topEnd = 10.dp,
+                bottomStart = if (propio) 10.dp else 2.dp,
+                bottomEnd = if (propio) 2.dp else 10.dp,
             ),
             colors = CardDefaults.cardColors(
-                containerColor = if (propio) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                containerColor = if (propio) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.escaner.panel,
             ),
+            border = BorderStroke(1.dp, MaterialTheme.escaner.borde),
             modifier = Modifier.widthIn(max = 300.dp),
         ) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
@@ -409,10 +406,7 @@ fun BuscarUsuariosPantalla(alAbrirChat: (Int, String) -> Unit, alVolver: () -> U
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Buscar usuarios") },
-                navigationIcon = { IconButton(onClick = alVolver) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver") } },
-            )
+            BarraSuperior("Buscar usuarios", alVolver)
         },
     ) { padding ->
         LazyColumn(
@@ -423,7 +417,7 @@ fun BuscarUsuariosPantalla(alAbrirChat: (Int, String) -> Unit, alVolver: () -> U
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Campo(usuario, { usuario = it }, "Usuario")
                     Campo(indicativo, { indicativo = it }, "Indicativo")
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -439,13 +433,13 @@ fun BuscarUsuariosPantalla(alAbrirChat: (Int, String) -> Unit, alVolver: () -> U
                     item { Text("No se han encontrado usuarios.", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp)) }
                 }
                 items(lista, key = { it.id }) { u ->
-                    Card(onClick = { alAbrirChat(u.id, u.username) }, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                    Panel(alPulsar = { alAbrirChat(u.id, u.username) }) {
                         ListItem(
                             leadingContent = { Avatar(u.photo, admin = u.isAdmin) },
                             headlineContent = { Text(u.username) },
                             supportingContent = { u.indicativo?.takeIf { it.isNotBlank() }?.let { Text(it) } },
                             trailingContent = { Icon(Icons.Filled.Chat, "Enviar mensaje") },
-                            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         )
                     }
                 }

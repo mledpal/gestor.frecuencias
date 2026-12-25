@@ -13,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import radioescucha.ledemar.es.core.datastore.Tema
 import radioescucha.ledemar.es.navigation.NavegacionAuth
 import radioescucha.ledemar.es.navigation.NavegacionPrincipal
 import radioescucha.ledemar.es.ui.theme.RadioescuchaTheme
@@ -28,7 +27,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            val tema by container.sesion.tema.collectAsStateWithLifecycle(Tema.OSCURO)
+            val tema by container.sesion.tema.collectAsStateWithLifecycle()
             val autenticado by container.sesion.autenticado.collectAsStateWithLifecycle()
 
             LaunchedEffect(autenticado) {

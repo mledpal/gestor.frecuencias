@@ -2,43 +2,110 @@ package radioescucha.ledemar.es.core.util
 
 import kotlinx.serialization.Serializable
 import radioescucha.ledemar.es.core.network.Contacto
+import radioescucha.ledemar.es.core.network.TipoContacto
+import java.text.Collator
+import java.text.Normalizer
+import java.util.Locale
+
+// Búsqueda, filtros y orden de los contactos. Mismas reglas que
+// resources/js/Helpers/filtrosContactos.js.
 
 /**
- * Filtros locales de la lista de contactos, equivalentes a
- * resources/js/hooks/useFilters.js: un contacto se muestra si cumple
- * CUALQUIERA de los filtros activos (OR). Los tipos se toman del catálogo en
- * vez de usar ids fijos; `tiposOcultos` guarda los desmarcados.
+ * Los estados van en grupos: dentro de un grupo se suman (públicos o
+ * privados) y entre grupos se combinan (favoritos y además privados).
  */
+enum class EstadoContacto(val grupo: Int, val etiqueta: String, val cumple: (Contacto) -> Boolean) {
+    FAVORITO(0, "Favoritos", { it.favorito }),
+    COMPROBADO(1, "Comprobados", { it.comprobado }),
+    SIN_COMPROBAR(1, "Sin comprobar", { !it.comprobado }),
+    PUBLICO(2, "Públicos", { !it.privado }),
+    PRIVADO(2, "Privados", { it.privado }),
+}
+
+/** Sin nada marcado se ven todos los contactos. */
 @Serializable
 data class Filtros(
-    val favorito: Boolean = true,
-    val comprobado: Boolean = true,
-    val noComprobado: Boolean = true,
-    val publico: Boolean = true,
-    val privado: Boolean = true,
-    val tiposOcultos: Set<Int> = emptySet(),
+    val estados: Set<EstadoContacto> = emptySet(),
+    val tipos: Set<Int> = emptySet(),
 ) {
-    fun tipoActivo(id: Int) = id !in tiposOcultos
+    val numero: Int get() = estados.size + tipos.size
 
-    val todosActivos: Boolean
-        get() = favorito && comprobado && noComprobado && publico && privado && tiposOcultos.isEmpty()
+    fun alternar(estado: EstadoContacto) = copy(estados = estados.alternar(estado))
 
-    fun aplicar(contactos: List<Contacto>): List<Contacto> = contactos.filter { c ->
-        (c.favorito && favorito) ||
-            (c.comprobado && comprobado) ||
-            (!c.comprobado && noComprobado) ||
-            (!c.privado && publico) ||
-            (c.privado && privado) ||
-            (c.tipo != null && tipoActivo(c.tipo.id))
+    fun alternarTipo(id: Int) = copy(tipos = tipos.alternar(id))
+
+    /** El texto se busca por palabras: todas deben aparecer en algún dato. */
+    fun aplicar(contactos: List<Contacto>, texto: String = ""): List<Contacto> {
+        val palabras = normalizarTexto(texto).split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val grupos = estados.groupBy { it.grupo }.values
+
+        return contactos.filter { c ->
+            grupos.all { grupo -> grupo.any { it.cumple(c) } } &&
+                (tipos.isEmpty() || c.tipo?.id in tipos) &&
+                coincide(c, palabras)
+        }
     }
 
-    companion object {
-        val TODOS = Filtros()
-
-        fun ninguno(tipos: Collection<Int>) = Filtros(false, false, false, false, false, tipos.toSet())
-
-        /** Atajos "Ver favoritos / privados / todos" de la pantalla vacía. */
-        fun soloFavoritos(tipos: Collection<Int>) = ninguno(tipos).copy(favorito = true)
-        fun soloPrivados(tipos: Collection<Int>) = ninguno(tipos).copy(privado = true)
+    private fun coincide(c: Contacto, palabras: List<String>): Boolean {
+        if (palabras.isEmpty()) return true
+        val datos = normalizarTexto(
+            listOfNotNull(c.frecuencia, c.nombre, c.localizacion?.localidad, c.localizacion?.provincia).joinToString(" "),
+        )
+        return palabras.all { it in datos }
     }
 }
+
+private fun <T> Set<T>.alternar(valor: T): Set<T> = if (valor in this) this - valor else this + valor
+
+private val diacriticos = Regex("\\p{Mn}+")
+private val comaDecimal = Regex("(\\d),(?=\\d)")
+
+/** Minúsculas, sin acentos y con punto decimal, para comparar textos. */
+fun normalizarTexto(texto: String): String =
+    Normalizer.normalize(texto, Normalizer.Form.NFD)
+        .replace(diacriticos, "")
+        .lowercase()
+        .replace(comaDecimal, "$1.")
+
+enum class CampoOrden(val etiqueta: String) {
+    NOMBRE("Nombre"),
+    FRECUENCIA("Frecuencia"),
+    FECHA("Fecha"),
+    LOCALIDAD("Localidad"),
+    TIPO("Tipo"),
+    MODO("Modo"),
+}
+
+@Serializable
+data class Orden(val campo: CampoOrden = CampoOrden.NOMBRE, val descendente: Boolean = false) {
+
+    /** Copia ordenada; los contactos sin el dato van siempre al final. */
+    fun aplicar(contactos: List<Contacto>): List<Contacto> =
+        if (campo == CampoOrden.FRECUENCIA) {
+            ordenar(contactos, naturalOrder()) { it.frecuencia?.toDoubleOrNull() }
+        } else {
+            val alfabetico = Collator.getInstance(Locale.forLanguageTag("es")).apply { strength = Collator.SECONDARY }
+            ordenar(contactos, { a: String, b: String -> alfabetico.compare(a, b) }) { c ->
+                when (campo) {
+                    CampoOrden.FECHA -> c.fecha?.let { "$it ${c.hora.orEmpty()}" }
+                    CampoOrden.LOCALIDAD -> c.localizacion?.localidad
+                    CampoOrden.TIPO -> c.tipo?.nombre
+                    CampoOrden.MODO -> c.modo?.nombre
+                    else -> c.nombre
+                }?.ifBlank { null }?.let(::cifrasAlineadas)
+            }
+        }
+
+    private fun <V : Any> ordenar(contactos: List<Contacto>, comparador: Comparator<V>, valor: (Contacto) -> V?): List<Contacto> {
+        val sentido = if (descendente) comparador.reversed() else comparador
+        val (con, sin) = contactos.map { it to valor(it) }.partition { it.second != null }
+        return con.sortedWith { a, b -> sentido.compare(a.second!!, b.second!!) }.map { it.first } + sin.map { it.first }
+    }
+}
+
+/** Rellena los números con ceros para que "Canal 2" vaya antes que "Canal 10". */
+private fun cifrasAlineadas(texto: String) = Regex("\\d+").replace(texto) { it.value.padStart(8, '0') }
+
+/** Tipos que aparecen en los contactos, sin repetir y por nombre. */
+fun tiposPresentes(contactos: List<Contacto>): List<TipoContacto> =
+    contactos.mapNotNull { it.tipo }.distinctBy { it.id }.sortedBy { normalizarTexto(it.nombre) }

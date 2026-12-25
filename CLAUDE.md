@@ -67,6 +67,7 @@ npx jest resources/js/tests/Helpers/getContactos.test.js
 
 - `routes/api.php` expone una API REST JSON con tokens Sanctum (`Authorization: Bearer`) para la app Android de `.app/` (Kotlin + Compose, ver su README). Controladores en `app/Http/Controllers/Api/V1`, recursos en `app/Http/Resources` (sin envoltorio `data`), admin tras `can:admin`.
 - La lógica de contactos y mensajes está en `ContactoService` / `MensajeService`, compartida por los controladores web e API: los cambios de reglas de negocio van ahí.
+- **Aspecto de la app**: usa los mismos temas que la web. Los tokens de `temas.css` están copiados en `.app/.../ui/theme/Tema.kt` y las reglas de `filtrosContactos.js` y `espectro.js` en `core/util`: si cambias unos, cambia los otros. El tema se sincroniza por `PUT /api/v1/perfil/tema`.
 - Canales privados para la app: `POST /api/broadcasting/auth` con `auth:sanctum`.
 - Tests en `tests/Feature/Api`.
 

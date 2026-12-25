@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,9 +20,12 @@ import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SettingsInputAntenna
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -43,6 +47,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import kotlin.reflect.KClass
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import radioescucha.ledemar.es.ui.contenedor
@@ -62,7 +67,7 @@ import radioescucha.ledemar.es.ui.feature.mensajes.BuscarUsuariosPantalla
 import radioescucha.ledemar.es.ui.feature.mensajes.ChatPantalla
 import radioescucha.ledemar.es.ui.feature.mensajes.ConversacionesPantalla
 import radioescucha.ledemar.es.ui.feature.perfil.PerfilPantalla
-import kotlin.reflect.KClass
+import radioescucha.ledemar.es.ui.theme.escaner
 
 // Rutas type-safe. Sustituyen al router manual por `vista` de Vistas.jsx.
 
@@ -154,15 +159,25 @@ fun NavegacionPrincipal() {
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             if (enPestana) {
-                NavigationBar {
-                    pestanas.forEach { p ->
-                        val seleccionada = actual?.destination?.hierarchy?.any { it.hasRoute(p.clase) } == true
-                        NavigationBarItem(
-                            selected = seleccionada,
-                            onClick = { irAPestana(p.ruta) },
-                            icon = { Icon(if (seleccionada) p.iconoActivo else p.icono, contentDescription = null) },
-                            label = { Text(p.texto) },
-                        )
+                Column {
+                    HorizontalDivider(color = MaterialTheme.escaner.borde)
+                    NavigationBar(containerColor = MaterialTheme.escaner.chasisAlto) {
+                        pestanas.forEach { p ->
+                            val seleccionada = actual?.destination?.hierarchy?.any { it.hasRoute(p.clase) } == true
+                            NavigationBarItem(
+                                selected = seleccionada,
+                                onClick = { irAPestana(p.ruta) },
+                                icon = { Icon(if (seleccionada) p.iconoActivo else p.icono, contentDescription = null) },
+                                label = { Text(p.texto, maxLines = 1) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.escaner.enlace,
+                                    selectedTextColor = MaterialTheme.escaner.enlace,
+                                    indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    unselectedIconColor = MaterialTheme.escaner.rotulo,
+                                    unselectedTextColor = MaterialTheme.escaner.rotulo,
+                                ),
+                            )
+                        }
                     }
                 }
             }

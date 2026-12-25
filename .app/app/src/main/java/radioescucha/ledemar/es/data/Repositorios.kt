@@ -9,6 +9,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import radioescucha.ledemar.es.core.datastore.Sesion
+import radioescucha.ledemar.es.core.datastore.Tema
 import radioescucha.ledemar.es.core.network.ApiService
 import radioescucha.ledemar.es.core.network.BusquedaPeticion
 import radioescucha.ledemar.es.core.network.BusquedaUsuariosPeticion
@@ -26,6 +27,7 @@ import radioescucha.ledemar.es.core.network.PerfilPeticion
 import radioescucha.ledemar.es.core.network.RegistroPeticion
 import radioescucha.ledemar.es.core.network.Resultado
 import radioescucha.ledemar.es.core.network.Selects
+import radioescucha.ledemar.es.core.network.TemaPeticion
 import radioescucha.ledemar.es.core.network.TipoContactoPeticion
 import radioescucha.ledemar.es.core.network.Usuario
 import radioescucha.ledemar.es.core.network.alOk
@@ -153,6 +155,18 @@ class PerfilRepositorio(private val api: ApiService, private val sesion: Sesion,
 
     suspend fun localizacion(localizacion: Localizacion) =
         llamar(json) { api.actualizarLocalizacion(localizacion) }.alOk { sesion.actualizarUsuario(it) }
+
+    /**
+     * Aplica el tema al momento y lo guarda en la cuenta, compartida con la
+     * web. Si el servidor falla, se vuelve al anterior.
+     */
+    suspend fun guardarTema(tema: Tema): Resultado<Usuario> {
+        val anterior = sesion.tema.value
+        sesion.aplicarTema(tema)
+        val r = llamar(json) { api.guardarTema(TemaPeticion(tema.id)) }.alOk { sesion.actualizarUsuario(it) }
+        if (r is Resultado.Error) sesion.aplicarTema(anterior)
+        return r
+    }
 
     suspend fun cambiarPassword(actual: String, nueva: String, confirmacion: String) =
         llamar(json) { api.cambiarPassword(PasswordPeticion(actual, nueva, confirmacion)) }
