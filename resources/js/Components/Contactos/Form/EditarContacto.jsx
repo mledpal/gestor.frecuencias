@@ -18,6 +18,7 @@ import { BotonesFormulario } from "@/Components/BotonesFormulario/BotonesFormula
 import { AppContext } from "@/Components/AppProvider";
 import { GPSSearch } from "@/Components/GPSMap/GPSSearch";
 import { Escuchas } from "@/Components/Escuchas/Escuchas";
+import { Posicion } from "@/Components/Contactos/Posicion";
 
 export const EditarContacto = ({
     setDatos,
@@ -190,6 +191,11 @@ export const EditarContacto = ({
                 ) : (
                     ""
                 )}
+
+                <Posicion
+                    gps={datos.localizacion?.gps}
+                    className={classZona}
+                />
 
                 <Escuchas
                     key={datos.id}

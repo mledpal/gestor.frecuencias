@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { CommonMenu, UserMenu } from ".";
 import { AdminMenu } from "./AdminMenu";
 import { MenuAyuda } from "./MenuAyuda";
+import { OpcionesMenu } from "./OpcionesMenu";
 import { AppContext } from "../AppProvider";
 import { useTeclaFisica } from "@/hooks/useTeclaFisica";
 
@@ -62,6 +63,7 @@ export const BurgerMenu = () => {
                         <hr className="my-2" />
                     )}
 
+                    <OpcionesMenu setVisible={setVisible} />
                     <MenuAyuda />
                 </ul>
             )}

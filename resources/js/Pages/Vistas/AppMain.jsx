@@ -1,11 +1,12 @@
 import { Head } from "@inertiajs/react";
 import { CabeceraLCD } from "@/Components/Radio/CabeceraLCD";
+import { DialogosApp } from "@/Components/Dialogo/DialogosApp";
 
 import { AppContext } from "@/Components/AppProvider";
 import { useContext, useEffect } from "react";
 import { Vistas } from "../Vistas";
 
-export const AppMain = ({ userDB, title, selects, busqueda }) => {
+export const AppMain = ({ userDB, title, selects, busqueda, novedades }) => {
     const {
         isSmallScreen,
         setSelects,
@@ -41,6 +42,8 @@ export const AppMain = ({ userDB, title, selects, busqueda }) => {
             <main className="flex-1 min-h-0 w-full flex flex-col overflow-y-auto bg-linear-to-b from-chasis to-chasisbajo">
                 <Vistas />
             </main>
+
+            <DialogosApp novedades={novedades} />
         </div>
     );
 };

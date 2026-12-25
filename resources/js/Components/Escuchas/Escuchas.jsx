@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Swal from "sweetalert2";
+import { Actividad } from "@/Components/Actividad/Actividad";
 import { Boton } from "@/Components/Boton/Boton";
 import { BotonIcono } from "@/Components/BotonIcono/BotonIcono";
 import { Dialogo } from "@/Components/Dialogo/Dialogo";
@@ -19,6 +20,7 @@ export const Escuchas = ({ contactoId, esDueno, className = "" }) => {
         error,
         reciente,
         ocupado,
+        version,
         oir,
         guardar,
         borrar,
@@ -49,11 +51,12 @@ export const Escuchas = ({ contactoId, esDueno, className = "" }) => {
 
             <div className="w-full p-4 flex flex-col gap-3 text-sm">
                 {esDueno && (
-                    <div className="flex flex-wrap items-center gap-2">
+                    // En la misma fila y, si no caben, uno por línea a todo el ancho.
+                    <div className="flex flex-wrap gap-2">
                         <Boton
                             onClick={oir}
                             disabled={ocupado}
-                            className="accion h-11 px-5"
+                            className="accion h-11 px-4 flex-auto"
                         >
                             <i
                                 className="fa-solid fa-ear-listen mr-2"
@@ -63,7 +66,7 @@ export const Escuchas = ({ contactoId, esDueno, className = "" }) => {
                         </Boton>
                         <Boton
                             onClick={() => setEdicion({})}
-                            className="tecla h-11 px-4 border border-escborde"
+                            className="tecla h-11 px-4 flex-auto border border-escborde"
                         >
                             Añadir otra fecha
                         </Boton>
@@ -177,6 +180,13 @@ export const Escuchas = ({ contactoId, esDueno, className = "" }) => {
                     >
                         Ver más antiguas
                     </button>
+                )}
+
+                {total > 0 && (
+                    <div className="mt-2 flex flex-col gap-2">
+                        <h4 className="font-semibold">Cuándo se oye</h4>
+                        <Actividad contactoId={contactoId} version={version} />
+                    </div>
                 )}
             </div>
 

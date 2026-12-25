@@ -19,6 +19,8 @@ export const useEscuchas = (contactoId) => {
     // Última escucha registrada con el botón, para deshacerla o completarla.
     const [reciente, setReciente] = useState(null);
     const [ocupado, setOcupado] = useState(false);
+    // Sube con cada cambio, para que se actualice el mapa de actividad.
+    const [version, setVersion] = useState(0);
     const enCurso = useRef(false);
     const montado = useRef(true);
 
@@ -79,6 +81,7 @@ export const useEscuchas = (contactoId) => {
 
         setContactos(actualizar);
         setBusqueda(actualizar);
+        if (montado.current) setVersion((v) => v + 1);
     };
 
     const oir = () =>
@@ -126,6 +129,7 @@ export const useEscuchas = (contactoId) => {
         error,
         reciente,
         ocupado,
+        version,
         oir,
         guardar,
         borrar,
