@@ -45,6 +45,7 @@ import radioescucha.ledemar.es.core.network.EscuchaPeticion
 import radioescucha.ledemar.es.core.util.Formatos
 import radioescucha.ledemar.es.core.util.permisosUbicacion
 import radioescucha.ledemar.es.core.util.tienePermisoUbicacion
+import radioescucha.ledemar.es.data.Pendiente
 import radioescucha.ledemar.es.ui.components.BotonSecundario
 import radioescucha.ledemar.es.ui.components.Calidad
 import radioescucha.ledemar.es.ui.components.Campo
@@ -63,9 +64,11 @@ import java.time.LocalDateTime
 @Composable
 fun EscuchasSeccion(vm: EscuchasViewModel, esDueno: Boolean, modifier: Modifier = Modifier) {
     val estado by vm.estado.collectAsStateWithLifecycle()
+    val pendientes by vm.pendientes.collectAsStateWithLifecycle()
     var editando by remember { mutableStateOf<Escucha?>(null) }
     var creando by remember { mutableStateOf(false) }
     var borrando by remember { mutableStateOf<Escucha?>(null) }
+    var descartando by remember { mutableStateOf<Pendiente?>(null) }
 
     LazyColumn(modifier, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (esDueno) {
@@ -75,6 +78,24 @@ fun EscuchasSeccion(vm: EscuchasViewModel, esDueno: Boolean, modifier: Modifier 
                     BotonSecundario("Añadir otra fecha", { creando = true }, icono = Icons.Filled.MoreTime)
                 }
             }
+        }
+        items(pendientes, key = { it.uuid }) { p ->
+            Panel {
+                Row(Modifier.padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f).padding(vertical = 10.dp)) {
+                        Text(Formatos.fechaHoraLocal(p.escucha?.oidaEn), style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            p.error ?: "Por enviar",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (p.error != null) MaterialTheme.escaner.error else MaterialTheme.escaner.rotulo,
+                        )
+                    }
+                    IconButton(onClick = { descartando = p }) { Icon(Icons.Filled.Delete, "Descartar") }
+                }
+            }
+        }
+        estado.actividad?.takeIf { it.total > 0 }?.let { a ->
+            item(key = "actividad") { MapaActividad(a.celdas) }
         }
         when {
             estado.cargando -> item(key = "cargando") { Cargando(Modifier.height(160.dp)) }
@@ -109,6 +130,19 @@ fun EscuchasSeccion(vm: EscuchasViewModel, esDueno: Boolean, modifier: Modifier 
                 creando = false
                 editando = null
             },
+        )
+    }
+
+    descartando?.let { p ->
+        DialogoConfirmar(
+            titulo = "Descartar escucha",
+            texto = "La escucha del ${Formatos.fechaHoraLocal(p.escucha?.oidaEn)} no se enviará.",
+            confirmar = "Descartar",
+            alConfirmar = {
+                vm.descartar(p.uuid)
+                descartando = null
+            },
+            alCancelar = { descartando = null },
         )
     }
 

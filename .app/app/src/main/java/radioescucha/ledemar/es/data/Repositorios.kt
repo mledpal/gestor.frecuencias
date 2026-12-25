@@ -33,6 +33,8 @@ import radioescucha.ledemar.es.core.network.TipoContactoPeticion
 import radioescucha.ledemar.es.core.network.Usuario
 import radioescucha.ledemar.es.core.network.alOk
 import radioescucha.ledemar.es.core.network.llamar
+import java.time.Instant
+import java.time.ZoneId
 
 /**
  * Autenticación y datos del usuario de la sesión.
@@ -61,9 +63,15 @@ class AuthRepositorio(private val api: ApiService, private val sesion: Sesion, p
 
 /**
  * Contactos propios, resultado de la búsqueda activa y catálogos. Guarda el
- * estado en memoria para compartirlo entre pantallas (como AppContext en la web).
+ * estado en memoria para compartirlo entre pantallas (como AppContext en la web)
+ * y una copia en el móvil para verlos sin conexión.
  */
-class ContactosRepositorio(private val api: ApiService, private val json: Json) {
+class ContactosRepositorio(
+    private val api: ApiService,
+    private val json: Json,
+    private val almacen: AlmacenLocal,
+    private val usuarioId: () -> Int?,
+) {
 
     private val _contactos = MutableStateFlow<List<Contacto>>(emptyList())
     val contactos: StateFlow<List<Contacto>> = _contactos.asStateFlow()
@@ -75,12 +83,60 @@ class ContactosRepositorio(private val api: ApiService, private val json: Json) 
     private val _selects = MutableStateFlow<Selects?>(null)
     val selects: StateFlow<Selects?> = _selects.asStateFlow()
 
-    suspend fun cargar(): Resultado<List<Contacto>> =
-        llamar(json) { api.contactos() }.alOk { _contactos.value = it }
+    /** Fecha de la copia si es lo que se está viendo; null con datos del servidor. */
+    private val _copiaDe = MutableStateFlow<String?>(null)
+    val copiaDe: StateFlow<String?> = _copiaDe.asStateFlow()
 
+    /** Cuándo se leyó del servidor lo que hay en memoria. */
+    private var cargadosEn: String? = null
+    private var selectsDelServidor = false
+
+    suspend fun cargar(): Resultado<List<Contacto>> {
+        cargarCopia()
+        val usuario = usuarioId()
+        val r = llamar(json) { api.contactos() }
+        // Se cerró la sesión mientras llegaba la respuesta.
+        if (usuarioId() != usuario) return r
+        when (r) {
+            is Resultado.Ok -> {
+                _contactos.value = r.datos
+                cargadosEn = Instant.now().toString()
+                _copiaDe.value = null
+                guardarCopia()
+            }
+            is Resultado.Error -> if (r.reintentable) _copiaDe.value = cargadosEn
+        }
+        return r
+    }
+
+    /** Los catálogos cambian poco: si no hay conexión valen los guardados. */
     suspend fun cargarSelects(forzar: Boolean = false): Resultado<Selects> {
-        if (!forzar) _selects.value?.let { return Resultado.Ok(it) }
-        return llamar(json) { api.selects() }.alOk { _selects.value = it }
+        cargarCopia()
+        val actuales = _selects.value
+        if (!forzar && actuales != null && selectsDelServidor) return Resultado.Ok(actuales)
+        val r = llamar(json) { api.selects() }.alOk {
+            _selects.value = it
+            selectsDelServidor = true
+            guardarCopia()
+        }
+        return if (r is Resultado.Error && actuales != null) Resultado.Ok(actuales) else r
+    }
+
+    /** Al abrir la app se enseña lo último guardado mientras responde el servidor. */
+    suspend fun cargarCopia() {
+        if (cargadosEn != null) return
+        val usuario = usuarioId() ?: return
+        val copia = almacen.leerCopia(usuario) ?: return
+        if (cargadosEn != null || usuarioId() != usuario) return
+        cargadosEn = copia.guardadaEn
+        _contactos.value = copia.contactos
+        if (_selects.value == null) _selects.value = copia.selects
+    }
+
+    private suspend fun guardarCopia() {
+        val usuario = usuarioId() ?: return
+        val fecha = cargadosEn ?: return
+        almacen.guardarCopia(usuario, CopiaContactos(_contactos.value, _selects.value, fecha))
     }
 
     suspend fun obtener(id: Int) = llamar(json) { api.contacto(id) }
@@ -88,18 +144,21 @@ class ContactosRepositorio(private val api: ApiService, private val json: Json) 
     suspend fun crear(peticion: ContactoPeticion) =
         llamar(json) { api.crearContacto(peticion) }.alOk { nuevo ->
             _contactos.update { (it + nuevo).sortedBy { c -> c.nombre.lowercase() } }
+            guardarCopia()
         }
 
     suspend fun actualizar(id: Int, peticion: ContactoPeticion) =
         llamar(json) { api.actualizarContacto(id, peticion) }.alOk { editado ->
             _contactos.update { lista -> lista.map { if (it.id == id) editado else it }.sortedBy { c -> c.nombre.lowercase() } }
             _busqueda.update { lista -> lista?.map { if (it.id == id) editado else it } }
+            guardarCopia()
         }
 
     suspend fun eliminar(id: Int) =
         llamar(json) { api.eliminarContacto(id) }.alOk {
             _contactos.update { lista -> lista.filterNot { it.id == id } }
             _busqueda.update { lista -> lista?.filterNot { it.id == id } }
+            guardarCopia()
         }
 
     suspend fun buscar(peticion: BusquedaPeticion) =
@@ -114,6 +173,7 @@ class ContactosRepositorio(private val api: ApiService, private val json: Json) 
             }
             _contactos.update { it.map(resumir) }
             _busqueda.update { it?.map(resumir) }
+            guardarCopia()
         }
 
     suspend fun registrarEscucha(contactoId: Int, peticion: EscuchaPeticion) =
@@ -124,14 +184,22 @@ class ContactosRepositorio(private val api: ApiService, private val json: Json) 
 
     suspend fun eliminarEscucha(id: Int) = llamar(json) { api.eliminarEscucha(id) }
 
+    suspend fun actividad(contactoId: Int) =
+        llamar(json) { api.actividad(contactoId, ZoneId.systemDefault().id) }
+
     fun limpiarBusqueda() {
         _busqueda.value = null
     }
 
-    fun limpiar() {
+    /** Al cerrar sesión. Lo pendiente de enviar no se borra. */
+    suspend fun limpiar() {
         _contactos.value = emptyList()
         _busqueda.value = null
         _selects.value = null
+        _copiaDe.value = null
+        cargadosEn = null
+        selectsDelServidor = false
+        almacen.borrarCopias()
     }
 }
 
@@ -200,6 +268,8 @@ class PerfilRepositorio(private val api: ApiService, private val sesion: Sesion,
         )
         return llamar(json) { api.subirFoto(parte) }.alOk { sesion.actualizarUsuario(it) }
     }
+
+    suspend fun novedades() = llamar(json) { api.novedades() }
 
     suspend fun eliminarCuenta(password: String) =
         llamar(json) { api.eliminarCuenta(PasswordSimple(password)) }.alOk { sesion.cerrar() }

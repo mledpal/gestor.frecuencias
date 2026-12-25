@@ -32,6 +32,7 @@ class Sesion(
     private val claveFiltros = stringPreferencesKey("filtros")
     private val claveOrden = stringPreferencesKey("orden")
     private val claveEscuchaUbicacion = booleanPreferencesKey("escucha_con_ubicacion")
+    private val claveNovedades = stringPreferencesKey("novedades_vistas")
 
     @Volatile
     var token: String? = null
@@ -51,6 +52,7 @@ class Sesion(
     val filtros = context.dataStore.data.map { prefs -> prefs[claveFiltros] }
     val orden = context.dataStore.data.map { prefs -> prefs[claveOrden] }
     val escuchaConUbicacion = context.dataStore.data.map { prefs -> prefs[claveEscuchaUbicacion] ?: false }
+    val novedadesVistas = context.dataStore.data.map { prefs -> prefs[claveNovedades] }
 
     init {
         scope.launch {
@@ -107,6 +109,10 @@ class Sesion(
 
     suspend fun guardarEscuchaConUbicacion(activa: Boolean) {
         context.dataStore.edit { it[claveEscuchaUbicacion] = activa }
+    }
+
+    suspend fun guardarNovedadesVistas(version: String) {
+        context.dataStore.edit { it[claveNovedades] = version }
     }
 
     suspend fun guardarFiltros(valor: String) {

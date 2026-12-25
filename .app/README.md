@@ -19,7 +19,7 @@ Desde la línea de comandos:
 
 ```bash
 ./gradlew assembleDebug        # APK en app/build/outputs/apk/debug
-./gradlew testDebugUnitTest    # tests unitarios (formatos, filtros, formulario)
+./gradlew testDebugUnitTest    # tests unitarios (formatos, filtros, formulario, sin conexión, locator)
 ./gradlew assembleRelease      # requiere configurar la firma
 ```
 
@@ -34,8 +34,8 @@ app/src/main/java/radioescucha/ledemar/es/
   core/network           Modelos, ApiService (Retrofit), Resultado y manejo de errores
   core/datastore         Sesión (token Sanctum), tema y filtros en DataStore
   core/realtime          Pusher/Reverb con autorización Bearer (/api/broadcasting/auth)
-  core/util              Colores Tailwind, formatos, filtros y orden, cálculos del espectro
-  data/                  Repositorios por dominio
+  core/util              Colores Tailwind, formatos, filtros y orden, espectro, locator, conectividad
+  data/                  Repositorios por dominio, copia local y cola de pendientes
   navigation/            NavHost type-safe + barra inferior
   ui/theme               Temas de la web (grafito, aluminio, acero): tokens de `Escaner` y tipografías
   ui/components          LCD, glifos, teclas, paneles, campos, selectores de catálogo...
@@ -53,11 +53,26 @@ se crean con `appViewModel { ... }` a partir del `AppContainer`.
   localización (mapa y "mi ubicación"), repetidor y codificación (CTCSS/DCS).
 - Búsqueda en tus contactos o en los públicos de la comunidad, y "Agregar a mis contactos".
 - Historial de escuchas: «Lo acabo de oír» registra una con un toque (ubicación opcional, desactivada de inicio) y se puede deshacer.
+- Mapa de calor de cuándo se oye cada contacto (día y hora), en su pestaña de escuchas.
+- Locator Maidenhead del contacto y, desde la ubicación del perfil, distancia y rumbo.
+- Cartel de novedades al entrar, una vez por versión (`config/novedades.php` en el servidor); se repite desde Perfil → Acerca de.
 - Comentarios por frecuencia + localización, en tiempo real.
 - Mensajería privada con envío optimista y tiempo real; búsqueda de usuarios.
 - Perfil: datos, localización, foto (recorte 1:1 automático), contraseña, tema (compartido con la web), borrar cuenta.
 - Administración: usuarios (promover/degradar, eliminar, mapa de sus frecuencias),
   tipos de contacto (con paleta de color) y tipos de codificación.
+
+## Sin conexión
+
+- Se ven los contactos de la última carga, con un aviso de su fecha.
+- «Lo acabo de oír», añadir escuchas y crear contactos funcionan: quedan en una cola y se envían
+  al recuperar la conexión con la app abierta, o al volver a abrirla. No hay envío con la app cerrada.
+- El aviso de la lista muestra lo que falta por enviar. Lo que el servidor rechaza se conserva
+  con su motivo hasta reintentarlo o descartarlo.
+- Editar, borrar, comentarios y mensajes necesitan conexión.
+
+Los datos están en `noBackupFilesDir/datos`, por usuario (`data/AlmacenLocal.kt`). Al cerrar sesión se
+borra la copia de los contactos, pero no la cola: se envía cuando vuelve a entrar esa misma cuenta.
 
 ## Aspecto
 

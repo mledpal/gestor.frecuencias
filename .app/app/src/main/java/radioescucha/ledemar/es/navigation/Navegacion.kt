@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -66,6 +67,7 @@ import radioescucha.ledemar.es.ui.feature.mapa.MapaUsuarioPantalla
 import radioescucha.ledemar.es.ui.feature.mensajes.BuscarUsuariosPantalla
 import radioescucha.ledemar.es.ui.feature.mensajes.ChatPantalla
 import radioescucha.ledemar.es.ui.feature.mensajes.ConversacionesPantalla
+import radioescucha.ledemar.es.ui.feature.novedades.NovedadesAlEntrar
 import radioescucha.ledemar.es.ui.feature.perfil.PerfilPantalla
 import radioescucha.ledemar.es.ui.theme.escaner
 
@@ -133,6 +135,12 @@ fun NavegacionPrincipal() {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val actual by nav.currentBackStackEntryAsState()
+
+    LifecycleResumeEffect(Unit) {
+        container.ponerAlDia()
+        onPauseOrDispose { }
+    }
+    NovedadesAlEntrar()
 
     val pestanas = buildList {
         add(Pestana(RutaContactos, RutaContactos::class, "Contactos", Icons.Outlined.SettingsInputAntenna, Icons.Filled.SettingsInputAntenna))

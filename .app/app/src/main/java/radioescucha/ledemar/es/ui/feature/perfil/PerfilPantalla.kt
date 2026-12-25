@@ -63,6 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import radioescucha.ledemar.es.BuildConfig
 import radioescucha.ledemar.es.core.network.Localizacion
+import radioescucha.ledemar.es.core.network.Novedades
 import radioescucha.ledemar.es.core.network.PerfilPeticion
 import radioescucha.ledemar.es.core.network.Resultado
 import radioescucha.ledemar.es.ui.components.Avatar
@@ -75,6 +76,7 @@ import radioescucha.ledemar.es.ui.components.Etiqueta
 import radioescucha.ledemar.es.ui.components.SeccionPlegable
 import radioescucha.ledemar.es.ui.contenedor
 import radioescucha.ledemar.es.ui.feature.contactos.BotonMiUbicacion
+import radioescucha.ledemar.es.ui.feature.novedades.DialogoNovedades
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,6 +111,8 @@ fun PerfilPantalla(
     var subiendoFoto by remember { mutableStateOf(false) }
     var confirmarSalir by remember { mutableStateOf(false) }
     var borrarCuenta by remember { mutableStateOf(false) }
+    var novedades by remember { mutableStateOf<Novedades?>(null) }
+    val pendientes by container.pendientesRepositorio.pendientes.collectAsStateWithLifecycle()
 
     LaunchedEffect(gpsElegido) {
         gpsElegido?.let { gps = it; alConsumirGps() }
@@ -235,6 +239,14 @@ fun PerfilPantalla(
                 Text("Radioescucha · Gestor de frecuencias", style = MaterialTheme.typography.titleSmall)
                 Text("Versión ${BuildConfig.VERSION_NAME}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("App para registrar las escuchas de radioaficionados: frecuencias, ubicaciones, repetidores y codificación.")
+                TextButton(onClick = {
+                    scope.launch {
+                        when (val r = repo.novedades()) {
+                            is Resultado.Ok -> novedades = r.datos
+                            is Resultado.Error -> snackbar.showSnackbar(r.mensaje)
+                        }
+                    }
+                }) { Text("Ver novedades") }
                 TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://radioescucha.es".toUri())) }) { Text("radioescucha.es") }
                 TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://paypal.me/migueldj80?country.x=ES&locale.x=es_ES".toUri())) }) {
                     Icon(Icons.Filled.VolunteerActivism, null)
@@ -255,10 +267,13 @@ fun PerfilPantalla(
         }
     }
 
+    novedades?.let { DialogoNovedades(it, alCerrar = { novedades = null }) }
+
     if (confirmarSalir) {
         DialogoConfirmar(
             titulo = "Cerrar sesión",
-            texto = "¿Quieres cerrar la sesión en este dispositivo?",
+            texto = "¿Quieres cerrar la sesión en este dispositivo?" +
+                if (pendientes.isEmpty()) "" else " Lo que tienes por enviar (${pendientes.size}) se queda en este móvil y se enviará cuando vuelvas a entrar con esta cuenta.",
             confirmar = "Cerrar sesión",
             peligroso = false,
             alConfirmar = {
@@ -288,7 +303,10 @@ fun PerfilPantalla(
                     onClick = {
                         scope.launch {
                             when (val r = repo.eliminarCuenta(password)) {
-                                is Resultado.Ok -> borrarCuenta = false
+                                is Resultado.Ok -> {
+                                    borrarCuenta = false
+                                    container.pendientesRepositorio.borrarTodo(u.id)
+                                }
                                 is Resultado.Error -> error = r.campos["password"] ?: r.mensaje
                             }
                         }

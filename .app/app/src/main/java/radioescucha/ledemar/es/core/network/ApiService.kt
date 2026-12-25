@@ -69,6 +69,13 @@ interface ApiService {
     @DELETE("api/v1/escuchas/{id}")
     suspend fun eliminarEscucha(@Path("id") id: Int)
 
+    /** `zona` es la zona horaria del móvil. */
+    @GET("api/v1/contactos/{id}/actividad")
+    suspend fun actividad(@Path("id") contactoId: Int, @Query("zona") zona: String): Actividad
+
+    @GET("api/v1/novedades")
+    suspend fun novedades(): Novedades
+
     // ---- Comentarios ----
     @GET("api/v1/comentarios")
     suspend fun comentarios(

@@ -96,6 +96,7 @@ import radioescucha.ledemar.es.ui.components.Segmentos
 import radioescucha.ledemar.es.ui.components.tecla
 import radioescucha.ledemar.es.ui.feature.mapa.MapaContactos
 import radioescucha.ledemar.es.ui.feature.mapa.posicionInicial
+import radioescucha.ledemar.es.ui.feature.pendientes.AvisoConexion
 import radioescucha.ledemar.es.ui.theme.escaner
 import radioescucha.ledemar.es.ui.theme.estiloCifras
 
@@ -149,6 +150,7 @@ fun ContactosPantalla(
                 .padding(padding)
                 .fillMaxSize(),
         ) {
+            AvisoConexion(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp))
             if (estado.todos.isEmpty() && !estado.enBusqueda) {
                 PullToRefreshBox(isRefreshing = false, onRefresh = vm::refrescar, modifier = Modifier.fillMaxSize()) {
                     if (estado.cargando) {

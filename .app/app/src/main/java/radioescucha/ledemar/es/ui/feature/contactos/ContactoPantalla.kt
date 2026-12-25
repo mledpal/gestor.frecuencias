@@ -55,12 +55,15 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import radioescucha.ledemar.es.core.network.Contacto
+import radioescucha.ledemar.es.core.network.ContactoPeticion
 import radioescucha.ledemar.es.core.network.Resultado
 import radioescucha.ledemar.es.core.network.Selects
 import radioescucha.ledemar.es.core.util.ColoresTailwind
+import radioescucha.ledemar.es.core.util.Locator
 import radioescucha.ledemar.es.core.util.tinteTipo
 import radioescucha.ledemar.es.core.util.ubicacionActual
 import radioescucha.ledemar.es.data.ContactosRepositorio
+import radioescucha.ledemar.es.data.PendientesRepositorio
 import radioescucha.ledemar.es.ui.appViewModel
 import radioescucha.ledemar.es.ui.components.Avatar
 import radioescucha.ledemar.es.ui.components.BarraInferior
@@ -98,6 +101,7 @@ sealed interface EventoContacto {
  */
 class ContactoViewModel(
     private val repo: ContactosRepositorio,
+    private val cola: PendientesRepositorio,
     private val id: Int?,
     private val usuarioId: Int?,
 ) : ViewModel() {
@@ -116,7 +120,9 @@ class ContactoViewModel(
             repo.selects.collect { s -> _estado.update { it.copy(selects = s) } }
         }
         viewModelScope.launch {
-            repo.cargarSelects()
+            repo.cargarCopia()
+            // Con catálogos guardados no se espera al servidor.
+            if (repo.selects.value == null) repo.cargarSelects() else launch { repo.cargarSelects() }
             if (id == null) {
                 val tipoPorDefecto = repo.selects.value?.tiposContacto?.firstOrNull()?.id
                 _estado.update { it.copy(formulario = it.formulario.copy(tipoId = tipoPorDefecto)) }
@@ -165,27 +171,42 @@ class ContactoViewModel(
 
         _estado.update { it.copy(guardando = true) }
         viewModelScope.launch {
-            val r = if (id == null || !esPropio) repo.crear(formulario.aPeticion()) else repo.actualizar(id, formulario.aPeticion())
+            if (id == null || !esPropio) {
+                crear(formulario.aPeticion())
+                return@launch
+            }
+            val r = repo.actualizar(id, formulario.aPeticion())
             _estado.update { it.copy(guardando = false) }
             when (r) {
                 is Resultado.Ok -> {
-                    _eventos.send(
-                        EventoContacto.Mensaje(
-                            when {
-                                id == null -> "Contacto creado"
-                                !esPropio -> "Contacto agregado a tu lista"
-                                else -> "Contacto actualizado"
-                            },
-                        ),
-                    )
-                    if (id == null || !esPropio) _eventos.send(EventoContacto.Cerrar) else _estado.update { it.copy(contacto = r.datos) }
+                    _eventos.send(EventoContacto.Mensaje("Contacto actualizado"))
+                    _estado.update { it.copy(contacto = r.datos) }
                 }
-                is Resultado.Error -> {
-                    _estado.update { it.copy(errores = r.campos) }
-                    _eventos.send(EventoContacto.Mensaje(r.mensaje))
-                }
+                is Resultado.Error -> avisarError(r)
             }
         }
+    }
+
+    private suspend fun crear(peticion: ContactoPeticion) {
+        val r = cola.crearContacto(peticion)
+        _estado.update { it.copy(guardando = false) }
+        when (r) {
+            is Resultado.Ok -> {
+                val mensaje = when {
+                    r.datos.pendiente -> "Sin conexión: guardado en el móvil para enviarlo después"
+                    id == null -> "Contacto creado"
+                    else -> "Contacto agregado a tu lista"
+                }
+                _eventos.send(EventoContacto.Mensaje(mensaje))
+                _eventos.send(EventoContacto.Cerrar)
+            }
+            is Resultado.Error -> avisarError(r)
+        }
+    }
+
+    private suspend fun avisarError(r: Resultado.Error) {
+        _estado.update { it.copy(errores = r.campos) }
+        _eventos.send(EventoContacto.Mensaje(r.mensaje))
     }
 
     fun eliminar() {
@@ -214,7 +235,7 @@ fun ContactoPantalla(
 ) {
     val container = radioescucha.ledemar.es.ui.contenedor()
     val usuario by container.sesion.usuario.collectAsStateWithLifecycle()
-    val vm = appViewModel(clave = "contacto-$id") { ContactoViewModel(it.contactosRepositorio, id, it.sesion.usuario.value?.id) }
+    val vm = appViewModel(clave = "contacto-$id") { ContactoViewModel(it.contactosRepositorio, it.pendientesRepositorio, id, it.sesion.usuario.value?.id) }
     val estado by vm.estado.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var confirmarBorrado by remember { mutableStateOf(false) }
@@ -243,7 +264,7 @@ fun ContactoPantalla(
     }
 
     // Sin contacto guardado (alta) no hay historial.
-    val escuchas = id?.let { appViewModel(clave = "escuchas-$it") { c -> EscuchasViewModel(c.contactosRepositorio, c.sesion, it) } }
+    val escuchas = id?.let { appViewModel(clave = "escuchas-$it") { c -> EscuchasViewModel(c.contactosRepositorio, c.pendientesRepositorio, c.sesion, it) } }
     LaunchedEffect(escuchas) {
         escuchas?.avisos?.collect { aviso ->
             // Un aviso nuevo sustituye al anterior, sin esperar a que caduque.
@@ -306,6 +327,7 @@ fun ContactoPantalla(
                                 .clip(MaterialTheme.shapes.extraSmall)
                                 .background(ColoresTailwind.aColor(tipo?.color).tinteTipo()),
                         )
+                        LineaPosicion(estado.formulario.gps, usuario?.localizacion?.gps)
                         if (contacto != null && propio && escuchas != null) BotonOir(escuchas)
                         contacto?.usuario?.takeIf { !propio }?.let { dueno ->
                             Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -366,6 +388,20 @@ fun ContactoPantalla(
     }
 }
 
+/** Locator del contacto y, desde la ubicación del perfil, distancia y rumbo. */
+@Composable
+private fun LineaPosicion(gps: String, gpsPropio: String?) {
+    val posicion = remember(gps, gpsPropio) { Locator.posicion(gps, gpsPropio) } ?: return
+    Text(
+        listOfNotNull("Locator ${posicion.locator}", posicion.distancia, posicion.rumbo).joinToString(" · "),
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(top = 10.dp),
+    )
+    if (posicion.distancia == null) {
+        Text("Pon tu ubicación en Perfil para ver la distancia y el rumbo.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.escaner.rotulo)
+    }
+}
+
 /** Registra una escucha con un toque, desde cualquier pestaña de la ficha. */
 @Composable
 private fun BotonOir(vm: EscuchasViewModel) {
@@ -377,6 +413,6 @@ private fun BotonOir(vm: EscuchasViewModel) {
         { vm.oir(if (conUbicacion) ({ ubicacionActual(context) }) else null) },
         Modifier.padding(top = 10.dp),
         icono = Icons.Filled.Hearing,
-        habilitado = !estado.ocupado && !estado.cargando,
+        habilitado = !estado.ocupado,
     )
 }

@@ -15,7 +15,10 @@ sealed interface Resultado<out T> {
         val mensaje: String,
         val codigo: Int? = null,
         val campos: Map<String, String> = emptyMap(),
-    ) : Resultado<Nothing>
+    ) : Resultado<Nothing> {
+        /** No llegó respuesta del servidor, o está saturado: más tarde puede funcionar. */
+        val reintentable get() = codigo == null || codigo in listOf(408, 429, 502, 503, 504)
+    }
 }
 
 inline fun <T, R> Resultado<T>.map(transformar: (T) -> R): Resultado<R> = when (this) {

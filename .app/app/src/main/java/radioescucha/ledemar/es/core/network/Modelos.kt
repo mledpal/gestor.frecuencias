@@ -99,6 +99,16 @@ data class MetaPagina(
     val hayMas: Boolean get() = pagina < ultima
 }
 
+/** Escuchas por día y hora: celdas[lunes..domingo][0..23]. */
+@Serializable
+data class Actividad(val total: Int, val celdas: List<List<Int>>)
+
+@Serializable
+data class Novedades(val version: String, val puntos: List<PuntoNovedad> = emptyList())
+
+@Serializable
+data class PuntoNovedad(val titulo: String, val texto: String, val icono: String? = null)
+
 @Serializable
 data class Selects(
     @SerialName("tipos_contacto") val tiposContacto: List<TipoContacto> = emptyList(),
@@ -198,6 +208,8 @@ data class EscuchaPeticion(
     val calidad: Int? = null,
     val notas: String? = null,
     val gps: String? = null,
+    /** Solo al crear: identifica la escucha para poder reenviarla sin duplicar. */
+    val uuid: String? = null,
 )
 
 @Serializable

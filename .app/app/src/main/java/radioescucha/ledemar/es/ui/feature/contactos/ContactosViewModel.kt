@@ -93,7 +93,8 @@ class ContactosViewModel(
             cargando.value = true
             launch { repo.cargarSelects() }
             val r = repo.cargar()
-            error.value = (r as? Resultado.Error)?.mensaje
+            // Con la copia a la vista ya lo dice el aviso de la pantalla.
+            error.value = (r as? Resultado.Error)?.takeUnless { repo.copiaDe.value != null }?.mensaje
             cargando.value = false
         }
     }

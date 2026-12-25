@@ -4,6 +4,9 @@ import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -12,13 +15,17 @@ import radioescucha.ledemar.es.core.datastore.Sesion
 import radioescucha.ledemar.es.core.network.ApiService
 import radioescucha.ledemar.es.core.network.comoPost
 import radioescucha.ledemar.es.core.realtime.TiempoReal
+import radioescucha.ledemar.es.core.util.Conectividad
 import radioescucha.ledemar.es.data.AdminRepositorio
+import radioescucha.ledemar.es.data.AlmacenLocal
 import radioescucha.ledemar.es.data.AuthRepositorio
 import radioescucha.ledemar.es.data.ContactosRepositorio
+import radioescucha.ledemar.es.data.PendientesRepositorio
 import radioescucha.ledemar.es.data.PerfilRepositorio
 import radioescucha.ledemar.es.data.SocialRepositorio
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import java.io.File
 import java.util.concurrent.TimeUnit
 
 /**
@@ -75,13 +82,32 @@ class AppContainer(context: Context) {
     val tiempoReal = TiempoReal(http, sesion, baseUrl)
 
     val authRepositorio = AuthRepositorio(api, sesion, json)
-    val contactosRepositorio = ContactosRepositorio(api, json)
+    // Fuera de las copias de seguridad: guarda notas y ubicaciones privadas.
+    private val almacen = AlmacenLocal(File(context.noBackupFilesDir, "datos"), json)
+    private val usuarioId = { sesion.usuario.value?.id }
+    val contactosRepositorio = ContactosRepositorio(api, json, almacen, usuarioId)
+    val pendientesRepositorio = PendientesRepositorio(contactosRepositorio, almacen, usuarioId)
     val socialRepositorio = SocialRepositorio(api, json)
     val perfilRepositorio = PerfilRepositorio(api, sesion, json)
     val adminRepositorio = AdminRepositorio(api, json)
 
-    /** Limpia el estado en memoria al cerrar sesión. */
-    fun alCerrarSesion() {
+    init {
+        scope.launch {
+            sesion.usuario.map { it?.id }.distinctUntilChanged().collect { pendientesRepositorio.cargar() }
+        }
+        Conectividad(context.applicationContext) { ponerAlDia() }
+    }
+
+    /** Envía lo pendiente y, si se veía la copia guardada, la renueva. */
+    fun ponerAlDia() {
+        scope.launch {
+            pendientesRepositorio.sincronizar()
+            if (contactosRepositorio.copiaDe.value != null) contactosRepositorio.cargar()
+        }
+    }
+
+    /** Borra los datos de la cuenta al cerrar sesión. */
+    suspend fun alCerrarSesion() {
         contactosRepositorio.limpiar()
         tiempoReal.desconectar()
     }
