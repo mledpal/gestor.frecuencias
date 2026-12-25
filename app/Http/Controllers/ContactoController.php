@@ -97,7 +97,7 @@ class ContactoController extends Controller
      */
     public function busqueda(Request $request, ContactoService $servicio)
     {
-        $user = Auth::user();
+        $user = Auth::user()->load('localizacion');
 
         $busqueda = $servicio->buscar($user, $request->all());
 
@@ -112,6 +112,7 @@ class ContactoController extends Controller
             'title' => 'Inicio | Busqueda',
             'roles' => $user->roles,
             'selects' => $this->selectsDeContacto(),
+            'novedades' => [...NovedadesController::para('web'), 'pendientes' => false],
             'busqueda' => $busqueda->limit(200)->get(),
         ]);
     }

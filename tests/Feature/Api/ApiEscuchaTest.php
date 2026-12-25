@@ -245,4 +245,41 @@ class ApiEscuchaTest extends FixtureTestCase
         $this->getJson($url)->assertOk()->assertJsonPath('meta.total', 1);
         $this->deleteJson("/ajax/escucha/$id")->assertNoContent();
     }
+
+    public function test_un_reenvio_con_el_mismo_uuid_no_se_duplica(): void
+    {
+        Sanctum::actingAs($this->usuario);
+        $datos = ['uuid' => '0f8fad5b-d9cb-469f-a165-70867728950e', 'oida_en' => '2026-12-24T10:00:00Z', 'notas' => 'En el monte'];
+
+        $id = $this->postJson($this->url(), $datos)->assertCreated()->json('id');
+        $this->postJson($this->url(), $datos)->assertOk()->assertJsonPath('id', $id);
+        // El uuid solo identifica dentro del contacto.
+        $this->postJson($this->url($this->crearContacto()), $datos)->assertCreated();
+
+        $this->postJson($this->url(), ['uuid' => 'abc'])->assertStatus(422);
+        $this->putJson("/api/v1/escuchas/$id", ['uuid' => $datos['uuid']])->assertStatus(422);
+        $this->assertSame(1, $this->contacto->escuchas()->count());
+    }
+
+    public function test_la_actividad_se_agrupa_en_la_zona_pedida(): void
+    {
+        // Miércoles 1 de julio a las 23:30 UTC: en Madrid ya es jueves a la 1.
+        $this->crearEscucha(['oida_en' => '2026-07-01 23:30:00']);
+        $this->crearEscucha(['oida_en' => '2026-12-25 09:10:00']);
+        $ajeno = $this->crearContacto(['user_id' => $this->admin->id, 'privado' => true]);
+        $ajeno->escuchas()->create(['oida_en' => '2026-12-25 09:10:00']);
+        Sanctum::actingAs($this->usuario);
+
+        $url = "/api/v1/contactos/{$this->contacto->id}/actividad";
+        $this->getJson("$url?zona=Europe/Madrid")->assertOk()
+            ->assertJsonPath('total', 2)
+            ->assertJsonPath('celdas.3.1', 1)
+            ->assertJsonPath('celdas.4.10', 1);
+        $this->getJson($url)->assertOk()->assertJsonPath('celdas.2.23', 1)->assertJsonPath('celdas.4.9', 1);
+        $this->getJson("$url?zona=Marte")->assertStatus(422);
+        $this->getJson("/api/v1/contactos/{$ajeno->id}/actividad")->assertForbidden();
+
+        // En el total del usuario no entran las escuchas de otros.
+        $this->actingAs($this->usuario)->getJson('/ajax/actividad?zona=Europe/Madrid')->assertOk()->assertJsonPath('total', 2);
+    }
 }

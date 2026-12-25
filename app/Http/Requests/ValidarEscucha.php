@@ -30,6 +30,8 @@ class ValidarEscucha extends FormRequest
                 'after:1900-01-01',
                 'before_or_equal:'.now()->addMinutes(5)->toIso8601String(),
             ],
+            // Lo pone la app para poder reenviar sin duplicar; no se edita.
+            'uuid' => $this->route('escucha') ? ['prohibited'] : ['sometimes', 'nullable', 'uuid'],
             'calidad' => ['sometimes', 'nullable', 'integer', 'between:0,5'],
             'notas' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'gps' => ['sometimes', 'nullable', 'string', 'max:100', 'regex:'.ValidarContacto::REGEX_GPS],

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActividadController;
 use App\Http\Controllers\Api\V1\AdminController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CatalogoController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Api\V1\MensajeController;
 use App\Http\Controllers\Api\V1\PerfilController;
 use App\Http\Controllers\Api\V1\UsuarioController;
 use App\Http\Controllers\EscuchaController;
+use App\Http\Controllers\NovedadesController;
 use App\Http\Middleware\ForzarRespuestaJson;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -62,6 +64,9 @@ Route::prefix('v1')->middleware(ForzarRespuestaJson::class)->name('api.')->group
             Route::put('escuchas/{escucha}', 'update')->name('escuchas.update');
             Route::delete('escuchas/{escucha}', 'destroy')->name('escuchas.destroy');
         });
+
+        Route::get('contactos/{contacto}/actividad', [ActividadController::class, 'contacto'])->name('contactos.actividad');
+        Route::get('novedades', [NovedadesController::class, 'android'])->name('novedades');
 
         Route::controller(ComentarioController::class)->group(function () {
             Route::get('comentarios', 'index')->name('comentarios.index');

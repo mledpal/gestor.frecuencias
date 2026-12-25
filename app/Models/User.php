@@ -56,6 +56,7 @@ class User extends Authenticatable
         'dos_pasos_ultimo_paso',
         'dos_pasos_fallos',
         'dos_pasos_bloqueado_hasta',
+        'novedades_vistas',
     ];
 
     /**

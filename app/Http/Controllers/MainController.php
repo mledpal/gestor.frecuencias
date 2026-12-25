@@ -15,7 +15,8 @@ class MainController extends Controller
     {
         if (Auth::check()) {
 
-            $user = Auth::user();
+            // El frontend calcula distancias desde la ubicación del usuario.
+            $user = Auth::user()->load('localizacion');
 
             $campos_select = $this->selectsDeContacto();
 
@@ -27,6 +28,10 @@ class MainController extends Controller
                 'title' => 'Inicio',
                 // 'roles' => $roles,
                 'selects' => $campos_select,
+                'novedades' => [
+                    ...NovedadesController::para('web'),
+                    'pendientes' => $user->novedades_vistas !== config('novedades.version'),
+                ],
             ]);
         } else {
             return redirect('/login');

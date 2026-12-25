@@ -15,7 +15,7 @@ class Escucha extends Model
 
     protected $table = 'escucha';
 
-    protected $fillable = ['oida_en', 'calidad', 'notas', 'gps', 'origen'];
+    protected $fillable = ['uuid', 'oida_en', 'calidad', 'notas', 'gps', 'origen'];
 
     protected $casts = [
         'oida_en' => 'datetime',

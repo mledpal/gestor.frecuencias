@@ -37,7 +37,8 @@ class EscuchaService
     /**
      * Registra una escucha. Sin `oida_en` es un «lo acabo de oír»: se usa la
      * hora del servidor y, si es un toque repetido, se devuelve la anterior.
-     * Con notas nunca se considera repetida, para no perderlas.
+     * Con notas nunca se considera repetida, para no perderlas. Un `uuid` ya
+     * registrado es un reenvío de la app y devuelve la misma escucha.
      *
      * @param  array<string, mixed>  $datos
      */
@@ -46,6 +47,14 @@ class EscuchaService
         return DB::transaction(function () use ($contacto, $datos) {
             // Bloquea el contacto para que dos toques simultáneos no se cuelen.
             Contacto::whereKey($contacto->id)->lockForUpdate()->first();
+
+            if (isset($datos['uuid'])) {
+                $reenviada = $contacto->escuchas()->where('uuid', $datos['uuid'])->first();
+
+                if ($reenviada) {
+                    return $reenviada->setRelation('contacto', $contacto);
+                }
+            }
 
             if (! isset($datos['oida_en']) && ! isset($datos['notas'])) {
                 $repetida = $contacto->escuchas()

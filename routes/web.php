@@ -1,11 +1,14 @@
 <?php
 
+use App\Http\Controllers\ActividadController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ComentarioController;
 use App\Http\Controllers\ContactoController;
 use App\Http\Controllers\EscuchaController;
+use App\Http\Controllers\ExportarController;
 use App\Http\Controllers\MainController;
 use App\Http\Controllers\MensajeController;
+use App\Http\Controllers\NovedadesController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TiposCodificacionController;
 use App\Http\Controllers\TiposContactoController;
@@ -88,6 +91,18 @@ Route::middleware(['auth', 'dos_pasos'])->group(function () {
         Route::post('ajax/escucha/{escucha}', 'update')->name('escucha_editar');
         Route::delete('ajax/escucha/{escucha}', 'destroy')->name('escucha_eliminar');
     });
+
+    Route::controller(ActividadController::class)->group(function () {
+        Route::get('ajax/actividad', 'usuario')->name('actividad');
+        Route::get('ajax/contacto/{contacto}/actividad', 'contacto')->name('contacto_actividad');
+    });
+
+    Route::controller(ExportarController::class)->group(function () {
+        Route::get('ajax/exportar', 'resumen')->name('exportar_resumen');
+        Route::get('exportar/{formato}', 'descargar')->whereIn('formato', ['chirp', 'adif'])->name('exportar');
+    });
+
+    Route::post('novedades/vistas', [NovedadesController::class, 'vistas'])->name('novedades_vistas');
 
     Route::controller(ComentarioController::class)->group(function () {
         Route::post('comentario/crear', 'crear')->name('comentario_crear');
