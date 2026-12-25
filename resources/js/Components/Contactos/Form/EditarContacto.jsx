@@ -17,6 +17,7 @@ import { GpsMap } from "@/Components/GPSMap/GpsMap";
 import { BotonesFormulario } from "@/Components/BotonesFormulario/BotonesFormulario";
 import { AppContext } from "@/Components/AppProvider";
 import { GPSSearch } from "@/Components/GPSMap/GPSSearch";
+import { Escuchas } from "@/Components/Escuchas/Escuchas";
 
 export const EditarContacto = ({
     setDatos,
@@ -189,6 +190,13 @@ export const EditarContacto = ({
                 ) : (
                     ""
                 )}
+
+                <Escuchas
+                    key={datos.id}
+                    contactoId={datos.id}
+                    esDueno={datos.user_id === userDB.id}
+                    className={classZona}
+                />
 
                 <div className={classZona}>
                     <legend className={clasesLegend}>Datos</legend>

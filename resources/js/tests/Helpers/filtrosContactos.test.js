@@ -47,6 +47,21 @@ const contactos = [
     },
 ];
 
+test("ordena por última escucha con los no oídos al final", () => {
+    const oidos = [
+        { id: 1, ultima_escucha: null },
+        { id: 2, ultima_escucha: "2026-12-05T08:00:00.000000Z" },
+        { id: 3, ultima_escucha: "2026-11-30T23:00:00.000000Z" },
+    ];
+
+    expect(
+        ids(ordenarContactos(oidos, { campo: "escucha", descendente: true }))
+    ).toEqual([2, 3, 1]);
+    expect(
+        ids(ordenarContactos(oidos, { campo: "escucha", descendente: false }))
+    ).toEqual([3, 2, 1]);
+});
+
 const ids = (lista) => lista.map((c) => c.id);
 const filtrar = (filtros, texto) =>
     ids(filtrarContactos(contactos, { ...FILTROS_VACIOS, ...filtros }, texto));

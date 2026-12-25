@@ -4,9 +4,18 @@ import { Repetidor } from "./Icons/Repetidor";
 import { Gps } from "./Icons/Gps";
 import { Privado } from "./Icons/Privado";
 import { Favorito } from "./Icons/Favorito";
+import { formatearEscucha } from "@/Helpers/escuchas";
 import { CAMPOS_ORDEN } from "@/Helpers/filtrosContactos";
 
-const COLUMNAS = ["frecuencia", "nombre", "localidad", "tipo", "modo", "fecha"];
+const COLUMNAS = [
+    "frecuencia",
+    "nombre",
+    "localidad",
+    "tipo",
+    "modo",
+    "fecha",
+    "escucha",
+];
 
 /** Contactos en tabla, alternativa a ListaContactos en pantallas grandes. */
 export const TablaContactos = memo(function TablaContactos({
@@ -99,6 +108,9 @@ export const TablaContactos = memo(function TablaContactos({
                         <td className="px-4 py-3">{c.modo?.nombre}</td>
                         <td className="px-4 py-3 tabular-nums whitespace-nowrap">
                             {c.fecha?.split("-").reverse().join("/")}
+                        </td>
+                        <td className="px-4 py-3 tabular-nums whitespace-nowrap">
+                            {formatearEscucha(c.ultima_escucha)}
                         </td>
                         <td className="px-4 py-3">
                             <span className="flex flex-wrap gap-1">

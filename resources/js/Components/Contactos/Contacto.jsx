@@ -5,6 +5,7 @@ import { Repetidor } from "./Icons/Repetidor";
 import { Gps } from "./Icons/Gps";
 import { Privado } from "./Icons/Privado";
 import { Favorito } from "./Icons/Favorito";
+import { formatearEscucha } from "@/Helpers/escuchas";
 
 export const Contacto = memo(function Contacto({ datos, setDatos, activo }) {
     return (
@@ -33,6 +34,20 @@ export const Contacto = memo(function Contacto({ datos, setDatos, activo }) {
                     .filter(Boolean)
                     .join(" · ")}
             </span>
+            {datos.ultima_escucha && (
+                <span
+                    className={`text-xs tabular-nums ${
+                        activo ? "" : "text-rotulo"
+                    }`}
+                >
+                    <i
+                        className="fa-solid fa-ear-listen mr-1"
+                        aria-hidden="true"
+                    ></i>
+                    <span className="sr-only">Última escucha: </span>
+                    {formatearEscucha(datos.ultima_escucha)}
+                </span>
+            )}
             <span className="flex gap-1 empty:hidden">
                 {datos.repetidor_id > 0 && (
                     <Repetidor repetidor={datos.repetidor_id} />
