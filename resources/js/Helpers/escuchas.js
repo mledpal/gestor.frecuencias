@@ -50,7 +50,8 @@ export const unirPaginas = (anteriores, nuevas) => {
 
 /**
  * Petición JSON al servidor. Si falla, lanza un Error con un mensaje para
- * mostrar y, en los 422, los errores de cada campo en `campos`.
+ * mostrar, el código HTTP en `estado` y, en los 422, los errores de cada campo
+ * en `campos`.
  */
 export const pedir = async (url, method = "GET", datos) => {
     let respuesta;
@@ -91,6 +92,7 @@ export const pedir = async (url, method = "GET", datos) => {
                     : "No se pudo completar la operación")
         );
         error.campos = campos;
+        error.estado = respuesta.status;
         throw error;
     }
 

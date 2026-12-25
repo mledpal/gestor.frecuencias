@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Users } from "./Admin/Users/Users";
 import { MainPage } from "./Vistas/MainPage";
 import { MovilPage } from "./Vistas/MovilPage";
@@ -24,7 +24,13 @@ export const Vistas = () => {
         busqueda,
         userDB,
         isSmallScreen,
+        setBorrador,
     } = useContext(AppContext);
+
+    // En el escritorio lo recoge el formulario de MainPage.
+    useEffect(() => {
+        if (isSmallScreen && vista !== "crear_contacto") setBorrador(null);
+    }, [vista, isSmallScreen, setBorrador]);
 
     const { datosNuevos } = useContactoCreate();
     const { updateContact } = useFilters(busqueda);

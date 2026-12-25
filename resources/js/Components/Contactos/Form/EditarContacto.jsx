@@ -19,6 +19,7 @@ import { AppContext } from "@/Components/AppProvider";
 import { GPSSearch } from "@/Components/GPSMap/GPSSearch";
 import { Escuchas } from "@/Components/Escuchas/Escuchas";
 import { Posicion } from "@/Components/Contactos/Posicion";
+import { EscucharEnSdr } from "@/Components/Sdr/EscucharEnSdr";
 
 export const EditarContacto = ({
     setDatos,
@@ -194,6 +195,12 @@ export const EditarContacto = ({
 
                 <Posicion
                     gps={datos.localizacion?.gps}
+                    className={classZona}
+                />
+
+                <EscucharEnSdr
+                    key={`sdr-${datos.id}`}
+                    contacto={datos}
                     className={classZona}
                 />
 

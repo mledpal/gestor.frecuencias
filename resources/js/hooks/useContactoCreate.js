@@ -1,13 +1,19 @@
-import { useState } from "react";
-
+import { useContext, useMemo, useState } from "react";
+import { AppContext } from "@/Components/AppProvider";
 
 export const useContactoCreate = () => {
-    const [open, setOpen] = useState(false);
+    const { borrador, setBorrador } = useContext(AppContext);
+    const [abierto, setAbierto] = useState(false);
+    // Un borrador (frecuencia sintonizada en SDR#) abre el formulario solo.
+    const open = abierto || borrador !== null;
     const handleOpen = () => {
-        setOpen(!open); // Cambia el valor de open a su opuesto
+        setAbierto(!open); // Cambia el valor de open a su opuesto
+        setBorrador(null);
     };
 
-    const datosNuevos = {
+    // Estable mientras está abierto: el formulario vuelve a empezar cada vez
+    // que cambia el objeto y perdería lo escrito.
+    const datosNuevos = useMemo(() => ({
         frecuencia: "",
         nombre: "",
         observaciones: "",
@@ -33,7 +39,9 @@ export const useContactoCreate = () => {
         provincia: "",
         pais: "",
         gps: "",
-    };
+        ...borrador,
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- cada apertura empieza de cero
+    }), [open, borrador]);
 
     return {
         datosNuevos,

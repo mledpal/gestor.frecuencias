@@ -1,6 +1,8 @@
 import { Head } from "@inertiajs/react";
 import { CabeceraLCD } from "@/Components/Radio/CabeceraLCD";
 import { DialogosApp } from "@/Components/Dialogo/DialogosApp";
+import { BarraSdr } from "@/Components/Sdr/BarraSdr";
+import { SdrProvider } from "@/Components/Sdr/SdrProvider";
 
 import { AppContext } from "@/Components/AppProvider";
 import { useContext, useEffect } from "react";
@@ -39,11 +41,14 @@ export const AppMain = ({ userDB, title, selects, busqueda, novedades }) => {
             <Head title={title} />
             <CabeceraLCD userDB={userDB} />
 
-            <main className="flex-1 min-h-0 w-full flex flex-col overflow-y-auto bg-linear-to-b from-chasis to-chasisbajo">
-                <Vistas />
-            </main>
+            <SdrProvider>
+                <BarraSdr />
+                <main className="flex-1 min-h-0 w-full flex flex-col overflow-y-auto bg-linear-to-b from-chasis to-chasisbajo">
+                    <Vistas />
+                </main>
 
-            <DialogosApp novedades={novedades} />
+                <DialogosApp novedades={novedades} />
+            </SdrProvider>
         </div>
     );
 };

@@ -4,6 +4,7 @@ import { AppContext } from "@/Components/AppProvider";
 import { Boton } from "@/Components/Boton/Boton";
 import { Exportar } from "@/Components/Exportar/Exportar";
 import { Novedades } from "@/Components/Novedades/Novedades";
+import { PanelSdr } from "@/Components/Sdr/PanelSdr";
 import { pedir } from "@/Helpers/escuchas";
 import { Dialogo } from "./Dialogo";
 
@@ -40,6 +41,7 @@ export const DialogosApp = ({ novedades }) => {
                 <Novedades puntos={novedades?.puntos ?? []} cerrar={cerrar} />
             )}
             {dialogo === "exportar" && <Exportar cerrar={cerrar} />}
+            {dialogo === "sdr" && <PanelSdr cerrar={cerrar} />}
             {dialogo === "actividad" && (
                 <div className="m-auto w-full max-w-3xl p-4 rounded-lg border border-escborde bg-panel text-texto flex flex-col gap-4">
                     <h2 id="titulo_actividad" className="text-xl font-bold">

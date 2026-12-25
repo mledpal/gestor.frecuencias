@@ -14,8 +14,12 @@ export const AppProvider = ({ children }) => {
     const [vista, setVista] = useState("main");
     const [title, setTitle] = useState(null);
     const [contactoActivo, setContactoActivo] = useState(null);
-    // Diálogo abierto en DialogosApp: "novedades", "exportar", "actividad".
+    // Diálogo abierto en DialogosApp: "novedades", "exportar", "actividad", "sdr".
     const [dialogo, setDialogo] = useState(null);
+    // Datos con los que empieza el formulario de un contacto nuevo.
+    const [borrador, setBorrador] = useState(null);
+    // Contacto con una escucha guardada fuera de su ficha, para que se relea.
+    const [avisoEscuchas, setAvisoEscuchas] = useState(null);
 
     // LEDs de la cabecera (TX al enviar, MSG al recibir): estado transitorio
     // que se apaga solo tras un pulso breve.
@@ -83,6 +87,10 @@ export const AppProvider = ({ children }) => {
                 setContactoActivo,
                 dialogo,
                 setDialogo,
+                borrador,
+                setBorrador,
+                avisoEscuchas,
+                setAvisoEscuchas,
                 ledsActivos,
                 pulsarLed,
             }}

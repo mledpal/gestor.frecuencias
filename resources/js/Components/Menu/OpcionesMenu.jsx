@@ -4,6 +4,7 @@ import { AppContext } from "../AppProvider";
 const OPCIONES = [
     ["actividad", "fa-fire", "Actividad"],
     ["exportar", "fa-file-export", "Exportar"],
+    ["sdr", "fa-tower-broadcast", "SDR#"],
     ["novedades", "fa-bullhorn", "Novedades"],
 ];
 

@@ -77,6 +77,14 @@ npx jest resources/js/tests/Helpers/getContactos.test.js
 - Canales privados para la app: `POST /api/broadcasting/auth` con `auth:sanctum`.
 - Tests en `tests/Feature/Api`.
 
+### Receptor SDR# (`.sdr/`)
+
+- Plugin de SDR# en C# (ver su [README](.sdr/README.md)). La web habla con él directamente en `http://localhost:8173`; el servidor no interviene. El plugin detecta y escanea (el navegador frena las pestañas ocultas) y la web guarda las detecciones con el `uuid` que traen.
+- [SdrProvider](resources/js/Components/Sdr/SdrProvider.jsx) tiene su propio contexto (`useSdr`) porque cambia cada segundo: no lo pases a `AppContext`. La clave y los ajustes van en `localStorage`.
+- Las escuchas detectadas llevan `origen = 'sdr'`: indican señal, no quién hablaba. No salen en el ADIF hasta que el usuario las confirma. Si varios contactos comparten la frecuencia, se le pregunta de quién era.
+- La tolerancia de frecuencia está en `Helpers/sdr.js` y en `Vigilante.cs`: si cambias una, cambia la otra. Un modo nuevo en el catálogo hay que añadirlo a `MODOS_SDR`.
+- Tests: `dotnet test .sdr/Pruebas`. Las DLL de SDR# (`.sdr/refs`) no se pueden subir al repositorio.
+
 ### Frontend (React 19 + Inertia 3 + Tailwind 4)
 
 - **Tailwind 4 se configura en CSS**: tema, plugins y safelist (`@source inline`) están en [app.css](resources/css/app.css); no hay `tailwind.config.js` ni PostCSS. No mezcles clases contradictorias en un elemento (`flex-row flex-col`): el orden de salida no es el de la v3.

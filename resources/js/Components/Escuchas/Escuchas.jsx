@@ -23,6 +23,7 @@ export const Escuchas = ({ contactoId, esDueno, className = "" }) => {
         version,
         oir,
         guardar,
+        confirmar,
         borrar,
         cargarMas,
     } = useEscuchas(contactoId);
@@ -142,6 +143,15 @@ export const Escuchas = ({ contactoId, esDueno, className = "" }) => {
                                                 GPS
                                             </span>
                                         )}
+                                        {e.origen === "sdr" && (
+                                            <span
+                                                className="glifo"
+                                                data-encendido="true"
+                                                title="Detectada por SDR#, sin confirmar"
+                                            >
+                                                SDR
+                                            </span>
+                                        )}
                                     </span>
                                     {e.notas && (
                                         <p className="whitespace-pre-line wrap-break-word">
@@ -151,6 +161,14 @@ export const Escuchas = ({ contactoId, esDueno, className = "" }) => {
                                 </div>
                                 {esDueno && (
                                     <span className="shrink-0 flex">
+                                        {e.origen === "sdr" && (
+                                            <BotonIcono
+                                                icono="fa-check"
+                                                titulo="Confirmar que era este contacto"
+                                                disabled={ocupado}
+                                                onClick={() => confirmar(e.id)}
+                                            />
+                                        )}
                                         <BotonIcono
                                             icono="fa-pen"
                                             titulo="Editar la escucha"

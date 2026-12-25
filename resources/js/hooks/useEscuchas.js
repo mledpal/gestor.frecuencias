@@ -12,7 +12,8 @@ import {
  * `key` con el id del contacto, para empezar de cero al cambiar de ficha.
  */
 export const useEscuchas = (contactoId) => {
-    const { setContactos, setBusqueda, pulsarLed } = useContext(AppContext);
+    const { setContactos, setBusqueda, pulsarLed, avisoEscuchas } =
+        useContext(AppContext);
     const [escuchas, setEscuchas] = useState(null);
     const [meta, setMeta] = useState(null);
     const [error, setError] = useState(null);
@@ -53,6 +54,14 @@ export const useEscuchas = (contactoId) => {
     useEffect(() => {
         cargar().catch((e) => montado.current && setError(e.message));
     }, [cargar]);
+
+    // Se ha guardado una desde fuera de la ficha (barra de SDR#).
+    useEffect(() => {
+        if (avisoEscuchas?.contactoId !== contactoId) return;
+        cargar()
+            .then(() => montado.current && setVersion((v) => v + 1))
+            .catch(() => {});
+    }, [avisoEscuchas, contactoId, cargar]);
 
     /** Ejecuta una acción cada vez; un doble clic no la repite. */
     const ejecutar = async (accion) => {
@@ -132,6 +141,13 @@ export const useEscuchas = (contactoId) => {
         version,
         oir,
         guardar,
+        confirmar: (id) =>
+            ejecutar(async () => {
+                await pedir(route("escucha_editar", { escucha: id }), "POST", {
+                    origen: "manual",
+                });
+                await refrescar();
+            }),
         borrar,
         cargarMas: () => ejecutar(() => cargar(meta.current_page + 1)),
     };
