@@ -85,6 +85,8 @@ data class Escucha(
     val calidad: Int? = null,
     val notas: String? = null,
     val gps: String? = null,
+    /** `sdr`: la detectó el receptor conectado a la web y nadie la ha confirmado. */
+    val origen: String? = null,
 )
 
 @Serializable

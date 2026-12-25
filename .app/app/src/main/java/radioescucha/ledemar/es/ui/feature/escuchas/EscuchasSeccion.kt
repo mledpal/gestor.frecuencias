@@ -193,6 +193,7 @@ private fun TarjetaEscucha(e: Escucha, gestionable: Boolean, alEditar: () -> Uni
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(Formatos.fechaHoraLocal(e.oidaEn), style = MaterialTheme.typography.titleSmall)
                     if (e.gps != null) Glifo("GPS", descripcion = "Con ubicación")
+                    if (e.origen == "sdr") Glifo("SDR", descripcion = "Detectada por el receptor, sin confirmar")
                 }
                 e.calidad?.takeIf { it > 0 }?.let {
                     Text("Calidad $it de 5", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.escaner.rotulo)
