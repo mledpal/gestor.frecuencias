@@ -13,6 +13,9 @@ class Escucha extends Model
 {
     public const ORIGEN_MANUAL = 'manual';
 
+    /** La detectó el receptor: hubo señal, pero nadie confirmó quién era. */
+    public const ORIGEN_SDR = 'sdr';
+
     protected $table = 'escucha';
 
     protected $fillable = ['uuid', 'oida_en', 'calidad', 'notas', 'gps', 'origen'];

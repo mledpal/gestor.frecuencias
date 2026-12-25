@@ -125,6 +125,24 @@ class a11_ExportarTest extends FixtureTestCase
             ->assertExactJson(['contactos' => 3, 'con_indicativo' => 2, 'registros_adif' => 3]);
     }
 
+    public function test_las_del_receptor_sdr_van_al_adif_solo_si_se_confirman(): void
+    {
+        $escucha = $this->crearContacto('EA7AAA', '145.750')->escuchas()
+            ->create(['oida_en' => '2026-12-05 08:15:30', 'origen' => 'sdr']);
+        $this->crearContacto('EA7BBB', '145.800')->escuchas()->createMany([
+            ['oida_en' => '2026-12-05 09:00:00', 'origen' => 'sdr'],
+            ['oida_en' => '2026-12-06 09:00:00'],
+        ]);
+        $adif = fn () => $this->actingAs($this->usuario)->get('/exportar/adif')->streamedContent();
+
+        $this->assertSame(2, substr_count($adif(), '<EOR>'));
+        $this->assertStringNotContainsString('20261205', $adif());
+        $this->getJson('/ajax/exportar')->assertJsonPath('registros_adif', 2);
+
+        $escucha->update(['origen' => 'manual']);
+        $this->assertStringContainsString('<QSO_DATE:8>20261205 <TIME_ON:6>081530 ', $adif());
+    }
+
     #[DataProvider('nombres')]
     public function test_reconoce_indicativos(string $nombre, ?string $indicativo): void
     {

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Contacto;
+use App\Models\Escucha;
 use App\Models\User;
 use App\Support\Locator;
 use Illuminate\Support\Carbon;
@@ -54,7 +55,7 @@ class ExportarService
      */
     public function resumen(User $user): array
     {
-        $contactos = $user->contactos()->withCount('escuchas')->get(['id', 'nombre']);
+        $contactos = $user->contactos()->withCount(['escuchas' => $this->confirmadas(...)])->get(['id', 'nombre']);
         $conIndicativo = $contactos->filter(fn (Contacto $c) => $this->indicativo($c->nombre) !== null);
 
         return [
@@ -84,8 +85,8 @@ class ExportarService
 
     /**
      * ADIF con un registro por escucha. ADIF exige el indicativo, así que solo
-     * salen los contactos que lo llevan en el nombre. Sin escuchas se usa la
-     * fecha de la ficha.
+     * salen los contactos que lo llevan en el nombre. Sin escuchas confirmadas
+     * se usa la fecha de la ficha.
      */
     public function adif(User $user): string
     {
@@ -98,7 +99,7 @@ class ExportarService
             .$this->campo('CREATED_TIMESTAMP', now('UTC')->format('Ymd His'))
             ."<EOH>\n\n";
 
-        foreach ($this->contactos($user)->load('escuchas') as $contacto) {
+        foreach ($this->contactos($user)->load(['escuchas' => $this->confirmadas(...)]) as $contacto) {
             $indicativo = $this->indicativo($contacto->nombre);
             if ($indicativo === null) {
                 continue;
@@ -127,6 +128,15 @@ class ExportarService
         }
 
         return $adif;
+    }
+
+    /**
+     * Las del receptor SDR solo dicen que hubo señal: no van al libro de
+     * guardia hasta que el usuario las confirma.
+     */
+    private function confirmadas($consulta): void
+    {
+        $consulta->where('origen', '!=', Escucha::ORIGEN_SDR);
     }
 
     /**

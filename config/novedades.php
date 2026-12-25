@@ -8,7 +8,7 @@
 */
 
 return [
-    'version' => '2026-12-25',
+    'version' => '2026-12-25-sdr',
 
     'puntos' => [
         [
@@ -30,6 +30,12 @@ return [
             'icono' => 'fa-file-export',
             'titulo' => 'Exportar a CHIRP y ADIF',
             'texto' => 'Lleva tus frecuencias al walkie o tus escuchas al libro de guardia, desde el menú.',
+            'en' => 'web',
+        ],
+        [
+            'icono' => 'fa-tower-broadcast',
+            'titulo' => 'Conecta tu SDR#',
+            'texto' => 'Sintoniza tus contactos con un clic, escanéalos y apunta lo que se oye, desde el menú.',
             'en' => 'web',
         ],
         [

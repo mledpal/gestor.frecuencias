@@ -38,7 +38,8 @@ class EscuchaService
      * Registra una escucha. Sin `oida_en` es un «lo acabo de oír»: se usa la
      * hora del servidor y, si es un toque repetido, se devuelve la anterior.
      * Con notas nunca se considera repetida, para no perderlas. Un `uuid` ya
-     * registrado es un reenvío de la app y devuelve la misma escucha.
+     * registrado es un reenvío de la app o del receptor SDR y devuelve la
+     * misma escucha.
      *
      * @param  array<string, mixed>  $datos
      */
@@ -70,7 +71,7 @@ class EscuchaService
             }
 
             $datos['oida_en'] ??= now();
-            $datos['origen'] = Escucha::ORIGEN_MANUAL;
+            $datos['origen'] ??= Escucha::ORIGEN_MANUAL;
 
             return $contacto->escuchas()->create($this->enUtc($datos))->setRelation('contacto', $contacto);
         });

@@ -122,11 +122,28 @@ class ApiEscuchaTest extends FixtureTestCase
         $this->assertSame(1, Escucha::count());
     }
 
-    public function test_el_origen_no_lo_decide_el_cliente(): void
+    public function test_las_del_receptor_se_marcan_y_se_pueden_confirmar(): void
+    {
+        Sanctum::actingAs($this->usuario);
+        $datos = ['origen' => 'sdr', 'uuid' => '0197c0de-0000-7000-8000-000000000001', 'oida_en' => '2026-07-01T10:00:00Z'];
+
+        $id = $this->postJson($this->url(), $datos)->assertCreated()->assertJsonPath('origen', 'sdr')->json('id');
+        // Otra pestaña la envía también: es la misma.
+        $this->postJson($this->url(), $datos)->assertOk()->assertJsonPath('id', $id);
+
+        $this->putJson("/api/v1/escuchas/$id", ['calidad' => 3])->assertOk()->assertJsonPath('origen', 'sdr');
+        $this->putJson("/api/v1/escuchas/$id", ['origen' => 'manual'])->assertOk()->assertJsonPath('origen', 'manual');
+        $this->putJson("/api/v1/escuchas/$id", ['origen' => 'sdr'])->assertStatus(422);
+        $this->postJson($this->url(), ['origen' => 'otro'])->assertStatus(422);
+        $this->postJson($this->url(), ['oida_en' => '2026-07-01T11:00:00Z'])->assertCreated()->assertJsonPath('origen', 'manual');
+    }
+
+    public function test_una_del_receptor_no_se_toma_por_un_toque_repetido(): void
     {
         Sanctum::actingAs($this->usuario);
 
-        $this->postJson($this->url(), ['origen' => 'sdr'])->assertCreated()->assertJsonPath('origen', 'manual');
+        $this->postJson($this->url(), ['origen' => 'sdr', 'oida_en' => now()->toIso8601String()])->assertCreated();
+        $this->postJson($this->url())->assertCreated()->assertJsonPath('origen', 'manual');
     }
 
     public function test_editar_cambia_solo_lo_recibido(): void
