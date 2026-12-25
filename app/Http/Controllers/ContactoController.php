@@ -24,7 +24,7 @@ class ContactoController extends Controller
 
             $user = Auth::user();
 
-            $contactos = Contacto::with(ContactoService::RELACIONES)->where('user_id', $user->id)->orderBy('nombre', 'asc')->get();
+            $contactos = Contacto::with(ContactoService::RELACIONES)->conResumenEscuchas()->where('user_id', $user->id)->orderBy('nombre', 'asc')->get();
 
             return response()->json($contactos);
         } else {

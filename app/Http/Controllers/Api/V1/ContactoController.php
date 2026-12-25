@@ -19,6 +19,7 @@ class ContactoController extends Controller
     public function index(Request $request)
     {
         $contactos = Contacto::with(ContactoService::RELACIONES)
+            ->conResumenEscuchas()
             ->where('user_id', $request->user()->id)
             ->orderBy('nombre', 'asc')
             ->get();
@@ -36,7 +37,7 @@ class ContactoController extends Controller
 
         $contacto = $this->servicio->crear($user, $request->all());
 
-        return (new ContactoResource($contacto->load(ContactoService::RELACIONES)))
+        return (new ContactoResource($contacto->load(ContactoService::RELACIONES)->cargarResumenEscuchas()))
             ->response()->setStatusCode(201);
     }
 
@@ -44,7 +45,7 @@ class ContactoController extends Controller
     {
         $this->authorize('view', $contacto);
 
-        return new ContactoResource($contacto->load([...ContactoService::RELACIONES, 'usuario.roles']));
+        return new ContactoResource($contacto->load([...ContactoService::RELACIONES, 'usuario.roles'])->cargarResumenEscuchas());
     }
 
     public function update(ValidarContacto $request, Contacto $contacto)
@@ -54,7 +55,7 @@ class ContactoController extends Controller
         // La frecuencia siempre se resuelve a partir del texto enviado.
         $contacto = $this->servicio->actualizar($contacto->load('localizacion'), $request->except('frecuencia_id'));
 
-        return new ContactoResource($contacto->load(ContactoService::RELACIONES));
+        return new ContactoResource($contacto->load(ContactoService::RELACIONES)->cargarResumenEscuchas());
     }
 
     public function destroy(Contacto $contacto)

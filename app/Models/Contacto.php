@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Contacto extends Model
 {
@@ -13,6 +15,8 @@ class Contacto extends Model
     protected $table = 'contacto';
 
     protected $fillable = ['nombre', 'comprobado', 'fecha', 'hora', 'localizacion_id', 'frecuencia_id', 'user_id', 'observaciones', 'tipo_id', 'privado', 'calidad', 'repetidor_id', 'banda_id', 'modo_id', 'codificacion_id', 'dcs_id', 'ctcss_id', 'favorito'];
+
+    protected $casts = ['ultima_escucha' => 'datetime'];
 
     /**
      * Relación de un contacto con una frecuencia
@@ -92,6 +96,30 @@ class Contacto extends Model
     public function dcs()
     {
         return $this->belongsTo(Dcs::class);
+    }
+
+    /**
+     * Relación de un contacto con las veces que se ha oído
+     */
+    public function escuchas(): HasMany
+    {
+        return $this->hasMany(Escucha::class);
+    }
+
+    /**
+     * Añade `total_escuchas` y `ultima_escucha` sin cargar el historial.
+     */
+    public function scopeConResumenEscuchas(Builder $query): void
+    {
+        $query->withCount('escuchas as total_escuchas')->withMax('escuchas as ultima_escucha', 'oida_en');
+    }
+
+    /**
+     * Lo mismo que el scope, para un contacto ya cargado.
+     */
+    public function cargarResumenEscuchas(): static
+    {
+        return $this->loadCount('escuchas as total_escuchas')->loadMax('escuchas as ultima_escucha', 'oida_en');
     }
 
     /**

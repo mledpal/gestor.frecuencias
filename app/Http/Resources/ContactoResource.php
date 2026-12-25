@@ -24,6 +24,8 @@ class ContactoResource extends JsonResource
             'comprobado' => (bool) $this->comprobado,
             'privado' => (bool) $this->privado,
             'favorito' => (bool) $this->favorito,
+            'total_escuchas' => $this->whenHas('total_escuchas'),
+            'ultima_escucha' => $this->whenHas('ultima_escucha'),
             'frecuencia_id' => $this->frecuencia_id,
             'frecuencia' => $this->frecuencia?->frecuencia,
             'localizacion' => new LocalizacionResource($this->whenLoaded('localizacion')),

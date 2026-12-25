@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\ContactoController;
 use App\Http\Controllers\Api\V1\MensajeController;
 use App\Http\Controllers\Api\V1\PerfilController;
 use App\Http\Controllers\Api\V1\UsuarioController;
+use App\Http\Controllers\EscuchaController;
 use App\Http\Middleware\ForzarRespuestaJson;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -53,6 +54,13 @@ Route::prefix('v1')->middleware(ForzarRespuestaJson::class)->name('api.')->group
             Route::get('contactos/{contacto}', 'show')->name('contactos.show');
             Route::put('contactos/{contacto}', 'update')->name('contactos.update');
             Route::delete('contactos/{contacto}', 'destroy')->name('contactos.destroy');
+        });
+
+        Route::controller(EscuchaController::class)->group(function () {
+            Route::get('contactos/{contacto}/escuchas', 'index')->name('escuchas.index');
+            Route::post('contactos/{contacto}/escuchas', 'store')->name('escuchas.store');
+            Route::put('escuchas/{escucha}', 'update')->name('escuchas.update');
+            Route::delete('escuchas/{escucha}', 'destroy')->name('escuchas.destroy');
         });
 
         Route::controller(ComentarioController::class)->group(function () {

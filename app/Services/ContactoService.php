@@ -229,7 +229,7 @@ class ContactoService
                 ->where('user_id', '!=', $user->id);
         }
 
-        $busqueda->orderBy('nombre', 'asc');
+        $busqueda->conResumenEscuchas()->orderBy('nombre', 'asc');
 
         if (isset($filtros['nombre'])) {
             $busqueda->where('nombre', 'like', '%'.$filtros['nombre'].'%');

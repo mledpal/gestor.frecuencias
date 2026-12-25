@@ -2,10 +2,14 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ValidarContacto extends FormRequest
 {
+    /** Coordenadas "latitud, longitud" como las copia Google Maps. */
+    public const REGEX_GPS = '/^[-+]?([1-8]?\d(\.\d+)?|90(\.0+)?),\s*[-+]?(180(\.0+)?|((1[0-7]\d)|([1-9]?\d))(\.\d+)?)$/';
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -17,7 +21,7 @@ class ValidarContacto extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -37,7 +41,7 @@ class ValidarContacto extends FormRequest
             'codificacion_id' => 'nullable|integer',
             'dcs_id' => 'nullable|integer',
             'ctcss_id' => 'nullable|integer',
-            'gps' => ['nullable', 'regex:/^[-+]?([1-8]?\d(\.\d+)?|90(\.0+)?),\s*[-+]?(180(\.0+)?|((1[0-7]\d)|([1-9]?\d))(\.\d+)?)$/', 'max:100'],
+            'gps' => ['nullable', 'regex:'.self::REGEX_GPS, 'max:100'],
         ];
     }
 

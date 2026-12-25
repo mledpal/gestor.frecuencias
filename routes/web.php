@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ComentarioController;
 use App\Http\Controllers\ContactoController;
+use App\Http\Controllers\EscuchaController;
 use App\Http\Controllers\MainController;
 use App\Http\Controllers\MensajeController;
 use App\Http\Controllers\ProfileController;
@@ -79,6 +80,13 @@ Route::middleware(['auth', 'dos_pasos'])->group(function () {
         Route::get('ajax/contacto/{id}', 'getContactInfo')->name('contacto_info');
         Route::post('ajax/contacto/{id}', 'actualizar')->name('contacto_actualizar');
         Route::post('/', 'busqueda')->name('contacto_busqueda');
+    });
+
+    Route::controller(EscuchaController::class)->group(function () {
+        Route::get('ajax/contacto/{contacto}/escuchas', 'index')->name('escuchas');
+        Route::post('ajax/contacto/{contacto}/escuchas', 'store')->name('escucha_crear');
+        Route::post('ajax/escucha/{escucha}', 'update')->name('escucha_editar');
+        Route::delete('ajax/escucha/{escucha}', 'destroy')->name('escucha_eliminar');
     });
 
     Route::controller(ComentarioController::class)->group(function () {
