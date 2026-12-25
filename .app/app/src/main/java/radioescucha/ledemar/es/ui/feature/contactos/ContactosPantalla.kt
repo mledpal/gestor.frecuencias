@@ -79,6 +79,7 @@ import radioescucha.ledemar.es.core.network.Contacto
 import radioescucha.ledemar.es.core.util.CampoOrden
 import radioescucha.ledemar.es.core.util.ColoresTailwind
 import radioescucha.ledemar.es.core.util.EstadoContacto
+import radioescucha.ledemar.es.core.util.Formatos
 import radioescucha.ledemar.es.core.util.Orden
 import radioescucha.ledemar.es.core.util.tinteTipo
 import radioescucha.ledemar.es.ui.appViewModel
@@ -382,9 +383,16 @@ fun FilaContacto(contacto: Contacto, alPulsar: (() -> Unit)?, modifier: Modifier
                     overflow = TextOverflow.Ellipsis,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    contacto.tipo?.let { Text(it.nombre, style = MaterialTheme.typography.bodySmall, color = e.rotulo, maxLines = 1) }
+                    Text(
+                        listOfNotNull(contacto.tipo?.nombre, contacto.ultimaEscucha?.let { "Oído el ${Formatos.fechaHoraLocal(it)}" }).joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = e.rotulo,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
                     contacto.usuario?.let { dueno ->
-                        Spacer(Modifier.weight(1f))
+                        Spacer(Modifier.width(8.dp))
                         Avatar(dueno.photo, tamano = 18.dp)
                         Spacer(Modifier.width(6.dp))
                         Text(dueno.username, style = MaterialTheme.typography.bodySmall, color = e.rotulo, maxLines = 1)

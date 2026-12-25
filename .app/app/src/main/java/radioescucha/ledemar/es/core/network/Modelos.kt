@@ -72,7 +72,32 @@ data class Contacto(
     val dcs: OpcionCatalogo? = null,
     val repetidor: Repetidor? = null,
     val usuario: Usuario? = null,
+    @SerialName("total_escuchas") val totalEscuchas: Int = 0,
+    /** ISO en UTC; null si no se ha registrado ninguna escucha. */
+    @SerialName("ultima_escucha") val ultimaEscucha: String? = null,
 )
+
+/** Una de las veces que se ha oído un contacto. Notas y GPS solo llegan al dueño. */
+@Serializable
+data class Escucha(
+    val id: Int,
+    @SerialName("oida_en") val oidaEn: String,
+    val calidad: Int? = null,
+    val notas: String? = null,
+    val gps: String? = null,
+)
+
+@Serializable
+data class PaginaEscuchas(val data: List<Escucha>, val meta: MetaPagina)
+
+@Serializable
+data class MetaPagina(
+    @SerialName("current_page") val pagina: Int,
+    @SerialName("last_page") val ultima: Int,
+    val total: Int,
+) {
+    val hayMas: Boolean get() = pagina < ultima
+}
 
 @Serializable
 data class Selects(
@@ -161,6 +186,18 @@ data class ContactoPeticion(
     val gps: String? = null,
     val offset: String? = null,
     val direccion: String? = null,
+)
+
+/**
+ * Los null no se envían: al crear, sin `oidaEn` el servidor pone su hora; al
+ * editar, el dato no cambia. Un texto vacío sí lo borra.
+ */
+@Serializable
+data class EscuchaPeticion(
+    @SerialName("oida_en") val oidaEn: String? = null,
+    val calidad: Int? = null,
+    val notas: String? = null,
+    val gps: String? = null,
 )
 
 @Serializable

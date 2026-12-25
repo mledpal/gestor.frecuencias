@@ -71,6 +71,7 @@ enum class CampoOrden(val etiqueta: String) {
     NOMBRE("Nombre"),
     FRECUENCIA("Frecuencia"),
     FECHA("Fecha"),
+    ESCUCHA("Última escucha"),
     LOCALIDAD("Localidad"),
     TIPO("Tipo"),
     MODO("Modo"),
@@ -88,6 +89,7 @@ data class Orden(val campo: CampoOrden = CampoOrden.NOMBRE, val descendente: Boo
             ordenar(contactos, { a: String, b: String -> alfabetico.compare(a, b) }) { c ->
                 when (campo) {
                     CampoOrden.FECHA -> c.fecha?.let { "$it ${c.hora.orEmpty()}" }
+                    CampoOrden.ESCUCHA -> c.ultimaEscucha
                     CampoOrden.LOCALIDAD -> c.localizacion?.localidad
                     CampoOrden.TIPO -> c.tipo?.nombre
                     CampoOrden.MODO -> c.modo?.nombre

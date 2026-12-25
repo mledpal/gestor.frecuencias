@@ -1,8 +1,5 @@
 package radioescucha.ledemar.es.ui.feature.contactos
 
-import android.Manifest
-import android.annotation.SuppressLint
-import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -47,20 +44,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
-import com.google.android.gms.tasks.CancellationTokenSource
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
-import kotlin.coroutines.resume
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import radioescucha.ledemar.es.core.network.OpcionCatalogo
 import radioescucha.ledemar.es.core.network.Selects
 import radioescucha.ledemar.es.core.util.Formatos
+import radioescucha.ledemar.es.core.util.permisosUbicacion
+import radioescucha.ledemar.es.core.util.tienePermisoUbicacion
+import radioescucha.ledemar.es.core.util.ubicacionActual
 import radioescucha.ledemar.es.ui.components.BotonSecundario
 import radioescucha.ledemar.es.ui.components.Calidad
 import radioescucha.ledemar.es.ui.components.Campo
@@ -212,7 +206,7 @@ fun FormularioContactoUi(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DialogoFecha(actual: String, alElegir: (String) -> Unit, alCerrar: () -> Unit) {
+internal fun DialogoFecha(actual: String, alElegir: (String) -> Unit, alCerrar: () -> Unit) {
     val inicial = runCatching { LocalDate.parse(actual) }.getOrDefault(LocalDate.now())
     val estado = rememberDatePickerState(initialSelectedDateMillis = inicial.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli())
     DatePickerDialog(
@@ -229,7 +223,7 @@ private fun DialogoFecha(actual: String, alElegir: (String) -> Unit, alCerrar: (
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DialogoHora(actual: String, alElegir: (String) -> Unit, alCerrar: () -> Unit) {
+internal fun DialogoHora(actual: String, alElegir: (String) -> Unit, alCerrar: () -> Unit) {
     val inicial = runCatching { LocalTime.parse(actual) }.getOrDefault(LocalTime.now())
     val estado = rememberTimePickerState(inicial.hour, inicial.minute, is24Hour = true)
     AlertDialog(
@@ -249,7 +243,6 @@ private fun DialogoHora(actual: String, alElegir: (String) -> Unit, alCerrar: ()
  * Rellena el GPS con la ubicación actual del dispositivo (no existe en la
  * web, donde el GPS se teclea o se elige en el mapa).
  */
-@SuppressLint("MissingPermission")
 @Composable
 fun BotonMiUbicacion(alObtener: (String) -> Unit) {
     val context = LocalContext.current
@@ -259,15 +252,7 @@ fun BotonMiUbicacion(alObtener: (String) -> Unit) {
     val obtener: () -> Unit = {
         buscando = true
         scope.launch {
-            val cliente = LocationServices.getFusedLocationProviderClient(context)
-            val token = CancellationTokenSource()
-            val ubicacion = suspendCancellableCoroutine { cont ->
-                cliente.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, token.token)
-                    .addOnSuccessListener { cont.resume(it) }
-                    .addOnFailureListener { cont.resume(null) }
-                cont.invokeOnCancellation { token.cancel() }
-            }
-            ubicacion?.let { alObtener(Formatos.formatearGps(it.latitude, it.longitude)) }
+            ubicacionActual(context)?.let(alObtener)
             buscando = false
         }
     }
@@ -280,9 +265,7 @@ fun BotonMiUbicacion(alObtener: (String) -> Unit) {
         texto = if (buscando) "Obteniendo ubicación…" else "Usar mi ubicación actual",
         icono = Icons.Filled.MyLocation,
         alPulsar = {
-            val concedido = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-                ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-            if (concedido) obtener() else permiso.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            if (tienePermisoUbicacion(context)) obtener() else permiso.launch(permisosUbicacion)
         },
         habilitado = !buscando,
     )

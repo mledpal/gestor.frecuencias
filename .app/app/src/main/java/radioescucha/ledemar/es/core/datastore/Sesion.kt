@@ -1,6 +1,7 @@
 package radioescucha.ledemar.es.core.datastore
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -30,6 +31,7 @@ class Sesion(
     private val claveTema = stringPreferencesKey("tema")
     private val claveFiltros = stringPreferencesKey("filtros")
     private val claveOrden = stringPreferencesKey("orden")
+    private val claveEscuchaUbicacion = booleanPreferencesKey("escucha_con_ubicacion")
 
     @Volatile
     var token: String? = null
@@ -48,6 +50,7 @@ class Sesion(
 
     val filtros = context.dataStore.data.map { prefs -> prefs[claveFiltros] }
     val orden = context.dataStore.data.map { prefs -> prefs[claveOrden] }
+    val escuchaConUbicacion = context.dataStore.data.map { prefs -> prefs[claveEscuchaUbicacion] ?: false }
 
     init {
         scope.launch {
@@ -100,6 +103,10 @@ class Sesion(
 
     suspend fun guardarOrden(valor: String) {
         context.dataStore.edit { it[claveOrden] = valor }
+    }
+
+    suspend fun guardarEscuchaConUbicacion(activa: Boolean) {
+        context.dataStore.edit { it[claveEscuchaUbicacion] = activa }
     }
 
     suspend fun guardarFiltros(valor: String) {

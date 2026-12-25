@@ -56,6 +56,33 @@ class FormatosTest {
     }
 
     @Test
+    fun la_hora_de_una_escucha_va_y_vuelve_de_utc() {
+        val madrid = java.time.ZoneId.of("Europe/Madrid")
+        assertEquals("01/01/2027 00:30", Formatos.fechaHoraLocal("2026-12-31T23:30:00.000000Z", madrid))
+        assertEquals("2026-12-31T23:30:00Z", Formatos.aUtc("2027-01-01", "00:30", madrid))
+        assertEquals("2026-07-01T08:00:00Z", Formatos.aUtc("2026-07-01", "10:00", madrid))
+        assertEquals("", Formatos.fechaHoraLocal(null, madrid))
+    }
+
+    @Test
+    fun ordena_por_ultima_escucha_con_los_no_oidos_al_final() {
+        fun contacto(id: Int, ultima: String?) = Contacto(id = id, userId = 1, nombre = "c$id", ultimaEscucha = ultima)
+        val lista = listOf(contacto(1, null), contacto(2, "2026-12-05T08:00:00.000000Z"), contacto(3, "2026-11-30T23:00:00.000000Z"))
+        assertEquals(listOf(2, 3, 1), Orden(CampoOrden.ESCUCHA, descendente = true).aplicar(lista).map { it.id })
+        assertEquals(listOf(3, 2, 1), Orden(CampoOrden.ESCUCHA).aplicar(lista).map { it.id })
+    }
+
+    @Test
+    fun la_escucha_de_otro_usuario_llega_sin_notas_ni_gps() {
+        val json = Json { ignoreUnknownKeys = true }
+        val pagina = json.decodeFromString<radioescucha.ledemar.es.core.network.PaginaEscuchas>(
+            """{"data":[{"id":4,"contacto_id":3,"oida_en":"2026-12-05T08:00:00.000000Z","calidad":null}],"links":{},"meta":{"current_page":1,"last_page":2,"total":21}}""",
+        )
+        assertNull(pagina.data.single().notas)
+        assertTrue(pagina.meta.hayMas)
+    }
+
+    @Test
     fun formatea_fecha_iso_de_laravel() {
         assertEquals("1 oct 2026", Formatos.fechaDia("2026-10-01"))
         assertTrue(Formatos.fechaHoraLarga("2026-10-18T13:20:00.000000Z").contains("2026"))

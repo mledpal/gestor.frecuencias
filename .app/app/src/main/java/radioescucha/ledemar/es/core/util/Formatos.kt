@@ -1,6 +1,8 @@
 package radioescucha.ledemar.es.core.util
 
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -18,6 +20,8 @@ object Formatos {
     private val soloHora = DateTimeFormatter.ofPattern("HH:mm", es)
     private val fechaDia = DateTimeFormatter.ofPattern("d MMM yyyy", es)
 
+    private val fechaCompleta = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm", es)
+
     private fun parsear(iso: String?): OffsetDateTime? =
         iso?.let { runCatching { OffsetDateTime.parse(it).atZoneSameInstant(madrid).toOffsetDateTime() }.getOrNull() }
 
@@ -29,6 +33,18 @@ object Formatos {
         val fecha = parsear(iso) ?: return ""
         return if (fecha.toLocalDate() == LocalDate.now(madrid)) fecha.format(soloHora) else fecha.format(fechaCorta)
     }
+
+    /** Hora UTC del servidor en la zona del dispositivo (escuchas). */
+    fun aHoraLocal(iso: String?, zona: ZoneId = ZoneId.systemDefault()): LocalDateTime? =
+        iso?.let { runCatching { OffsetDateTime.parse(it).atZoneSameInstant(zona).toLocalDateTime() }.getOrNull() }
+
+    /** "25/12/2026 10:32" en la zona del dispositivo. */
+    fun fechaHoraLocal(iso: String?, zona: ZoneId = ZoneId.systemDefault()): String =
+        aHoraLocal(iso, zona)?.format(fechaCompleta) ?: ""
+
+    /** Fecha "2026-12-25" y hora "10:32" del dispositivo a ISO en UTC. */
+    fun aUtc(fecha: String, hora: String, zona: ZoneId = ZoneId.systemDefault()): String =
+        LocalDate.parse(fecha).atTime(LocalTime.parse(hora)).atZone(zona).toInstant().toString()
 
     /** "2026-10-01" -> "1 oct 2026". */
     fun fechaDia(fecha: String?): String =

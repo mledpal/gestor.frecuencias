@@ -56,6 +56,19 @@ interface ApiService {
     @POST("api/v1/contactos/buscar")
     suspend fun buscarContactos(@Body peticion: BusquedaPeticion): List<Contacto>
 
+    // ---- Escuchas ----
+    @GET("api/v1/contactos/{id}/escuchas")
+    suspend fun escuchas(@Path("id") contactoId: Int, @Query("page") pagina: Int): PaginaEscuchas
+
+    @POST("api/v1/contactos/{id}/escuchas")
+    suspend fun crearEscucha(@Path("id") contactoId: Int, @Body peticion: EscuchaPeticion): Escucha
+
+    @PUT("api/v1/escuchas/{id}")
+    suspend fun actualizarEscucha(@Path("id") id: Int, @Body peticion: EscuchaPeticion): Escucha
+
+    @DELETE("api/v1/escuchas/{id}")
+    suspend fun eliminarEscucha(@Path("id") id: Int)
+
     // ---- Comentarios ----
     @GET("api/v1/comentarios")
     suspend fun comentarios(

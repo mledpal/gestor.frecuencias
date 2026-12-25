@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Hearing
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -23,7 +24,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,18 +59,22 @@ import radioescucha.ledemar.es.core.network.Resultado
 import radioescucha.ledemar.es.core.network.Selects
 import radioescucha.ledemar.es.core.util.ColoresTailwind
 import radioescucha.ledemar.es.core.util.tinteTipo
+import radioescucha.ledemar.es.core.util.ubicacionActual
 import radioescucha.ledemar.es.data.ContactosRepositorio
 import radioescucha.ledemar.es.ui.appViewModel
 import radioescucha.ledemar.es.ui.components.Avatar
 import radioescucha.ledemar.es.ui.components.BarraInferior
 import radioescucha.ledemar.es.ui.components.BarraSuperior
 import radioescucha.ledemar.es.ui.components.BotonPrincipal
+import radioescucha.ledemar.es.ui.components.BotonSecundario
 import radioescucha.ledemar.es.ui.components.Cargando
 import radioescucha.ledemar.es.ui.components.DialogoConfirmar
 import radioescucha.ledemar.es.ui.components.EstadoVacio
 import radioescucha.ledemar.es.ui.components.GlifosContacto
 import radioescucha.ledemar.es.ui.components.PantallaLcd
 import radioescucha.ledemar.es.ui.feature.comentarios.ComentariosSeccion
+import radioescucha.ledemar.es.ui.feature.escuchas.EscuchasSeccion
+import radioescucha.ledemar.es.ui.feature.escuchas.EscuchasViewModel
 import radioescucha.ledemar.es.ui.theme.escaner
 
 data class ContactoEstado(
@@ -234,6 +242,19 @@ fun ContactoPantalla(
         }
     }
 
+    // Sin contacto guardado (alta) no hay historial.
+    val escuchas = id?.let { appViewModel(clave = "escuchas-$it") { c -> EscuchasViewModel(c.contactosRepositorio, c.sesion, it) } }
+    LaunchedEffect(escuchas) {
+        escuchas?.avisos?.collect { aviso ->
+            // Un aviso nuevo sustituye al anterior, sin esperar a que caduque.
+            snackbar.currentSnackbarData?.dismiss()
+            scope.launch {
+                val r = snackbar.showSnackbar(aviso.texto, actionLabel = aviso.deshacer?.let { "Deshacer" }, duration = if (aviso.deshacer != null) SnackbarDuration.Long else SnackbarDuration.Short)
+                if (r == SnackbarResult.ActionPerformed) aviso.deshacer?.let(escuchas::borrar)
+            }
+        }
+    }
+
     val contacto = estado.contacto
     val propio = vm.esPropio
     val editable = propio
@@ -285,6 +306,7 @@ fun ContactoPantalla(
                                 .clip(MaterialTheme.shapes.extraSmall)
                                 .background(ColoresTailwind.aColor(tipo?.color).tinteTipo()),
                         )
+                        if (contacto != null && propio && escuchas != null) BotonOir(escuchas)
                         contacto?.usuario?.takeIf { !propio }?.let { dueno ->
                             Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Avatar(dueno.photo, tamano = 32.dp, admin = dueno.isAdmin)
@@ -302,7 +324,8 @@ fun ContactoPantalla(
                 if (contacto != null) {
                     PrimaryTabRow(selectedTabIndex = pestana, containerColor = Color.Transparent) {
                         Tab(pestana == 0, onClick = { pestana = 0 }, text = { Text("Datos") })
-                        Tab(pestana == 1, onClick = { pestana = 1 }, text = { Text("Comentarios") })
+                        Tab(pestana == 1, onClick = { pestana = 1 }, text = { Text("Escuchas") })
+                        Tab(pestana == 2, onClick = { pestana = 2 }, text = { Text("Comentarios") })
                     }
                 }
 
@@ -318,6 +341,8 @@ fun ContactoPantalla(
                             .verticalScroll(rememberScrollState())
                             .padding(16.dp),
                     )
+                } else if (pestana == 1) {
+                    escuchas?.let { EscuchasSeccion(it, propio, Modifier.fillMaxSize()) }
                 } else {
                     val frecuenciaId = contacto.frecuenciaId
                     if (frecuenciaId != null) {
@@ -339,4 +364,19 @@ fun ContactoPantalla(
             alCancelar = { confirmarBorrado = false },
         )
     }
+}
+
+/** Registra una escucha con un toque, desde cualquier pestaña de la ficha. */
+@Composable
+private fun BotonOir(vm: EscuchasViewModel) {
+    val context = LocalContext.current.applicationContext
+    val estado by vm.estado.collectAsStateWithLifecycle()
+    val conUbicacion by vm.conUbicacion.collectAsStateWithLifecycle()
+    BotonSecundario(
+        "Lo acabo de oír",
+        { vm.oir(if (conUbicacion) ({ ubicacionActual(context) }) else null) },
+        Modifier.padding(top = 10.dp),
+        icono = Icons.Filled.Hearing,
+        habilitado = !estado.ocupado && !estado.cargando,
+    )
 }

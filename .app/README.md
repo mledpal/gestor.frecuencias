@@ -52,6 +52,7 @@ se crean con `appViewModel { ... }` a partir del `AppContainer`.
   totales, filtros combinables y orden), crear/editar/eliminar con frecuencia, banda, modo, calidad,
   localización (mapa y "mi ubicación"), repetidor y codificación (CTCSS/DCS).
 - Búsqueda en tus contactos o en los públicos de la comunidad, y "Agregar a mis contactos".
+- Historial de escuchas: «Lo acabo de oír» registra una con un toque (ubicación opcional, desactivada de inicio) y se puede deshacer.
 - Comentarios por frecuencia + localización, en tiempo real.
 - Mensajería privada con envío optimista y tiempo real; búsqueda de usuarios.
 - Perfil: datos, localización, foto (recorte 1:1 automático), contraseña, tema (compartido con la web), borrar cuenta.

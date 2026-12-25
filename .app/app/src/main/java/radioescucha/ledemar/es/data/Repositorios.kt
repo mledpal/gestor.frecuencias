@@ -17,6 +17,7 @@ import radioescucha.ledemar.es.core.network.ComentarioPeticion
 import radioescucha.ledemar.es.core.network.Contacto
 import radioescucha.ledemar.es.core.network.ContactoPeticion
 import radioescucha.ledemar.es.core.network.EmailPeticion
+import radioescucha.ledemar.es.core.network.EscuchaPeticion
 import radioescucha.ledemar.es.core.network.Localizacion
 import radioescucha.ledemar.es.core.network.LoginPeticion
 import radioescucha.ledemar.es.core.network.MensajePeticion
@@ -103,6 +104,25 @@ class ContactosRepositorio(private val api: ApiService, private val json: Json) 
 
     suspend fun buscar(peticion: BusquedaPeticion) =
         llamar(json) { api.buscarContactos(peticion) }.alOk { _busqueda.value = it }
+
+    /** La primera página trae también el total y la última: pone al día la lista. */
+    suspend fun escuchas(contactoId: Int, pagina: Int = 1) =
+        llamar(json) { api.escuchas(contactoId, pagina) }.alOk { r ->
+            if (pagina != 1) return@alOk
+            val resumir = { c: Contacto ->
+                if (c.id == contactoId) c.copy(totalEscuchas = r.meta.total, ultimaEscucha = r.data.firstOrNull()?.oidaEn) else c
+            }
+            _contactos.update { it.map(resumir) }
+            _busqueda.update { it?.map(resumir) }
+        }
+
+    suspend fun registrarEscucha(contactoId: Int, peticion: EscuchaPeticion) =
+        llamar(json) { api.crearEscucha(contactoId, peticion) }
+
+    suspend fun actualizarEscucha(id: Int, peticion: EscuchaPeticion) =
+        llamar(json) { api.actualizarEscucha(id, peticion) }
+
+    suspend fun eliminarEscucha(id: Int) = llamar(json) { api.eliminarEscucha(id) }
 
     fun limpiarBusqueda() {
         _busqueda.value = null
