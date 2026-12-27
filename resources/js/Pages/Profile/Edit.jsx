@@ -3,6 +3,7 @@ import DeleteUserForm from "./Partials/DeleteUserForm";
 import UpdatePasswordForm from "./Partials/UpdatePasswordForm";
 import UploadImage from "./Partials/UploadImage";
 import UpdateProfileInformationForm from "./Partials/UpdateProfileInformationForm";
+import UsuariosBloqueados from "./Partials/UsuariosBloqueados";
 import UpdateLocalizacionForm from "./Partials/UpdateLocalizacionForm";
 import { SelectorTema } from "@/Components/Temas/SelectorTema";
 import { Head, Link } from "@inertiajs/react";
@@ -58,6 +59,10 @@ export default function Edit({ mustVerifyEmail, status, user, dosPasos }) {
                         <Link href={route("dos_pasos")} className="text-enlace">
                             {dosPasos ? "Gestionar" : "Activar"}
                         </Link>
+                    </div>
+
+                    <div className="p-4 sm:p-8 bg-panel border border-escborde sm:rounded-lg">
+                        <UsuariosBloqueados />
                     </div>
 
                     <div className="p-4 sm:p-8 bg-panel border border-escborde sm:rounded-lg">

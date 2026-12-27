@@ -108,7 +108,6 @@ class PerfilController extends Controller
         ]);
 
         $usuario = $request->user();
-        $usuario->tokens()->delete();
         $usuario->delete();
 
         return response()->noContent();

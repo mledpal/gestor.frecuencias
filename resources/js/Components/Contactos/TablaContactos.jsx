@@ -4,6 +4,7 @@ import { Repetidor } from "./Icons/Repetidor";
 import { Gps } from "./Icons/Gps";
 import { Privado } from "./Icons/Privado";
 import { Favorito } from "./Icons/Favorito";
+import { CabeceraOrden } from "@/Components/Orden/CabeceraOrden";
 import { formatearEscucha } from "@/Helpers/escuchas";
 import { CAMPOS_ORDEN } from "@/Helpers/filtrosContactos";
 
@@ -36,42 +37,15 @@ export const TablaContactos = memo(function TablaContactos({
         <table className="w-full text-left text-sm">
             <thead className="sticky top-0 z-10 bg-panel text-rotulo">
                 <tr className="border-b border-escborde">
-                    {COLUMNAS.map((campo) => {
-                        const activa = orden.campo === campo;
-
-                        return (
-                            <th
-                                key={campo}
-                                scope="col"
-                                aria-sort={
-                                    !activa
-                                        ? undefined
-                                        : orden.descendente
-                                          ? "descending"
-                                          : "ascending"
-                                }
-                                className="font-medium"
-                            >
-                                <button
-                                    type="button"
-                                    onClick={() => ordenarPor(campo)}
-                                    className={`w-full px-4 py-3 flex items-center gap-2 hover:text-texto ${
-                                        activa ? "text-texto" : ""
-                                    }`}
-                                >
-                                    {CAMPOS_ORDEN[campo]}
-                                    <i
-                                        className={`fa-solid text-xs ${
-                                            orden.descendente
-                                                ? "fa-chevron-down"
-                                                : "fa-chevron-up"
-                                        } ${activa ? "" : "invisible"}`}
-                                        aria-hidden="true"
-                                    ></i>
-                                </button>
-                            </th>
-                        );
-                    })}
+                    {COLUMNAS.map((campo) => (
+                        <CabeceraOrden
+                            key={campo}
+                            campo={campo}
+                            etiqueta={CAMPOS_ORDEN[campo]}
+                            orden={orden}
+                            ordenarPor={ordenarPor}
+                        />
+                    ))}
                     <th scope="col" className="px-4 py-3 font-medium">
                         Estado
                     </th>

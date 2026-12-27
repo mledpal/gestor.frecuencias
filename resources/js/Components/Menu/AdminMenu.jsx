@@ -16,6 +16,17 @@ export const AdminMenu = ({ setVista, setVisible }) => {
                 className="p-2 w-full flex flex-row items-center justify-between cursor-pointer rounded-xl hover:bg-colorbg300 hover:drop-shadow-xs "
                 onClick={() => {
                     setVisible(null);
+                    setVista("admin_denuncias");
+                }}
+            >
+                <i className="fa-solid fa-shield-halved text-rotulo"></i>
+                Denuncias
+            </li>
+
+            <li
+                className="p-2 w-full flex flex-row items-center justify-between cursor-pointer rounded-xl hover:bg-colorbg300 hover:drop-shadow-xs "
+                onClick={() => {
+                    setVisible(null);
                     setVista("admin_tipo_codificacion");
                 }}
             >

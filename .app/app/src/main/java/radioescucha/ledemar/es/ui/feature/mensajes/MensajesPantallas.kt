@@ -2,6 +2,7 @@ package radioescucha.ledemar.es.ui.feature.mensajes
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -83,6 +84,9 @@ import radioescucha.ledemar.es.ui.components.EstadoVacio
 import radioescucha.ledemar.es.ui.components.Panel
 import radioescucha.ledemar.es.ui.components.coloresCampo
 import radioescucha.ledemar.es.ui.contenedor
+import radioescucha.ledemar.es.ui.feature.moderacion.BotonModerar
+import radioescucha.ledemar.es.ui.feature.moderacion.Denunciable
+import radioescucha.ledemar.es.ui.feature.moderacion.DialogoModerar
 import radioescucha.ledemar.es.ui.theme.escaner
 
 // ------------------------------------------------------------------
@@ -279,6 +283,8 @@ fun ChatPantalla(usuarioId: Int, username: String, alVolver: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     var texto by rememberSaveable { mutableStateOf("") }
     val lista = rememberLazyListState()
+    var moderando by remember { mutableStateOf<Denunciable?>(null) }
+    val nombreOtro = estado.otro?.username ?: username
 
     LaunchedEffect(estado.mensajes.firstOrNull()?.id) { lista.animateScrollToItem(0) }
     LaunchedEffect(estado.error) { estado.error?.let { snackbar.showSnackbar(it); vm.descartarError() } }
@@ -300,7 +306,7 @@ fun ChatPantalla(usuarioId: Int, username: String, alVolver: () -> Unit) {
                         }
                     }
                 },
-            )
+            ) { BotonModerar { moderando = Denunciable("usuario", usuarioId, usuarioId, nombreOtro) } }
         },
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
@@ -335,14 +341,26 @@ fun ChatPantalla(usuarioId: Int, username: String, alVolver: () -> Unit) {
                     .padding(padding)
                     .fillMaxSize(),
             ) {
-                items(estado.mensajes, key = { it.id }) { m -> Burbuja(m, propio = m.remitenteId == yo, pendiente = m.id < 0) }
+                items(estado.mensajes, key = { it.id }) { m ->
+                    Burbuja(
+                        m,
+                        propio = m.remitenteId == yo,
+                        pendiente = m.id < 0,
+                        alDenunciar = { moderando = Denunciable("mensaje", m.id, m.remitenteId, nombreOtro) },
+                    )
+                }
             }
         }
     }
+
+    moderando?.let {
+        DialogoModerar(it, alCerrar = { moderando = null }, alBloquear = { moderando = null; alVolver() })
+    }
 }
 
+/** Los mensajes recibidos se denuncian con una pulsación larga. */
 @Composable
-private fun Burbuja(m: Mensaje, propio: Boolean, pendiente: Boolean) {
+private fun Burbuja(m: Mensaje, propio: Boolean, pendiente: Boolean, alDenunciar: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (propio) Arrangement.End else Arrangement.Start) {
         Card(
             shape = RoundedCornerShape(
@@ -356,7 +374,8 @@ private fun Burbuja(m: Mensaje, propio: Boolean, pendiente: Boolean) {
             border = BorderStroke(1.dp, MaterialTheme.escaner.borde),
             modifier = Modifier.widthIn(max = 300.dp),
         ) {
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
+            val pulsable = if (propio) Modifier else Modifier.combinedClickable(onLongClickLabel = "Denunciar mensaje", onLongClick = alDenunciar, onClick = {})
+            Column(pulsable.padding(horizontal = 14.dp, vertical = 8.dp)) {
                 Text(m.mensaje, style = MaterialTheme.typography.bodyLarge)
                 Text(
                     if (pendiente) "Enviando…" else Formatos.fechaHoraCorta(m.creadoEn),

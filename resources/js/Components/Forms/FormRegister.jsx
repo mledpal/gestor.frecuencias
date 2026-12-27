@@ -170,6 +170,28 @@ export const FormRegister = () => {
                 </div>
             </div>
 
+            <p className="acceso-legal">
+                Al crear la cuenta aceptas las{" "}
+                <a
+                    href={route("normas")}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="enlace"
+                >
+                    normas de uso
+                </a>{" "}
+                y la{" "}
+                <a
+                    href={route("privacidad")}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="enlace"
+                >
+                    política de privacidad
+                </a>
+                .
+            </p>
+
             <PrimaryButton disabled={processing}>
                 Crear cuenta
             </PrimaryButton>

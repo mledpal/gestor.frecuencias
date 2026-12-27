@@ -29,6 +29,23 @@ export const MenuAyuda = () => {
                 Ayuda
             </li>
 
+            {[
+                ["normas", "fa-scale-balanced", "Normas de uso"],
+                ["privacidad", "fa-user-shield", "Privacidad"],
+            ].map(([ruta, icono, texto]) => (
+                <li key={ruta}>
+                    <a
+                        href={route(ruta)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="p-2 w-full flex flex-row items-center justify-between rounded-xl hover:bg-colorbg300 hover:drop-shadow-xs"
+                    >
+                        <i className={`fa-solid ${icono}`} aria-hidden="true"></i>
+                        {texto}
+                    </a>
+                </li>
+            ))}
+
             <hr className="my-2" />
 
             <Link

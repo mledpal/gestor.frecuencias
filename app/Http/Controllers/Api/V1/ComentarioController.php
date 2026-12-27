@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ValidarComentario;
 use App\Http\Resources\ComentarioResource;
 use App\Models\Comentario;
+use App\Services\ModeracionService;
 use Exception;
 use Illuminate\Http\Request;
 
@@ -16,7 +17,7 @@ class ComentarioController extends Controller
     /**
      * Comentarios de una frecuencia + localización (también sin localización).
      */
-    public function index(Request $request)
+    public function index(Request $request, ModeracionService $moderacion)
     {
         $request->validate([
             'frecuencia_id' => 'required|integer',
@@ -26,6 +27,7 @@ class ComentarioController extends Controller
         $comentarios = Comentario::with('user.roles')
             ->where('frecuencia_id', $request->frecuencia_id)
             ->where('localizacion_id', $request->localizacion_id)
+            ->whereNotIn('user_id', $moderacion->idsOcultos($request->user()))
             ->orderBy('created_at', 'desc')
             ->get();
 

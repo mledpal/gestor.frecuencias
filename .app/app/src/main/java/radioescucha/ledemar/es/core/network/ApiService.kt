@@ -112,6 +112,19 @@ interface ApiService {
     @GET("api/v1/usuarios/{id}")
     suspend fun usuario(@Path("id") id: Int): Usuario
 
+    // ---- Bloqueos y denuncias ----
+    @GET("api/v1/bloqueados")
+    suspend fun bloqueados(): List<Usuario>
+
+    @POST("api/v1/usuarios/{id}/bloqueo")
+    suspend fun bloquear(@Path("id") usuarioId: Int)
+
+    @DELETE("api/v1/usuarios/{id}/bloqueo")
+    suspend fun desbloquear(@Path("id") usuarioId: Int)
+
+    @POST("api/v1/denuncias")
+    suspend fun denunciar(@Body peticion: DenunciaPeticion)
+
     // ---- Perfil ----
     @PATCH("api/v1/perfil")
     suspend fun actualizarPerfil(@Body peticion: PerfilPeticion): Usuario
@@ -133,6 +146,12 @@ interface ApiService {
     suspend fun eliminarCuenta(@Body peticion: PasswordSimple)
 
     // ---- Administración ----
+    @GET("api/v1/admin/denuncias")
+    suspend fun adminDenuncias(): List<Denuncia>
+
+    @POST("api/v1/admin/denuncias/{id}")
+    suspend fun adminResolverDenuncia(@Path("id") id: Int, @Body peticion: ResolucionPeticion)
+
     @GET("api/v1/admin/usuarios")
     suspend fun adminUsuarios(): List<Usuario>
 

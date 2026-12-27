@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\MensajeController;
 use App\Http\Controllers\Api\V1\PerfilController;
 use App\Http\Controllers\Api\V1\UsuarioController;
 use App\Http\Controllers\EscuchaController;
+use App\Http\Controllers\ModeracionController;
 use App\Http\Controllers\NovedadesController;
 use App\Http\Middleware\ForzarRespuestaJson;
 use Illuminate\Http\Request;
@@ -85,6 +86,18 @@ Route::prefix('v1')->middleware(ForzarRespuestaJson::class)->name('api.')->group
         Route::controller(UsuarioController::class)->group(function () {
             Route::post('usuarios/buscar', 'buscar')->name('usuarios.buscar');
             Route::get('usuarios/{usuario}', 'show')->name('usuarios.show');
+        });
+
+        Route::controller(ModeracionController::class)->group(function () {
+            Route::get('bloqueados', 'bloqueados')->name('bloqueados');
+            Route::post('usuarios/{usuario}/bloqueo', 'bloquear')->name('usuarios.bloquear');
+            Route::delete('usuarios/{usuario}/bloqueo', 'desbloquear')->name('usuarios.desbloquear');
+            Route::post('denuncias', 'denunciar')->middleware('throttle:20,1')->name('denuncias.store');
+
+            Route::middleware('can:admin')->group(function () {
+                Route::get('admin/denuncias', 'denuncias')->name('admin.denuncias.index');
+                Route::post('admin/denuncias/{denuncia}', 'resolver')->name('admin.denuncias.resolver');
+            });
         });
 
         Route::controller(PerfilController::class)->prefix('perfil')->name('perfil.')->group(function () {

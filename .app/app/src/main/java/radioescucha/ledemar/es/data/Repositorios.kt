@@ -10,6 +10,8 @@ import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import radioescucha.ledemar.es.core.datastore.Sesion
 import radioescucha.ledemar.es.core.datastore.Tema
+import radioescucha.ledemar.es.core.network.DenunciaPeticion
+import radioescucha.ledemar.es.core.network.ResolucionPeticion
 import radioescucha.ledemar.es.core.network.ApiService
 import radioescucha.ledemar.es.core.network.BusquedaPeticion
 import radioescucha.ledemar.es.core.network.BusquedaUsuariosPeticion
@@ -187,6 +189,9 @@ class ContactosRepositorio(
     suspend fun actividad(contactoId: Int) =
         llamar(json) { api.actividad(contactoId, ZoneId.systemDefault().id) }
 
+    /** Al bloquear a un usuario, sus contactos salen de los resultados. */
+    fun quitarDeBusqueda(usuarioId: Int) = _busqueda.update { lista -> lista?.filterNot { it.userId == usuarioId } }
+
     fun limpiarBusqueda() {
         _busqueda.value = null
     }
@@ -231,6 +236,14 @@ class SocialRepositorio(private val api: ApiService, private val json: Json) {
     suspend fun buscarUsuarios(peticion: BusquedaUsuariosPeticion) = llamar(json) { api.buscarUsuarios(peticion) }
 
     suspend fun usuario(id: Int) = llamar(json) { api.usuario(id) }
+
+    suspend fun bloqueados() = llamar(json) { api.bloqueados() }
+
+    suspend fun bloquear(usuarioId: Int) = llamar(json) { api.bloquear(usuarioId) }
+
+    suspend fun desbloquear(usuarioId: Int) = llamar(json) { api.desbloquear(usuarioId) }
+
+    suspend fun denunciar(peticion: DenunciaPeticion) = llamar(json) { api.denunciar(peticion) }
 }
 
 /**
@@ -279,6 +292,11 @@ class PerfilRepositorio(private val api: ApiService, private val sesion: Sesion,
  * Panel de administración.
  */
 class AdminRepositorio(private val api: ApiService, private val json: Json) {
+
+    suspend fun denuncias() = llamar(json) { api.adminDenuncias() }
+
+    suspend fun resolverDenuncia(id: Int, eliminar: Boolean) =
+        llamar(json) { api.adminResolverDenuncia(id, ResolucionPeticion(eliminar)) }
 
     suspend fun usuarios() = llamar(json) { api.adminUsuarios() }
 

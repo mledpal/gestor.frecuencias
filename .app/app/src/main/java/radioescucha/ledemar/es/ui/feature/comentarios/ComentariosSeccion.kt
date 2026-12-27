@@ -55,6 +55,9 @@ import radioescucha.ledemar.es.ui.components.EstadoVacio
 import radioescucha.ledemar.es.ui.components.Panel
 import radioescucha.ledemar.es.ui.components.coloresCampo
 import radioescucha.ledemar.es.ui.contenedor
+import radioescucha.ledemar.es.ui.feature.moderacion.BotonModerar
+import radioescucha.ledemar.es.ui.feature.moderacion.Denunciable
+import radioescucha.ledemar.es.ui.feature.moderacion.DialogoModerar
 
 data class ComentariosEstado(
     val cargando: Boolean = true,
@@ -140,6 +143,7 @@ fun ComentariosSeccion(frecuenciaId: Int, localizacionId: Int?, modifier: Modifi
     var texto by remember { mutableStateOf("") }
     var editando by remember { mutableStateOf<Comentario?>(null) }
     var borrando by remember { mutableStateOf<Comentario?>(null) }
+    var moderando by remember { mutableStateOf<Denunciable?>(null) }
 
     Column(modifier) {
         Row(
@@ -179,7 +183,15 @@ fun ComentariosSeccion(frecuenciaId: Int, localizacionId: Int?, modifier: Modifi
                 items(estado.comentarios, key = { it.id }) { c ->
                     // Igual que ComentarioPolicy: propietario o administrador.
                     val gestionable = usuario?.isAdmin == true || c.user?.id == usuario?.id
-                    TarjetaComentario(c, gestionable, alEditar = { editando = c }, alBorrar = { borrando = c })
+                    TarjetaComentario(
+                        c,
+                        gestionable,
+                        alEditar = { editando = c },
+                        alBorrar = { borrando = c },
+                        alModerar = c.user?.takeIf { it.id != usuario?.id }?.let { autor ->
+                            { moderando = Denunciable("comentario", c.id, autor.id, autor.username) }
+                        },
+                    )
                 }
             }
         }
@@ -201,6 +213,10 @@ fun ComentariosSeccion(frecuenciaId: Int, localizacionId: Int?, modifier: Modifi
         )
     }
 
+    moderando?.let {
+        DialogoModerar(it, alCerrar = { moderando = null }, alBloquear = { moderando = null; vm.cargar() })
+    }
+
     borrando?.let { c ->
         DialogoConfirmar(
             titulo = "Eliminar comentario",
@@ -215,7 +231,7 @@ fun ComentariosSeccion(frecuenciaId: Int, localizacionId: Int?, modifier: Modifi
 }
 
 @Composable
-private fun TarjetaComentario(c: Comentario, gestionable: Boolean, alEditar: () -> Unit, alBorrar: () -> Unit) {
+private fun TarjetaComentario(c: Comentario, gestionable: Boolean, alEditar: () -> Unit, alBorrar: () -> Unit, alModerar: (() -> Unit)?) {
     Panel {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -225,6 +241,7 @@ private fun TarjetaComentario(c: Comentario, gestionable: Boolean, alEditar: () 
                     Text(c.user?.username ?: "Usuario", style = MaterialTheme.typography.titleSmall)
                     Text(Formatos.fechaHoraLarga(c.creadoEn), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                alModerar?.let { BotonModerar(it) }
                 if (gestionable) {
                     IconButton(onClick = alEditar) { Icon(Icons.Filled.Edit, "Editar") }
                     IconButton(onClick = alBorrar) { Icon(Icons.Filled.Delete, "Eliminar") }

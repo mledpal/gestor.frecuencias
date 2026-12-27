@@ -2,6 +2,7 @@ import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
 import TextInput from "@/Components/TextInput";
 
+import { Moderar } from "@/Components/Moderacion/Moderar";
 import { Mensaje } from "../Mensajes/Mensaje";
 
 import { BotonesFormulario } from "../BotonesFormulario/BotonesFormulario";
@@ -15,6 +16,7 @@ export const Conversacion = ({
     userDB,
     setVista,
     isSmallScreen,
+    alBloquear,
 }) => {
     const {
         clasesLabel,
@@ -27,6 +29,14 @@ export const Conversacion = ({
         csrf,
         setCSRF,
     } = useConversacion(userID, userDB);
+
+    const salir = () =>
+        handleOpenSendMessage ? handleOpenSendMessage() : setVista("mensajes");
+
+    const trasBloquear = () => {
+        alBloquear?.();
+        salir();
+    };
 
     useEffect(() => {
         setCSRF(csrf);
@@ -61,6 +71,14 @@ export const Conversacion = ({
                     </div>
                 ) : (
                     ""
+                )}
+                {userData?.id && (
+                    <Moderar
+                        tipo="usuario"
+                        elementoId={userData.id}
+                        usuario={userData}
+                        alBloquear={trasBloquear}
+                    />
                 )}
             </header>
 
@@ -128,11 +146,7 @@ export const Conversacion = ({
                                 <BotonesFormulario
                                     actionSubmit={submit}
                                     actionReset={() => reset("mensaje")}
-                                    actionExit={() => {
-                                        handleOpenSendMessage
-                                            ? handleOpenSendMessage()
-                                            : setVista("mensajes");
-                                    }}
+                                    actionExit={salir}
                                 />
                             ) : (
                                 ""
@@ -148,7 +162,13 @@ export const Conversacion = ({
                                           className="w-full  odd:bg-panel even:bg-campo"
                                           key={index}
                                       >
-                                          <Mensaje datos={msg} />
+                                          <Mensaje
+                                              datos={msg}
+                                              recibido={
+                                                  msg.remitente_id !== userDB.id
+                                              }
+                                              alBloquear={trasBloquear}
+                                          />
                                       </span>
                                   );
                               })

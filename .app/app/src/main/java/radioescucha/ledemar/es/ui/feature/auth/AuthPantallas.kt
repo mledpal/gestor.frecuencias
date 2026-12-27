@@ -62,6 +62,7 @@ import radioescucha.ledemar.es.core.network.RegistroPeticion
 import radioescucha.ledemar.es.core.network.Resultado
 import radioescucha.ledemar.es.data.AuthRepositorio
 import radioescucha.ledemar.es.ui.appViewModel
+import radioescucha.ledemar.es.ui.feature.moderacion.EnlacesLegales
 import radioescucha.ledemar.es.ui.components.BotonPrincipal
 import radioescucha.ledemar.es.ui.components.Campo
 import radioescucha.ledemar.es.ui.components.Marca
@@ -321,6 +322,8 @@ fun RegistroPantalla(alVolver: () -> Unit) {
         CampoPassword(confirmacion, { confirmacion = it }, "Repite la contraseña")
         MensajeError(estado.error.takeIf { e.isEmpty() })
         Spacer(Modifier.height(8.dp))
+        Text("Al registrarte aceptas las normas de uso y la política de privacidad.", style = MaterialTheme.typography.bodySmall)
+        EnlacesLegales()
         BotonPrincipal("Registrarme", estado.cargando, {
             vm.registro(
                 RegistroPeticion(

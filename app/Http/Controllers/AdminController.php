@@ -6,6 +6,8 @@ use App\Models\Contacto;
 use App\Models\TipoCodificacion;
 use App\Models\TipoContacto;
 use App\Models\User;
+use App\Services\InactividadService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AdminController extends Controller
@@ -17,23 +19,34 @@ class AdminController extends Controller
     {
         abort_unless(Auth::user()?->isAdmin, 403);
 
-        $usuarios = User::with('localizacion', 'roles')
-            ->withCount(['contactos as frecuencias_localizadas_count' => function ($query) {
-                $query->whereHas('localizacion', function ($localizacion) {
-                    $localizacion->whereNotNull('gps')->where('gps', '!=', '');
-                });
-            }])
-            ->get();
+        $usuarios = User::conResumenAdmin()->get();
 
         $usuarios = $usuarios->map(function ($usuario) {
             $usuario->isAdmin = $usuario->isAdmin;
             $usuario->isRoot = $usuario->isRoot;
             $usuario->dosPasos = $usuario->tieneDosPasos();
+            $usuario->conectado_en = $usuario->conectado_en;
 
-            return $usuario;
+            return $usuario->makeVisible('aviso_inactividad_en');
         });
 
         return response()->json($usuarios);
+    }
+
+    /**
+     * Avisa por correo a usuarios inactivos. En lotes pequeños, porque los
+     * correos se envían durante la petición.
+     */
+    public function avisarInactivos(Request $request, InactividadService $inactividad)
+    {
+        abort_unless(Auth::user()?->isAdmin, 403);
+
+        $datos = $request->validate([
+            'ids' => 'required|array|max:10',
+            'ids.*' => 'integer',
+        ]);
+
+        return response()->json($inactividad->avisar($datos['ids']));
     }
 
     /**

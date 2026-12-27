@@ -23,6 +23,13 @@ data class Usuario(
     /** Id del tema visual; null si el backend aún no lo envía. */
     val tema: String? = null,
     @SerialName("frecuencias_localizadas_count") val frecuenciasLocalizadas: Int = 0,
+    // Solo en el panel de administración. Fechas en ISO y UTC.
+    @SerialName("contactos_count") val totalContactos: Int = 0,
+    @SerialName("denuncias_pendientes_count") val denunciasPendientes: Int = 0,
+    @SerialName("dos_pasos") val dosPasos: Boolean = false,
+    @SerialName("conectado_en") val conectadoEn: String? = null,
+    @SerialName("created_at") val registradoEn: String? = null,
+    @SerialName("aviso_inactividad_en") val avisadoEn: String? = null,
     // Solo en la lista de conversaciones
     @SerialName("last_message") val ultimoMensaje: String? = null,
     @SerialName("last_message_time") val horaUltimoMensaje: String? = null,
@@ -141,6 +148,19 @@ data class Mensaje(
     @SerialName("created_at") val creadoEn: String? = null,
 )
 
+@Serializable
+data class Denuncia(
+    val id: Int,
+    val tipo: String,
+    @SerialName("elemento_id") val elementoId: Int,
+    val motivo: String,
+    val detalle: String? = null,
+    val extracto: String? = null,
+    @SerialName("created_at") val creadaEn: String? = null,
+    val denunciante: Usuario? = null,
+    val denunciado: Usuario,
+)
+
 // ---- Peticiones ----
 
 @Serializable
@@ -247,6 +267,17 @@ data class MensajePeticion(
     @SerialName("destinatario_id") val destinatarioId: Int,
     val mensaje: String,
 )
+
+@Serializable
+data class DenunciaPeticion(
+    val tipo: String,
+    @SerialName("elemento_id") val elementoId: Int,
+    val motivo: String,
+    val detalle: String? = null,
+)
+
+@Serializable
+data class ResolucionPeticion(val eliminar: Boolean)
 
 @Serializable
 data class PerfilPeticion(

@@ -44,6 +44,8 @@ export const MainPage = ({ selects, isAdmin, busqueda, userDB }) => {
     const { datosNuevos, handleOpen, open } = useContactoCreate();
 
     const [size, setSize] = useState(null);
+    // Cambia al bloquear a alguien, para releer las conversaciones.
+    const [recargaMensajes, setRecargaMensajes] = useState(0);
     const handleOpenBuscador = (value) => setSize(value);
 
     const [sizeAyuda, setSizeAyuda] = useState(null);
@@ -217,6 +219,7 @@ export const MainPage = ({ selects, isAdmin, busqueda, userDB }) => {
                         </div>
                     ) : (
                         <Mensajes
+                            key={recargaMensajes}
                             userDB={userDB}
                             handleOpenUserSearcher={handleOpenUserSearcher}
                             handleOpenSendMessage={handleOpenSendMessage}
@@ -295,6 +298,7 @@ export const MainPage = ({ selects, isAdmin, busqueda, userDB }) => {
                     handleOpenSendMessage={handleOpenSendMessage}
                     userID={userID}
                     userDB={userDB}
+                    alBloquear={() => setRecargaMensajes((n) => n + 1)}
                 />
             </Dialogo>
             <Dialogo

@@ -12,6 +12,7 @@ import { Conversacion } from "@/Components/Conversacion/Conversacion";
 import { BuscarUsuarios } from "@/Components/Usuarios/Forms/BuscarUsuarios";
 import { TiposContacto } from "./Admin/TiposContacto/TiposContacto";
 import { TiposCodificacion } from "./Admin/TipoCodificacion/TiposCodificacion";
+import { Denuncias } from "./Admin/Denuncias/Denuncias";
 import { AppContext } from "@/Components/AppProvider";
 import { FiltrosContacto } from "@/Components/Contactos/Form/FiltrosContacto";
 
@@ -124,8 +125,14 @@ export const Vistas = () => {
 
             {/* Vistas de Administración */}
             {vista === "admin_users" && (
-                <Users isSmallScreen={isSmallScreen} userDB={userDB} />
+                <Users
+                    isSmallScreen={isSmallScreen}
+                    userDB={userDB}
+                    verDenuncias={() => setVista("admin_denuncias")}
+                />
             )}
+
+            {vista === "admin_denuncias" && <Denuncias setVista={setVista} />}
 
             {vista === "admin_user_info" && (
                 <TiposCodificacion

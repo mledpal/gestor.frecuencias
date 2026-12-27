@@ -1,9 +1,12 @@
+import { useContext } from "react";
+import { AppContext } from "../AppProvider";
 import InputError from "../InputError";
 import TextInput from "../TextInput";
 import { Comentario } from "./Comentario";
 import { useComentarios } from "./Helpers/useComentarios";
 
 export const Comentarios = ({ datos, isAdmin }) => {
+    const { userDB } = useContext(AppContext);
     const clasesBotonesFormulario =
         "cursor-pointer hover:scale-150 duration-150 hover:ease-in ease-linear select-none";
     const {
@@ -109,6 +112,8 @@ export const Comentarios = ({ datos, isAdmin }) => {
                                   <Comentario
                                       c={c}
                                       isAdmin={isAdmin}
+                                      esPropio={c.user_id === userDB?.id}
+                                      alBloquear={updateComentarios}
                                       setData={setData}
                                       setEditar={setEditar}
                                       deleteComentario={deleteComentario}

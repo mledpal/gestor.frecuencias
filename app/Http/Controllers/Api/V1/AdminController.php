@@ -21,18 +21,17 @@ class AdminController extends Controller
 {
     public function usuarios()
     {
-        $usuarios = User::with('localizacion', 'roles')
-            ->withCount(['contactos as frecuencias_localizadas_count' => function ($query) {
-                $query->whereHas('localizacion', function ($localizacion) {
-                    $localizacion->whereNotNull('gps')->where('gps', '!=', '');
-                });
-            }])
-            ->orderBy('username')
-            ->get();
+        $usuarios = User::conResumenAdmin()->orderBy('username')->get();
 
         return response()->json($usuarios->map(fn (User $usuario) => [
             ...(new UserResource($usuario))->completo()->resolve(),
             'frecuencias_localizadas_count' => $usuario->frecuencias_localizadas_count,
+            'contactos_count' => $usuario->contactos_count,
+            'denuncias_pendientes_count' => $usuario->denuncias_pendientes_count,
+            'dos_pasos' => $usuario->tieneDosPasos(),
+            'conectado_en' => $usuario->conectado_en,
+            'created_at' => $usuario->created_at,
+            'aviso_inactividad_en' => $usuario->aviso_inactividad_en,
         ]));
     }
 
@@ -66,7 +65,6 @@ class AdminController extends Controller
     {
         abort_if($usuario->id === 1, 422, 'No se puede eliminar el usuario root.');
 
-        $usuario->tokens()->delete();
         $usuario->delete();
 
         return response()->noContent();

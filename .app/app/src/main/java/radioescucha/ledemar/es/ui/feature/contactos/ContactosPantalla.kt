@@ -216,7 +216,7 @@ fun ContactosPantalla(
 
 /** Búsqueda instantánea sobre la lista cargada. */
 @Composable
-private fun Buscador(texto: String, alCambiar: (String) -> Unit) {
+fun Buscador(texto: String, alCambiar: (String) -> Unit, ayuda: String = "Frecuencia, nombre o localidad") {
     val e = MaterialTheme.escaner
     val foco = LocalFocusManager.current
     BasicTextField(
@@ -245,7 +245,7 @@ private fun Buscador(texto: String, alCambiar: (String) -> Unit) {
                     .weight(1f)
                     .padding(horizontal = 10.dp),
             ) {
-                if (texto.isEmpty()) Text("Frecuencia, nombre o localidad", style = MaterialTheme.typography.bodyLarge, color = e.rotulo, maxLines = 1)
+                if (texto.isEmpty()) Text(ayuda, style = MaterialTheme.typography.bodyLarge, color = e.rotulo, maxLines = 1)
                 campo()
             }
             if (texto.isNotEmpty()) {
@@ -288,13 +288,17 @@ private fun Cabecera(estado: ListaContactosEstado, vm: ContactosViewModel, conOr
             )
             if (estado.hayFiltro) TextButton(onClick = vm::verTodos) { Text("Ver todos") }
             Spacer(Modifier.weight(1f))
-            if (conOrden) SelectorOrden(estado.orden, vm::ordenar)
+            if (conOrden) SelectorOrden(
+                CampoOrden.entries.map { it to it.etiqueta },
+                estado.orden.campo,
+                estado.orden.descendente,
+            ) { campo, descendente -> vm.ordenar(Orden(campo, descendente)) }
         }
     }
 }
 
 @Composable
-private fun Cifra(etiqueta: String, valor: Int, activa: Boolean, alPulsar: () -> Unit, modifier: Modifier = Modifier) {
+fun Cifra(etiqueta: String, valor: Int, activa: Boolean, alPulsar: () -> Unit, modifier: Modifier = Modifier) {
     val e = MaterialTheme.escaner
     Column(
         modifier
@@ -309,25 +313,25 @@ private fun Cifra(etiqueta: String, valor: Int, activa: Boolean, alPulsar: () ->
 }
 
 @Composable
-private fun SelectorOrden(orden: Orden, alOrdenar: (Orden) -> Unit) {
+fun <T> SelectorOrden(campos: List<Pair<T, String>>, elegido: T, descendente: Boolean, alOrdenar: (T, Boolean) -> Unit) {
     val e = MaterialTheme.escaner
     var abierto by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box {
-            TextButton(onClick = { abierto = true }) { Text("Por ${orden.campo.etiqueta.lowercase()}") }
+            TextButton(onClick = { abierto = true }) { Text("Por ${campos.first { it.first == elegido }.second.lowercase()}") }
             DropdownMenu(abierto, onDismissRequest = { abierto = false }, containerColor = e.panel, shape = MaterialTheme.shapes.medium) {
-                CampoOrden.entries.forEach { campo ->
+                campos.forEach { (campo, etiqueta) ->
                     DropdownMenuItem(
-                        text = { Text(campo.etiqueta, color = if (campo == orden.campo) e.enlace else e.texto) },
-                        onClick = { alOrdenar(orden.copy(campo = campo)); abierto = false },
+                        text = { Text(etiqueta, color = if (campo == elegido) e.enlace else e.texto) },
+                        onClick = { alOrdenar(campo, descendente); abierto = false },
                     )
                 }
             }
         }
-        IconButton(onClick = { alOrdenar(orden.copy(descendente = !orden.descendente)) }) {
+        IconButton(onClick = { alOrdenar(elegido, !descendente) }) {
             Icon(
-                if (orden.descendente) Icons.Filled.ArrowDownward else Icons.Filled.ArrowUpward,
-                contentDescription = if (orden.descendente) "Orden descendente; cambiar a ascendente" else "Orden ascendente; cambiar a descendente",
+                if (descendente) Icons.Filled.ArrowDownward else Icons.Filled.ArrowUpward,
+                contentDescription = if (descendente) "Orden descendente; cambiar a ascendente" else "Orden ascendente; cambiar a descendente",
                 tint = e.rotulo,
                 modifier = Modifier.size(20.dp),
             )

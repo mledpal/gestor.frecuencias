@@ -6,6 +6,7 @@ use App\Events\ComentarioEliminado;
 use App\Events\NuevoComentario;
 use App\Http\Requests\ValidarComentario;
 use App\Models\Comentario;
+use App\Services\ModeracionService;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 
@@ -59,14 +60,14 @@ class ComentarioController extends Controller
     /**
      * Función que devuelve los mensajes solicitadoss
      */
-    public function getComentarios($frecuencia, $localizacion)
+    public function getComentarios(ModeracionService $moderacion, $frecuencia, $localizacion)
     {
         if (Auth::check()) {
             $user = Auth::user();
 
             unset($comentarios);
 
-            $comentarios = Comentario::with(['user:id,photo,username,indicativo'])->where('frecuencia_id', $frecuencia)->where('localizacion_id', $localizacion)->orderBy('created_at', 'desc')->get()->toArray();
+            $comentarios = Comentario::with(['user:id,photo,username,indicativo'])->where('frecuencia_id', $frecuencia)->where('localizacion_id', $localizacion)->whereNotIn('user_id', $moderacion->idsOcultos($user))->orderBy('created_at', 'desc')->get()->toArray();
 
             return response()->json($comentarios);
         } else {

@@ -8,6 +8,7 @@ use App\Http\Controllers\EscuchaController;
 use App\Http\Controllers\ExportarController;
 use App\Http\Controllers\MainController;
 use App\Http\Controllers\MensajeController;
+use App\Http\Controllers\ModeracionController;
 use App\Http\Controllers\NovedadesController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TiposCodificacionController;
@@ -40,6 +41,7 @@ Route::middleware(['auth', 'dos_pasos'])->group(function () {
 
     Route::controller(AdminController::class)->group(function () {
         Route::get('admin/usuarios', 'usuarios')->name('admin_usuarios');
+        Route::post('admin/usuarios/avisar', 'avisarInactivos')->name('admin_usuarios_avisar');
         Route::get('admin/usuarios/{id}/frecuencias', 'frecuenciasUsuario')->name('admin_usuario_frecuencias');
         Route::get('admin/tipos_contacto', 'tipos_contacto')->name('admin_tipos_contacto');
         Route::get('admin/tipos_codificacion', 'tipos_codificacion')->name('admin_tipos_codificacion');
@@ -58,6 +60,18 @@ Route::middleware(['auth', 'dos_pasos'])->group(function () {
         Route::get('mensajes/recuperar', 'getConversaciones')->name('todas_conversaciones');
         Route::get('mensajes/{destinoId}/recuperar', 'recuperarConversacion')->name('recuperar_conversacion');
         Route::delete('mensajes/{id}/delete', 'borrarConversacion')->name('borrar_conversacion');
+    });
+
+    Route::controller(ModeracionController::class)->group(function () {
+        Route::get('ajax/bloqueados', 'bloqueados')->name('bloqueados');
+        Route::post('ajax/usuario/{usuario}/bloqueo', 'bloquear')->name('usuario_bloquear');
+        Route::delete('ajax/usuario/{usuario}/bloqueo', 'desbloquear')->name('usuario_desbloquear');
+        Route::post('ajax/denuncia', 'denunciar')->middleware('throttle:20,1')->name('denuncia_crear');
+
+        Route::middleware('can:admin')->group(function () {
+            Route::get('admin/denuncias', 'denuncias')->name('admin_denuncias');
+            Route::post('admin/denuncias/{denuncia}', 'resolver')->name('admin_denuncia_resolver');
+        });
     });
 
     Route::controller(TiposContactoController::class)->group(function () {
@@ -115,5 +129,14 @@ Route::middleware(['auth', 'dos_pasos'])->group(function () {
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'dos_pasos', 'verified'])->name('dashboard');
+
+// Públicas: Google Play y quien aún no tiene cuenta deben poder leerlas.
+foreach (['privacidad', 'normas'] as $pagina) {
+    Route::get("/{$pagina}", function () use ($pagina) {
+        abort_unless(config('legal.responsable') && config('legal.correo'), 404);
+
+        return view($pagina);
+    })->name($pagina);
+}
 
 require __DIR__.'/auth.php';

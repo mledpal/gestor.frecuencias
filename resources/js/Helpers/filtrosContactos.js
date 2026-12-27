@@ -94,14 +94,13 @@ export const filtrarContactos = (contactos, filtros, texto = "") => {
     );
 };
 
-/** Devuelve una copia ordenada; los contactos sin el dato van al final. */
-export const ordenarContactos = (contactos, { campo, descendente }) => {
-    const valor = VALOR_ORDEN[campo] ?? VALOR_ORDEN.nombre;
+/** Copia ordenada por lo que dé `valor`; lo que no tenga el dato va al final. */
+export const ordenarLista = (lista, valor, descendente) => {
     const signo = descendente ? -1 : 1;
     const vacio = (v) =>
         v === null || v === undefined || v === "" || Number.isNaN(v);
 
-    return [...contactos].sort((a, b) => {
+    return [...lista].sort((a, b) => {
         const [va, vb] = [valor(a), valor(b)];
 
         if (vacio(va) || vacio(vb)) return vacio(va) - vacio(vb);
@@ -114,6 +113,13 @@ export const ordenarContactos = (contactos, { campo, descendente }) => {
         );
     });
 };
+
+export const ordenarContactos = (contactos, { campo, descendente }) =>
+    ordenarLista(
+        contactos,
+        VALOR_ORDEN[campo] ?? VALOR_ORDEN.nombre,
+        descendente
+    );
 
 /** Tipos que aparecen en los contactos, sin repetir y por nombre. */
 export const tiposPresentes = (contactos) =>

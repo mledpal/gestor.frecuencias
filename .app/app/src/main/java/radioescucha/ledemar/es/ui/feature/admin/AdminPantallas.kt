@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,17 +32,22 @@ import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.RemoveModerator
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -50,6 +56,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -75,7 +82,12 @@ import radioescucha.ledemar.es.core.network.Resultado
 import radioescucha.ledemar.es.core.network.TipoCodificacion
 import radioescucha.ledemar.es.core.network.TipoContacto
 import radioescucha.ledemar.es.core.network.Usuario
+import radioescucha.ledemar.es.core.util.CampoOrdenUsuario
 import radioescucha.ledemar.es.core.util.ColoresTailwind
+import radioescucha.ledemar.es.core.util.FiltroUsuario
+import radioescucha.ledemar.es.core.util.Formatos
+import radioescucha.ledemar.es.core.util.OrdenUsuarios
+import radioescucha.ledemar.es.core.util.filtrarUsuarios
 import radioescucha.ledemar.es.core.util.tinteTipo
 import radioescucha.ledemar.es.data.AdminRepositorio
 import radioescucha.ledemar.es.data.ContactosRepositorio
@@ -88,10 +100,15 @@ import radioescucha.ledemar.es.ui.components.Cargando
 import radioescucha.ledemar.es.ui.components.DialogoConfirmar
 import radioescucha.ledemar.es.ui.components.EstadoVacio
 import radioescucha.ledemar.es.ui.components.Etiqueta
+import radioescucha.ledemar.es.ui.components.Ficha
 import radioescucha.ledemar.es.ui.components.Panel
 import radioescucha.ledemar.es.ui.components.tecla
 import radioescucha.ledemar.es.ui.contenedor
+import radioescucha.ledemar.es.ui.feature.contactos.Buscador
+import radioescucha.ledemar.es.ui.feature.contactos.Cifra
+import radioescucha.ledemar.es.ui.feature.contactos.SelectorOrden
 import radioescucha.ledemar.es.ui.theme.escaner
+import java.time.ZonedDateTime
 
 // ------------------------------------------------------------------
 // Portada del panel
@@ -99,7 +116,7 @@ import radioescucha.ledemar.es.ui.theme.escaner
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AdminPantalla(alUsuarios: () -> Unit, alTiposContacto: () -> Unit, alTiposCodificacion: () -> Unit) {
+fun AdminPantalla(alUsuarios: () -> Unit, alDenuncias: () -> Unit, alTiposContacto: () -> Unit, alTiposCodificacion: () -> Unit) {
     Scaffold(topBar = { BarraSuperior("Administración") }) { padding ->
         Column(
             Modifier
@@ -109,6 +126,7 @@ fun AdminPantalla(alUsuarios: () -> Unit, alTiposContacto: () -> Unit, alTiposCo
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             TarjetaAdmin(Icons.Filled.Group, "Usuarios", "Promover o degradar administradores, eliminar cuentas y ver sus frecuencias en el mapa.", alUsuarios)
+            TarjetaAdmin(Icons.Outlined.Flag, "Denuncias", "Revisar lo que denuncian los usuarios.", alDenuncias)
             TarjetaAdmin(Icons.Filled.Category, "Tipos de contacto", "Categorías de los contactos y su color.", alTiposContacto)
             TarjetaAdmin(Icons.Filled.GraphicEq, "Tipos de codificación", "Catálogo de codificaciones (DMR, analógico…).", alTiposCodificacion)
         }
@@ -142,6 +160,20 @@ private fun TarjetaAdmin(icono: ImageVector, titulo: String, texto: String, alPu
 data class UsuariosEstado(val cargando: Boolean = true, val usuarios: List<Usuario> = emptyList(), val mensaje: String? = null)
 
 class AdminUsuariosViewModel(private val repo: AdminRepositorio) : ViewModel() {
+    var texto by mutableStateOf("")
+    var filtros by mutableStateOf(emptySet<FiltroUsuario>())
+        private set
+    var orden by mutableStateOf(OrdenUsuarios())
+
+    fun alternar(filtro: FiltroUsuario) {
+        filtros = if (filtro in filtros) filtros - filtro else filtros + filtro
+    }
+
+    fun verTodos() {
+        texto = ""
+        filtros = emptySet()
+    }
+
     private val _estado = MutableStateFlow(UsuariosEstado())
     val estado = _estado.asStateFlow()
 
@@ -192,17 +224,28 @@ fun AdminUsuariosPantalla(alVerMapa: (Int, String) -> Unit, alVolver: () -> Unit
     val snackbar = remember { SnackbarHostState() }
     var pestana by rememberSaveable { mutableIntStateOf(0) }
     var eliminando by remember { mutableStateOf<Usuario?>(null) }
+    var verFiltros by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(estado.mensaje) { estado.mensaje?.let { snackbar.showSnackbar(it); vm.descartarMensaje() } }
 
     // Como Users.jsx: se ocultan el usuario actual y el root.
-    val visibles = estado.usuarios.filter { it.id != yo?.id && !it.isRoot }
+    val todos = remember(estado.usuarios, yo?.id) { estado.usuarios.filter { it.id != yo?.id && !it.isRoot } }
+    val visibles = remember(todos, vm.filtros, vm.texto, vm.orden) { vm.orden.aplicar(filtrarUsuarios(todos, vm.filtros, vm.texto)) }
+    val hayFiltro = vm.filtros.isNotEmpty() || vm.texto.isNotBlank()
     val admins = visibles.filter { it.isAdmin }
     val normales = visibles.filterNot { it.isAdmin }
 
     Scaffold(
         topBar = {
-            BarraSuperior("Usuarios", alVolver)
+            BarraSuperior("Usuarios", alVolver) {
+                IconButton(onClick = { verFiltros = true }) {
+                    BadgedBox(badge = {
+                        if (vm.filtros.isNotEmpty()) {
+                            Badge(containerColor = MaterialTheme.escaner.enlace, contentColor = MaterialTheme.escaner.accionTexto) { Text("${vm.filtros.size}") }
+                        }
+                    }) { Icon(Icons.Filled.FilterList, contentDescription = "Filtros") }
+                }
+            }
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
@@ -211,15 +254,69 @@ fun AdminUsuariosPantalla(alVerMapa: (Int, String) -> Unit, alVolver: () -> Unit
                 Tab(pestana == 0, { pestana = 0 }, text = { Text("Administradores (${admins.size})") })
                 Tab(pestana == 1, { pestana = 1 }, text = { Text("Usuarios (${normales.size})") })
             }
-            PullToRefreshBox(isRefreshing = estado.cargando && visibles.isNotEmpty(), onRefresh = vm::cargar, modifier = Modifier.fillMaxSize()) {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
+                val ahora = remember(todos) { ZonedDateTime.now() }
+                Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Cifra("Todos", todos.size, !hayFiltro, vm::verTodos, Modifier.weight(1f))
+                    listOf(FiltroUsuario.ALTAS_MES to "Altas del mes", FiltroUsuario.SEMANA to "En 7 días", FiltroUsuario.INACTIVO_3M to "+3 meses").forEach { (filtro, etiqueta) ->
+                        Cifra(etiqueta, todos.count { filtro.cumple(it, ahora) }, filtro in vm.filtros, { vm.alternar(filtro) }, Modifier.weight(1f))
+                    }
+                }
+                Buscador(vm.texto, { vm.texto = it }, ayuda = "Nombre, indicativo, correo, IP…")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        if (visibles.size == todos.size) "${todos.size} usuarios" else "${visibles.size} de ${todos.size}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.escaner.rotulo,
+                    )
+                    if (hayFiltro) TextButton(onClick = vm::verTodos) { Text("Ver todos") }
+                    Spacer(Modifier.weight(1f))
+                    SelectorOrden(CampoOrdenUsuario.entries.map { it to it.etiqueta }, vm.orden.campo, vm.orden.descendente) { campo, descendente ->
+                        vm.orden = OrdenUsuarios(campo, if (campo == vm.orden.campo) descendente else campo.empiezaDescendente)
+                    }
+                }
+            }
+            PullToRefreshBox(isRefreshing = estado.cargando && todos.isNotEmpty(), onRefresh = vm::cargar, modifier = Modifier.fillMaxSize()) {
                 val lista = if (pestana == 0) admins else normales
                 when {
-                    estado.cargando && visibles.isEmpty() -> Cargando()
+                    estado.cargando && todos.isEmpty() -> Cargando()
+                    lista.isEmpty() && hayFiltro -> EstadoVacio(
+                        Icons.Filled.FilterList,
+                        "Sin resultados",
+                        "Nadie de esta categoría coincide con el buscador y los filtros.",
+                        accion = "Ver todos",
+                        alPulsar = vm::verTodos,
+                    )
                     lista.isEmpty() -> EstadoVacio(Icons.Filled.Group, "Nadie por aquí", "No hay usuarios en esta categoría.")
                     else -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         items(lista, key = { it.id }) { u ->
                             TarjetaUsuario(u, alCambiarRol = { vm.cambiarRol(u) }, alEliminar = { eliminando = u }, alVerMapa = { alVerMapa(u.id, u.username) })
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    if (verFiltros) {
+        ModalBottomSheet(
+            onDismissRequest = { verFiltros = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = MaterialTheme.escaner.panel,
+        ) {
+            Column(
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 20.dp, end = 20.dp, bottom = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(Modifier.height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Filtros", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    if (hayFiltro) TextButton(onClick = vm::verTodos) { Text("Ver todos") }
+                }
+                FiltroUsuario.entries.groupBy { it.grupo }.values.forEach { grupo ->
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        grupo.forEach { Ficha(it.etiqueta, it in vm.filtros, { vm.alternar(it) }) }
                     }
                 }
             }
@@ -259,7 +356,12 @@ private fun TarjetaUsuario(u: Usuario, alCambiarRol: () -> Unit, alEliminar: () 
             Spacer(Modifier.height(8.dp))
             if (lugar.isNotBlank()) Detalle("Localización", lugar)
             u.ip?.let { Detalle("IP", it) }
-            u.ultimaConexion?.let { Detalle("Última conexión", it.replace('T', ' ').take(16)) }
+            Formatos.fechaHoraLocal(u.conectadoEn).ifEmpty { null }?.let { Detalle("Última conexión", it) }
+            Formatos.fechaDia(u.registradoEn).ifEmpty { null }?.let { Detalle("Registro", it) }
+            Formatos.fechaHoraLocal(u.avisadoEn).ifEmpty { null }?.let { Detalle("Avisado por inactividad", it) }
+            Detalle("Contactos", "${u.totalContactos}")
+            Detalle("Dos pasos", if (u.dosPasos) "Sí" else "No")
+            if (u.denunciasPendientes > 0) Detalle("Denuncias pendientes", "${u.denunciasPendientes}")
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 if (u.frecuenciasLocalizadas > 0) {
                     TextButton(onClick = alVerMapa) {

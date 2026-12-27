@@ -8,12 +8,15 @@ use App\Models\User;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Lógica de la mensajería privada compartida por el controlador web y la API.
  */
 class MensajeService
 {
+    public function __construct(private ModeracionService $moderacion) {}
+
     /**
      * Mensajes entre dos usuarios, en cualquier dirección.
      */
@@ -47,6 +50,10 @@ class MensajeService
      */
     public function enviar(int $remitenteId, int $destinatarioId, string $texto): Mensaje
     {
+        if ($this->moderacion->hayBloqueo($remitenteId, $destinatarioId)) {
+            throw ValidationException::withMessages(['mensaje' => 'No puedes enviar mensajes a este usuario']);
+        }
+
         $mensaje = Mensaje::create([
             'remitente_id' => $remitenteId,
             'destinatario_id' => $destinatarioId,
@@ -92,8 +99,10 @@ class MensajeService
             return $mensaje->remitente_id == $userId ? $mensaje->destinatario_id : $mensaje->remitente_id;
         });
 
+        $ocultos = $this->moderacion->idsOcultos(User::findOrFail($userId));
+
         return User::with('roles')
-            ->whereIn('id', $mensajePorInterlocutor->keys())
+            ->whereIn('id', $mensajePorInterlocutor->keys()->diff($ocultos))
             ->get(['id', 'photo', 'username', 'indicativo'])
             ->map(function ($user) use ($mensajePorInterlocutor) {
                 $lastMessage = $mensajePorInterlocutor->get($user->id);

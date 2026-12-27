@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Email
@@ -30,7 +31,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.SettingsInputAntenna
-import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -76,6 +76,8 @@ import radioescucha.ledemar.es.ui.components.Etiqueta
 import radioescucha.ledemar.es.ui.components.SeccionPlegable
 import radioescucha.ledemar.es.ui.contenedor
 import radioescucha.ledemar.es.ui.feature.contactos.BotonMiUbicacion
+import radioescucha.ledemar.es.ui.feature.moderacion.EnlacesLegales
+import radioescucha.ledemar.es.ui.feature.moderacion.UsuariosBloqueados
 import radioescucha.ledemar.es.ui.feature.novedades.DialogoNovedades
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -234,6 +236,9 @@ fun PerfilPantalla(
                 }, icono = Icons.Filled.Lock)
             }
 
+            // ---- Usuarios bloqueados ----
+            SeccionPlegable("Usuarios bloqueados", Icons.Filled.Block) { UsuariosBloqueados() }
+
             // ---- Acerca de ----
             SeccionPlegable("Acerca de", Icons.Filled.Info) {
                 Text("Radioescucha · Gestor de frecuencias", style = MaterialTheme.typography.titleSmall)
@@ -248,10 +253,7 @@ fun PerfilPantalla(
                     }
                 }) { Text("Ver novedades") }
                 TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://radioescucha.es".toUri())) }) { Text("radioescucha.es") }
-                TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://paypal.me/migueldj80?country.x=ES&locale.x=es_ES".toUri())) }) {
-                    Icon(Icons.Filled.VolunteerActivism, null)
-                    Text("  Apoyar el proyecto")
-                }
+                EnlacesLegales()
             }
 
             BotonSecundario("Cerrar sesión", { confirmarSalir = true }, icono = Icons.AutoMirrored.Filled.Logout)

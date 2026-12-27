@@ -1,13 +1,27 @@
 import { useAdminUsuarios } from "@/hooks/useAdminUsuarios";
+import { useListaUsuarios } from "@/hooks/useListaUsuarios";
+import { usePreferencia } from "@/hooks/usePreferencia";
 import { User } from "./User";
+import { AvisarInactivos } from "./AvisarInactivos";
+import { BarraUsuarios } from "./BarraUsuarios";
+import { ResumenUsuarios } from "./ResumenUsuarios";
+import { TablaUsuarios } from "./TablaUsuarios";
+import { BotonIcono } from "@/Components/BotonIcono/BotonIcono";
+import { descargarUsuarios } from "@/Helpers/csvUsuarios";
 import { RotatingLines } from "react-loader-spinner";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Modal from "@/Components/Modal";
 import { MapaFrecuencias } from "@/Components/GPSMap/MapaFrecuencias";
 
-export const Users = ({ isSmallScreen, userDB }) => {
-    const { usuarios, deleteUser, swapAdmin, quitarDosPasos, getFrecuenciasUsuario } =
-        useAdminUsuarios();
+export const Users = ({ isSmallScreen, userDB, verDenuncias }) => {
+    const {
+        usuarios,
+        getUsers,
+        deleteUser,
+        swapAdmin,
+        quitarDosPasos,
+        getFrecuenciasUsuario,
+    } = useAdminUsuarios();
     const [vista, setVista] = useState("administradores");
     const [usuarioMapa, setUsuarioMapa] = useState(null);
     const [frecuenciasMapa, setFrecuenciasMapa] = useState([]);
@@ -29,12 +43,29 @@ export const Users = ({ isSmallScreen, userDB }) => {
         setCargandoMapa(false);
     };
 
-    const visibles =
-        usuarios?.filter((user) => user.id !== userDB.id && !user.isRoot) ?? [];
-    const administradores = visibles.filter((user) => user.isAdmin);
-    const normales = visibles.filter((user) => !user.isAdmin);
+    const otros = useMemo(
+        () =>
+            usuarios?.filter((user) => user.id !== userDB.id && !user.isRoot) ??
+            [],
+        [usuarios, userDB.id]
+    );
+    const filtrada = useListaUsuarios(otros);
+    const administradores = filtrada.visibles.filter((user) => user.isAdmin);
+    const normales = filtrada.visibles.filter((user) => !user.isAdmin);
 
     const lista = vista === "administradores" ? administradores : normales;
+
+    const [prefiereTabla, setPrefiereTabla] = usePreferencia(
+        "usuariosEnTabla",
+        false
+    );
+    const enTabla = prefiereTabla && !isSmallScreen;
+    const acciones = {
+        deleteUser,
+        swapAdmin,
+        quitarDosPasos,
+        onShowMap: abrirMapa,
+    };
 
     return (
         <div className="flex flex-col w-full max-w-full h-full items-center justify-stretch overflow-y-scroll">
@@ -46,7 +77,11 @@ export const Users = ({ isSmallScreen, userDB }) => {
             <main className="w-full flex bg-chasis items-center justify-center">
                 <div
                     className={`${
-                        isSmallScreen ? "w-full" : "w-3/4"
+                        isSmallScreen
+                            ? "w-full"
+                            : enTabla
+                              ? "w-full max-w-7xl"
+                              : "w-3/4"
                     } min-h-screen flex flex-col gap-6 py-4`}
                 >
                     <div className="flex flex-row items-center justify-center gap-4 px-4">
@@ -74,24 +109,60 @@ export const Users = ({ isSmallScreen, userDB }) => {
                         </button>
                     </div>
 
+                    {usuarios && <ResumenUsuarios lista={filtrada} />}
+
+                    {usuarios && (
+                        <BarraUsuarios
+                            lista={filtrada}
+                            enTabla={enTabla}
+                            cambiarVista={
+                                isSmallScreen
+                                    ? undefined
+                                    : () => setPrefiereTabla(!prefiereTabla)
+                            }
+                            acciones={
+                                <>
+                                    <AvisarInactivos
+                                        usuarios={lista}
+                                        alTerminar={getUsers}
+                                    />
+                                    <BotonIcono
+                                        icono="fa-file-csv"
+                                        titulo={`Descargar en CSV (${lista.length})`}
+                                        disabled={!lista.length}
+                                        onClick={() => descargarUsuarios(lista)}
+                                    />
+                                </>
+                            }
+                        />
+                    )}
+
                     {usuarios ? (
-                        lista.length > 0 ? (
+                        lista.length > 0 && enTabla ? (
+                            <TablaUsuarios
+                                usuarios={lista}
+                                orden={filtrada.orden}
+                                ordenarPor={filtrada.ordenarPor}
+                                verDenuncias={verDenuncias}
+                                acciones={acciones}
+                            />
+                        ) : lista.length > 0 ? (
                             <div className="grid gap-x-4 gap-y-10 p-4 pt-10 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                                 {lista.map((user) => (
                                     <User
                                         key={user.id}
                                         user={user}
                                         isSmallScreen={isSmallScreen}
-                                        deleteUser={deleteUser}
-                                        swapAdmin={swapAdmin}
-                                        quitarDosPasos={quitarDosPasos}
-                                        onShowMap={abrirMapa}
+                                        verDenuncias={verDenuncias}
+                                        acciones={acciones}
                                     />
                                 ))}
                             </div>
                         ) : (
                             <p className="p-4 text-center text-sm font-thin text-rotulo italic">
-                                No hay {vista}
+                                {filtrada.hayFiltro
+                                    ? `Ningún resultado en ${vista} con esta búsqueda`
+                                    : `No hay ${vista}`}
                             </p>
                         )
                     ) : (

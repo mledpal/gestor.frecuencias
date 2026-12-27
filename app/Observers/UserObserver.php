@@ -5,6 +5,8 @@ namespace App\Observers;
 use App\Mail\UserCreated;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Storage;
 
 class UserObserver
 {
@@ -25,11 +27,17 @@ class UserObserver
     }
 
     /**
-     * Handle the User "deleted" event.
+     * Borra lo que las claves ajenas no eliminan, sea quien sea el que borra la
+     * cuenta: accesos de la app, enlace de recuperación y foto de perfil.
      */
     public function deleted(User $user): void
     {
-        //
+        $user->tokens()->delete();
+        Password::deleteToken($user);
+
+        if ($foto = $user->getRawOriginal('photo')) {
+            Storage::disk('images')->delete($foto);
+        }
     }
 
     /**

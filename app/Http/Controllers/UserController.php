@@ -7,6 +7,7 @@ use App\Http\Requests\ValidarUsuario;
 use App\Models\Localizacion;
 use App\Models\User;
 use App\Services\DosPasosService;
+use App\Services\ModeracionService;
 use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
@@ -52,11 +53,11 @@ class UserController extends Controller
     /**
      * Función para buscar usuarios
      */
-    public function busqueda(ValidarUsuario $request)
+    public function busqueda(ValidarUsuario $request, ModeracionService $moderacion)
     {
         if (Auth::check()) {
 
-            $usuarios = User::with('roles')->select('id', 'username', 'photo', 'indicativo')->whereNot('id', Auth::id())->orderBy('username', 'asc');
+            $usuarios = User::with('roles')->select('id', 'username', 'photo', 'indicativo')->whereNot('id', Auth::id())->whereNotIn('id', $moderacion->idsOcultos(Auth::user()))->orderBy('username', 'asc');
 
             if (isset($request->usuario)) {
                 $usuarios->where('username', 'like', '%'.$request->usuario.'%');

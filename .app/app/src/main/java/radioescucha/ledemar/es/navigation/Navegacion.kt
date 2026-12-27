@@ -54,6 +54,7 @@ import kotlinx.serialization.Serializable
 import radioescucha.ledemar.es.ui.contenedor
 import radioescucha.ledemar.es.ui.feature.admin.AdminPantalla
 import radioescucha.ledemar.es.ui.feature.admin.AdminUsuariosPantalla
+import radioescucha.ledemar.es.ui.feature.admin.DenunciasPantalla
 import radioescucha.ledemar.es.ui.feature.admin.TiposCodificacionPantalla
 import radioescucha.ledemar.es.ui.feature.admin.TiposContactoPantalla
 import radioescucha.ledemar.es.ui.feature.auth.LoginPantalla
@@ -89,6 +90,7 @@ import radioescucha.ledemar.es.ui.theme.escaner
 @Serializable data class RutaChat(val usuarioId: Int, val username: String)
 @Serializable object RutaBuscarUsuarios
 @Serializable object RutaAdminUsuarios
+@Serializable object RutaAdminDenuncias
 @Serializable object RutaAdminTiposContacto
 @Serializable object RutaAdminTiposCodificacion
 @Serializable data class RutaMapaUsuario(val usuarioId: Int, val username: String)
@@ -226,6 +228,7 @@ fun NavegacionPrincipal() {
             composable<RutaAdmin> {
                 AdminPantalla(
                     alUsuarios = { nav.navigate(RutaAdminUsuarios) },
+                    alDenuncias = { nav.navigate(RutaAdminDenuncias) },
                     alTiposContacto = { nav.navigate(RutaAdminTiposContacto) },
                     alTiposCodificacion = { nav.navigate(RutaAdminTiposCodificacion) },
                 )
@@ -258,6 +261,9 @@ fun NavegacionPrincipal() {
             }
             composable<RutaAdminUsuarios>(enterTransition = entrada(), popExitTransition = salida()) {
                 AdminUsuariosPantalla(alVerMapa = { id, nombre -> nav.navigate(RutaMapaUsuario(id, nombre)) }, alVolver = { nav.popBackStack() })
+            }
+            composable<RutaAdminDenuncias>(enterTransition = entrada(), popExitTransition = salida()) {
+                DenunciasPantalla(alUsuarios = { nav.navigate(RutaAdminUsuarios) }, alVolver = { nav.popBackStack() })
             }
             composable<RutaAdminTiposContacto>(enterTransition = entrada(), popExitTransition = salida()) { TiposContactoPantalla(alVolver = { nav.popBackStack() }) }
             composable<RutaAdminTiposCodificacion>(enterTransition = entrada(), popExitTransition = salida()) { TiposCodificacionPantalla(alVolver = { nav.popBackStack() }) }

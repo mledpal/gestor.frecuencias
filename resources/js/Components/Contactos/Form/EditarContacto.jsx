@@ -17,6 +17,8 @@ import { GpsMap } from "@/Components/GPSMap/GpsMap";
 import { BotonesFormulario } from "@/Components/BotonesFormulario/BotonesFormulario";
 import { AppContext } from "@/Components/AppProvider";
 import { GPSSearch } from "@/Components/GPSMap/GPSSearch";
+import { Moderar } from "@/Components/Moderacion/Moderar";
+import { sinUsuario } from "@/Helpers/moderacion";
 import { Escuchas } from "@/Components/Escuchas/Escuchas";
 import { Posicion } from "@/Components/Contactos/Posicion";
 import { EscucharEnSdr } from "@/Components/Sdr/EscucharEnSdr";
@@ -40,7 +42,7 @@ export const EditarContacto = ({
         direcciones,
     } = selects;
 
-    const { isSmallScreen } = useContext(AppContext);
+    const { isSmallScreen, setBusqueda } = useContext(AppContext);
 
     const [open, setOpen] = useState(false);
     const handleOpen = () => {
@@ -179,7 +181,7 @@ export const EditarContacto = ({
                     <div
                         className={`${
                             isSmallScreen ? "w-full" : "w-4/5"
-                        } bg-chasis flex flex-row items-center justify-center p-4 gap-5`}
+                        } bg-chasis flex flex-row flex-wrap items-center justify-center p-4 gap-5`}
                     >
                         <img
                             className="w-[30px] h-[30px] rounded-full"
@@ -188,6 +190,19 @@ export const EditarContacto = ({
                         <span className="text-xs">
                             {datos.usuario.username}
                         </span>
+                        <Moderar
+                            key={datos.id}
+                            tipo="contacto"
+                            elementoId={datos.id}
+                            usuario={{
+                                id: datos.user_id,
+                                username: datos.usuario.username,
+                            }}
+                            alBloquear={(id) => {
+                                setBusqueda((lista) => sinUsuario(lista, id));
+                                setDatos(null);
+                            }}
+                        />
                     </div>
                 ) : (
                     ""

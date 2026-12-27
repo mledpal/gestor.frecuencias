@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Faker\Core\File;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -57,6 +59,7 @@ class User extends Authenticatable
         'dos_pasos_fallos',
         'dos_pasos_bloqueado_hasta',
         'novedades_vistas',
+        'aviso_inactividad_en',
     ];
 
     /**
@@ -73,6 +76,7 @@ class User extends Authenticatable
         'dos_pasos_ultimo_paso' => 'integer',
         'dos_pasos_fallos' => 'integer',
         'dos_pasos_bloqueado_hasta' => 'datetime',
+        'aviso_inactividad_en' => 'datetime',
     ];
 
     /**
@@ -127,6 +131,49 @@ class User extends Authenticatable
     public function contactos(): HasMany
     {
         return $this->hasMany(Contacto::class);
+    }
+
+    /**
+     * Usuarios a los que este ha bloqueado
+     */
+    public function bloqueados(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'bloqueos', 'user_id', 'bloqueado_id')->withTimestamps();
+    }
+
+    /**
+     * Denuncias recibidas, sobre el usuario o sobre su contenido
+     */
+    public function denuncias(): HasMany
+    {
+        return $this->hasMany(Denuncia::class, 'denunciado_id');
+    }
+
+    /**
+     * Datos del listado de administración, para la web y la app
+     */
+    public function scopeConResumenAdmin(Builder $query): void
+    {
+        $query->select('users.*')
+            // CURRENT_TIMESTAMP se guarda en la zona horaria de MySQL, no en UTC.
+            ->selectRaw('UNIX_TIMESTAMP(users.ultima_conexion) as conexion_unix')
+            ->with('localizacion', 'roles')
+            ->withCount([
+                'contactos',
+                'contactos as frecuencias_localizadas_count' => fn ($contactos) => $contactos
+                    ->whereHas('localizacion', fn ($localizacion) => $localizacion->whereNotNull('gps')->where('gps', '!=', '')),
+                'denuncias as denuncias_pendientes_count' => fn ($denuncias) => $denuncias->whereNull('resuelta_en'),
+            ]);
+    }
+
+    /**
+     * Última conexión en ISO y UTC. Solo con `conResumenAdmin()`
+     */
+    public function getConectadoEnAttribute(): ?string
+    {
+        return isset($this->attributes['conexion_unix'])
+            ? Carbon::createFromTimestampUTC($this->attributes['conexion_unix'])->toJSON()
+            : null;
     }
 
     /**

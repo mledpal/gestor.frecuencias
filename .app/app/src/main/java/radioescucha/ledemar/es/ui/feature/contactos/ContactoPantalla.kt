@@ -78,6 +78,9 @@ import radioescucha.ledemar.es.ui.components.PantallaLcd
 import radioescucha.ledemar.es.ui.feature.comentarios.ComentariosSeccion
 import radioescucha.ledemar.es.ui.feature.escuchas.EscuchasSeccion
 import radioescucha.ledemar.es.ui.feature.escuchas.EscuchasViewModel
+import radioescucha.ledemar.es.ui.feature.moderacion.BotonModerar
+import radioescucha.ledemar.es.ui.feature.moderacion.Denunciable
+import radioescucha.ledemar.es.ui.feature.moderacion.DialogoModerar
 import radioescucha.ledemar.es.ui.theme.escaner
 
 data class ContactoEstado(
@@ -239,6 +242,7 @@ fun ContactoPantalla(
     val estado by vm.estado.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var confirmarBorrado by remember { mutableStateOf(false) }
+    var moderando by remember { mutableStateOf<Denunciable?>(null) }
     var pestana by rememberSaveable { mutableIntStateOf(0) }
 
     LaunchedEffect(gpsElegido) {
@@ -338,6 +342,7 @@ fun ContactoPantalla(
                                     Text(dueno.username, style = MaterialTheme.typography.titleSmall)
                                 }
                                 TextButton(onClick = { alAbrirChat(dueno.id, dueno.username) }) { Text("Enviar mensaje") }
+                                BotonModerar { moderando = Denunciable("contacto", contacto.id, dueno.id, dueno.username) }
                             }
                         }
                     }
@@ -373,6 +378,10 @@ fun ContactoPantalla(
                 }
             }
         }
+    }
+
+    moderando?.let {
+        DialogoModerar(it, alCerrar = { moderando = null }, alBloquear = { moderando = null; alVolver("Has bloqueado a ${it.autor}") })
     }
 
     if (confirmarBorrado) {

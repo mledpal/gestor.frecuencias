@@ -226,7 +226,8 @@ class ContactoService
             }])
                 ->with(self::RELACIONES)
                 ->where('privado', false)
-                ->where('user_id', '!=', $user->id);
+                ->where('user_id', '!=', $user->id)
+                ->whereNotIn('user_id', app(ModeracionService::class)->idsOcultos($user));
         }
 
         $busqueda->conResumenEscuchas()->orderBy('nombre', 'asc');

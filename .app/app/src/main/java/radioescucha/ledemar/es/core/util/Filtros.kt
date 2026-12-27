@@ -83,27 +83,35 @@ data class Orden(val campo: CampoOrden = CampoOrden.NOMBRE, val descendente: Boo
     /** Copia ordenada; los contactos sin el dato van siempre al final. */
     fun aplicar(contactos: List<Contacto>): List<Contacto> =
         if (campo == CampoOrden.FRECUENCIA) {
-            ordenar(contactos, naturalOrder()) { it.frecuencia?.toDoubleOrNull() }
+            ordenarLista(contactos, naturalOrder(), descendente) { it.frecuencia?.toDoubleOrNull() }
         } else {
-            val alfabetico = Collator.getInstance(Locale.forLanguageTag("es")).apply { strength = Collator.SECONDARY }
-            ordenar(contactos, { a: String, b: String -> alfabetico.compare(a, b) }) { c ->
-                when (campo) {
+            ordenarLista(contactos, alfabetico(), descendente) { c ->
+                val texto = when (campo) {
                     CampoOrden.FECHA -> c.fecha?.let { "$it ${c.hora.orEmpty()}" }
                     CampoOrden.ESCUCHA -> c.ultimaEscucha
                     CampoOrden.LOCALIDAD -> c.localizacion?.localidad
                     CampoOrden.TIPO -> c.tipo?.nombre
                     CampoOrden.MODO -> c.modo?.nombre
                     else -> c.nombre
-                }?.ifBlank { null }?.let(::cifrasAlineadas)
+                }
+                textoOrdenable(texto)
             }
         }
-
-    private fun <V : Any> ordenar(contactos: List<Contacto>, comparador: Comparator<V>, valor: (Contacto) -> V?): List<Contacto> {
-        val sentido = if (descendente) comparador.reversed() else comparador
-        val (con, sin) = contactos.map { it to valor(it) }.partition { it.second != null }
-        return con.sortedWith { a, b -> sentido.compare(a.second!!, b.second!!) }.map { it.first } + sin.map { it.first }
-    }
 }
+
+/** Copia ordenada por lo que dé [valor]; lo que no tenga el dato va al final. */
+internal fun <T, V : Any> ordenarLista(lista: List<T>, comparador: Comparator<V>, descendente: Boolean, valor: (T) -> V?): List<T> {
+    val sentido = if (descendente) comparador.reversed() else comparador
+    val (con, sin) = lista.map { it to valor(it) }.partition { it.second != null }
+    return con.sortedWith { a, b -> sentido.compare(a.second!!, b.second!!) }.map { it.first } + sin.map { it.first }
+}
+
+internal fun alfabetico(): Comparator<String> {
+    val reglas = Collator.getInstance(Locale.forLanguageTag("es")).apply { strength = Collator.SECONDARY }
+    return Comparator { a, b -> reglas.compare(a, b) }
+}
+
+internal fun textoOrdenable(texto: String?): String? = texto?.ifBlank { null }?.let(::cifrasAlineadas)
 
 /** Rellena los números con ceros para que "Canal 2" vaya antes que "Canal 10". */
 private fun cifrasAlineadas(texto: String) = Regex("\\d+").replace(texto) { it.value.padStart(8, '0') }

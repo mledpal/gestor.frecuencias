@@ -170,6 +170,7 @@ export const useAdminUsuarios = () => {
         swapAdmin,
         quitarDosPasos,
         usuarios,
+        getUsers,
         getFrecuenciasUsuario,
     };
 };

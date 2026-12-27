@@ -6,14 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ValidarUsuario;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\ModeracionService;
 
 class UsuarioController extends Controller
 {
-    public function buscar(ValidarUsuario $request)
+    public function buscar(ValidarUsuario $request, ModeracionService $moderacion)
     {
         $usuarios = User::with('roles')
             ->select('id', 'username', 'photo', 'indicativo')
             ->whereNot('id', $request->user()->id)
+            ->whereNotIn('id', $moderacion->idsOcultos($request->user()))
             ->orderBy('username', 'asc');
 
         if (isset($request->usuario)) {

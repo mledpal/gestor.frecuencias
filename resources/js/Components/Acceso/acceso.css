@@ -93,6 +93,12 @@
     gap: 12px;
 }
 
+.acceso-legal {
+    margin: -8px 0;
+    font-size: .75rem;
+    line-height: 1.4;
+}
+
 /* --- Grafito: la emisora está en Radio.css; esto es su versión móvil --- */
 .acceso-grafito {
     background: radial-gradient(ellipse at 50% 40%, #30353a, var(--esc-chasis-bajo) 70%);
