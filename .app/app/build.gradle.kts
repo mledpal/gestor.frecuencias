@@ -26,8 +26,8 @@ android {
         applicationId = "radioescucha.ledemar.es"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 3
+        versionName = "1.1.0"
 
         manifestPlaceholders["MAPS_API_KEY"] = propiedad("MAPS_API_KEY")
         buildConfigField("boolean", "MAPS_CONFIGURADO", propiedad("MAPS_API_KEY").isNotBlank().toString())
@@ -40,6 +40,23 @@ android {
         buildConfigField("boolean", "PUSHER_TLS", propiedad("PUSHER_TLS", "true"))
     }
 
+    // Firma de release (no versionada): keystore.properties apunta al .jks y sus contraseñas.
+    // Sin ese archivo, el release se genera sin firmar.
+    val firma = Properties().apply {
+        val fichero = rootProject.file("keystore.properties")
+        if (fichero.exists()) fichero.inputStream().use { load(it) }
+    }
+    signingConfigs {
+        if (firma.getProperty("storeFile") != null) {
+            create("release") {
+                storeFile = rootProject.file(firma.getProperty("storeFile"))
+                storePassword = firma.getProperty("storePassword")
+                keyAlias = firma.getProperty("keyAlias")
+                keyPassword = firma.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             // 10.0.2.2 es el localhost del PC visto desde el emulador.
@@ -48,6 +65,7 @@ android {
             resValue("string", "app_name", "Radioescucha (debug)")
         }
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             buildConfigField("String", "API_BASE_URL", propiedad("API_BASE_URL", "https://radioescucha.es/").comoBuildConfig())
             resValue("string", "app_name", "Radioescucha")
             isMinifyEnabled = true
